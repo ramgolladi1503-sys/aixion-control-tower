@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -37,6 +38,49 @@ def install_paths(tmp_path: Path) -> tuple[Path, Path, Path, Path]:
 
 def _read_hooks(path: Path) -> dict:
     return json.loads(path.read_text())
+
+
+def test_installed_matcher_gates_mutations_but_not_media_or_read_tools(
+    install_paths: tuple[Path, Path, Path, Path],
+) -> None:
+    _home, _workspace, _script, hooks_path = install_paths
+    matcher = _read_hooks(hooks_path)[setup.HOOK_NAME]["PreToolUse"][0]["matcher"]
+
+    assert matcher == setup.APPROVAL_TOOL_MATCHER
+    assert all(re.fullmatch(matcher, name) for name in setup.APPROVAL_TOOL_NAMES)
+    assert all(not re.fullmatch(matcher, name) for name in (
+        "generate_image", "view_file", "list_dir", "search_web", "read_url_content", "ask_question"
+    ))
+
+
+def test_example_hook_name_and_matcher_match_installer() -> None:
+    example = json.loads(Path(__file__).with_name("hooks.example.json").read_text())
+
+    assert set(example) == {setup.HOOK_NAME}
+    assert example[setup.HOOK_NAME]["PreToolUse"][0]["matcher"] == setup.APPROVAL_TOOL_MATCHER
+
+
+def test_install_migrates_exact_legacy_wildcard_hook_to_narrow_matcher(
+    install_paths: tuple[Path, Path, Path, Path],
+) -> None:
+    home, workspace, script, hooks_path = install_paths
+    hooks = _read_hooks(hooks_path)
+    hooks[setup.HOOK_NAME]["PreToolUse"][0]["matcher"] = "*"
+    hooks_path.write_text(json.dumps(hooks))
+    hooks_path.chmod(0o600)
+
+    _config_path, returned_hooks_path = setup.install_workspace(
+        workspace,
+        api_base_url="https://control.example.test",
+        agent_id="agent_test",
+        project_id="project_test",
+        home=home,
+        hook_script=script,
+        python="/usr/bin/python3",
+    )
+
+    assert returned_hooks_path == hooks_path
+    assert _read_hooks(hooks_path)[setup.HOOK_NAME]["PreToolUse"][0]["matcher"] == setup.APPROVAL_TOOL_MATCHER
 
 
 def test_remove_preserves_hook_that_only_contains_managed_paths(install_paths: tuple[Path, Path, Path, Path]) -> None:

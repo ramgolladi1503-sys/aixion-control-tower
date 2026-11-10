@@ -16,6 +16,25 @@ from urllib.parse import urlsplit
 HOOK_NAME = "aixion-mobile-approval-workspace"
 HOOK_TIMEOUT_SECONDS = 960
 MAX_CONFIG_BYTES = 16 * 1024
+# Gate documented side-effect tools. Exclude read/search, user-question, and
+# media-generation tools so harmless creative work does not wait on the phone.
+# `write_file` is included for Antigravity builds that expose the legacy name.
+APPROVAL_TOOL_NAMES = frozenset({
+    "run_command",
+    "write_file",
+    "write_to_file",
+    "replace_file_content",
+    "multi_replace_file_content",
+    "manage_task",
+    "schedule",
+    "ask_permission",
+    "invoke_subagent",
+    "define_subagent",
+    "send_message",
+    "manage_subagents",
+})
+APPROVAL_TOOL_MATCHER = "^(" + "|".join(sorted(APPROVAL_TOOL_NAMES)) + ")$"
+LEGACY_APPROVAL_TOOL_MATCHERS = frozenset({"*", APPROVAL_TOOL_MATCHER})
 
 
 class SetupError(Exception):
@@ -177,7 +196,7 @@ def _hook_entry(config: Path, hook_script: Path, python: str) -> dict:
     ))
     return {
         "PreToolUse": [{
-            "matcher": "*",
+            "matcher": APPROVAL_TOOL_MATCHER,
             "hooks": [{"type": "command", "command": command, "timeout": HOOK_TIMEOUT_SECONDS}],
         }]
     }
@@ -193,7 +212,7 @@ def _is_managed_hook(entry: object, config: Path, hook_script: Path) -> bool:
     registration = registrations[0]
     if not isinstance(registration, dict) or set(registration) != {"matcher", "hooks"}:
         return False
-    if registration.get("matcher") != "*":
+    if registration.get("matcher") not in LEGACY_APPROVAL_TOOL_MATCHERS:
         return False
     commands = registration.get("hooks")
     if not isinstance(commands, list) or len(commands) != 1:
@@ -256,7 +275,10 @@ def install_workspace(
     hooks = _read_json(hooks_path, allow_missing=True)
     expected_hook = _hook_entry(config_path, hook_script.resolve(), python or sys.executable)
     agents = hooks.get(HOOK_NAME)
-    if agents is not None and agents != expected_hook:
+    is_prior_managed_hook = agents is not None and _is_managed_hook(
+        agents, config_path, hook_script.resolve()
+    )
+    if agents is not None and agents != expected_hook and not is_prior_managed_hook:
         raise SetupError(f"Hook name {HOOK_NAME!r} already exists; refusing to replace it")
     if os.path.lexists(config_path):
         existing = _read_json(config_path, allow_missing=False, require_private=True)
@@ -266,7 +288,7 @@ def install_workspace(
     if not os.path.lexists(config_path):
         _atomic_write(config_path, (json.dumps(config, indent=2) + "\n").encode(), 0o600)
         config_created = True
-    if agents is not None:
+    if agents == expected_hook:
         return config_path, hooks_path
 
     hooks[HOOK_NAME] = expected_hook

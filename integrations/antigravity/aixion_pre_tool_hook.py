@@ -46,6 +46,7 @@ MAX_RESPONSE_BYTES = 256 * 1024
 MAX_HEALTH_RESPONSE_BYTES = 64 * 1024
 APPROVAL_PROTOCOL_VERSION = "1"
 DIAGNOSTIC_APPROVAL_ID = re.compile(r"^approval_[a-f0-9]{12}$")
+APPROVAL_CREATE_HTTP_STATUS = re.compile(r"^Control Tower returned HTTP ([1-5][0-9]{2})$")
 HEARTBEAT_FAILURE_CODES = frozenset({
     "host_deadline_expired",
     "rate_limited",
@@ -231,6 +232,32 @@ def _create_approval_with_retry(
 
 def _decision(value: str, reason: str) -> dict[str, str]:
     return {"decision": value, "reason": reason[:500]}
+
+
+def _approval_create_failure_reason(error: GateError) -> str:
+    """Map known HTTP statuses to actionable, content-free hook diagnostics."""
+    if isinstance(error, RateLimitError):
+        return (
+            "Control Tower rate-limited approval creation "
+            f"(retry after {error.retry_after_seconds}s)"
+        )
+    match = APPROVAL_CREATE_HTTP_STATUS.fullmatch(str(error))
+    if match is None:
+        return "Control Tower did not confirm approval creation; no phone decision was received"
+    status = int(match.group(1))
+    messages = {
+        400: "Control Tower rejected the approval request (HTTP 400: invalid request)",
+        401: "Control Tower rejected connector authentication (HTTP 401)",
+        403: "Control Tower rejected connector authorization or project scope (HTTP 403)",
+        404: "Control Tower could not find the configured agent or project (HTTP 404)",
+        409: (
+            "Control Tower reported an approval conflict (HTTP 409); "
+            "check invocation identity and connector/project scope"
+        ),
+        413: "Control Tower rejected the approval request size (HTTP 413)",
+        422: "Control Tower rejected the approval request payload (HTTP 422)",
+    }
+    return messages.get(status, f"Control Tower rejected the approval request (HTTP {status})")
 
 
 def _emit(value: dict[str, str]) -> None:
@@ -995,8 +1022,8 @@ def _run(
             body=approval_body,
             diagnostics=diagnostics,
         )
-    except GateError:
-        return _decision("deny", "Control Tower rejected the approval request")
+    except GateError as exc:
+        return _decision("deny", _approval_create_failure_reason(exc))
     if created is None:
         return _decision("deny", "Control Tower approval creation remained ambiguous")
     approval_id = created.get("id")

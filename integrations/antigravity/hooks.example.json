@@ -1,8 +1,8 @@
 {
-  "aixion-control-tower": {
+  "aixion-mobile-approval-workspace": {
     "PreToolUse": [
       {
-        "matcher": "*",
+        "matcher": "^(ask_permission|define_subagent|invoke_subagent|manage_subagents|manage_task|multi_replace_file_content|replace_file_content|run_command|schedule|send_message|write_file|write_to_file)$",
         "hooks": [
           {
             "type": "command",

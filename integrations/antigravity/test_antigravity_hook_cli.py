@@ -390,6 +390,56 @@ def test_run_denial_never_consumes_or_allows_the_invocation(
     assert not any(url.endswith("/consume") for _method, url in calls)
 
 
+@pytest.mark.parametrize(
+    ("status", "expected_reason"),
+    [
+        (400, "Control Tower rejected the approval request (HTTP 400: invalid request)"),
+        (401, "Control Tower rejected connector authentication (HTTP 401)"),
+        (403, "Control Tower rejected connector authorization or project scope (HTTP 403)"),
+        (404, "Control Tower could not find the configured agent or project (HTTP 404)"),
+        (
+            409,
+            "Control Tower reported an approval conflict (HTTP 409); "
+            "check invocation identity and connector/project scope",
+        ),
+        (413, "Control Tower rejected the approval request size (HTTP 413)"),
+        (422, "Control Tower rejected the approval request payload (HTTP 422)"),
+        (429, "Control Tower rate-limited approval creation (retry after 17s)"),
+    ],
+)
+def test_approval_creation_http_rejections_are_actionable_without_server_body(
+    monkeypatch: pytest.MonkeyPatch,
+    status: int,
+    expected_reason: str,
+) -> None:
+    def request(*_args: object, **_kwargs: object) -> dict:
+        if status == 429:
+            raise hook.RateLimitError(17)
+        raise hook.GateError(f"Control Tower returned HTTP {status}")
+
+    monkeypatch.setattr(hook, "_request", request)
+
+    result = hook.run(_hook_payload(), _test_environment())
+
+    assert result == {"decision": "deny", "reason": expected_reason}
+
+
+def test_approval_creation_non_http_gate_error_keeps_generic_safe_message(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def request(*_args: object, **_kwargs: object) -> dict:
+        raise hook.GateError("private server text with credential=do-not-show")
+
+    monkeypatch.setattr(hook, "_request", request)
+
+    result = hook.run(_hook_payload(), _test_environment())
+
+    assert result == {
+        "decision": "deny",
+        "reason": "Control Tower did not confirm approval creation; no phone decision was received",
+    }
+
+
 def test_revoked_connector_credentials_during_decision_poll_fail_closed(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],

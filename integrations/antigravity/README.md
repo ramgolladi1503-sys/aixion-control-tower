@@ -16,11 +16,21 @@ returns `deny`.
 This is an opt-in host hook. It does not change Antigravity's global settings,
 the active app process, or its other hooks. Install the example as a
 workspace-local `.agents/hooks.json` after reviewing the command path. The
-hook matcher covers all tools. It passes through only the explicit read-only
-allowlist in the script; every other tool, including unknown or newly
-introduced tools, requires an approval. Review the allowlist against the
-installed Antigravity release before production use. Native UI prompts and
+matcher gates shell execution, file mutations, task/schedule management,
+permission requests, and subagent lifecycle or messaging operations for phone
+approval. It deliberately leaves image generation, browsing, search, questions,
+and read-only tools to Antigravity's native policy so creative/media actions do
+not wait for Control Tower approval. Verify the exact tool names exposed by
+the installed Antigravity release before production use. Native UI prompts and
 Control Tower prompts may differ by tool and Antigravity configuration.
+
+To pause the integration for one workspace, disable
+`aixion-mobile-approval-workspace` under **Settings > Customizations > Hooks**.
+Confirm it is shown disabled there; editing `.agents/hooks.json` alone may not
+unload a hook Antigravity has already cached. Do not edit
+`~/.gemini/config/hooks.json` to pause a single workspace. Re-enable the hook
+after the temporary task is complete. The installer upgrades its own prior
+wildcard hook to the scoped matcher while preserving unrelated hook entries.
 
 ## Prerequisites
 
@@ -182,8 +192,10 @@ the phone and host, plus production notification and host-availability setup.
    of a phone approval or same-invocation Antigravity resume.
 
    Remote URLs must use HTTPS. Loopback HTTP is allowed only for local
-   development. The generated matcher covers every tool; only the script's
-   explicit read-only allowlist passes without phone approval.
+   development. The generated matcher covers tool operations that can mutate
+   files, execute commands, manage tasks/permissions, or invoke/manage
+   subagents. Image generation and read-only tools remain under Antigravity's
+   native policy.
 3. Run preflight with the generated config path. It calls unauthenticated
    `/health` (without the token), then authenticates `GET /agents/identity`
    with the connector token and checks the registered agent, provider,
