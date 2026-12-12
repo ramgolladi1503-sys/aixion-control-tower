@@ -1,32 +1,16 @@
 # Aixion Control Tower
 
-Aixion Control Tower is a mobile-first approval and execution control plane for AI-assisted software work.
+**A universal remote control for AI coding agents.**
 
-It lets builders capture ideas, turn them into structured work, route AI-generated changes through mobile approval, gate risky execution, validate approved work, and open GitHub pull requests without giving agents uncontrolled access to critical systems.
+Leave your computer running. Get permission requests from supported coding agents in one mobile inbox, approve once, deny or redirect work where supported, and return each decision to the session that asked.
 
-> Think from your phone. Let agents work. Approve with evidence. Ship with control.
+Start with the [problem statement](PROBLEM_STATEMENT.md) and [P0–P2 research roadmap](docs/REMOTE_CONTROL_ROADMAP.md). This is the product goal. Provider support requires real-session validation.
 
-## What It Is
+## Primary workflow
 
-Aixion Control Tower is not a ChatGPT wrapper and not a generic GitHub mobile client.
+A waiting agent sends a request through its local connector. The phone opens the exact request. One response from the phone or laptop resolves it. The connector returns that answer to the original session. The next request starts a fresh cycle.
 
-It is a human-in-the-loop control tower for:
-
-```text
-AI-generated code changes
-GitHub branch and PR execution
-MCP mutating tool-call approval
-external-agent task intake
-mobile approval and audit trails
-```
-
-The product principle is simple:
-
-```text
-Agents can move work forward, but execution must stay inside approval, validation, rollback, and audit boundaries.
-```
-
-## Core Capabilities
+## Additional repository capabilities
 
 ```text
 mobile project/work-order control
@@ -50,7 +34,7 @@ audit-first execution model
 runtime readiness checks
 ```
 
-## End-to-End Flow
+## Optional GitHub worker flow
 
 ```text
 idea / external agent / MCP request
@@ -144,10 +128,6 @@ It is not a fully autonomous merge bot.
 It is not Play Store-ready until packaging, privacy, policy, signing, and backend deployment are complete.
 ```
 
-## Demo Positioning
+## Demo positioning
 
-Use this line:
-
-```text
-Aixion lets agents move fast, but only inside a controlled approval, validation, and audit boundary.
-```
+Show two agents waiting on different projects. Answer one from the phone and the other from the laptop, then show the next request arriving in the same inbox. Label simulations explicitly.

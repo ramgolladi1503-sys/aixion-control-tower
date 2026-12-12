@@ -1,10 +1,8 @@
 # Connected-Agent Scope
 
-This document locks the original Aixion Control Tower vision into scope.
+For current priorities follow the [problem statement](../PROBLEM_STATEMENT.md) and [remote control roadmap](REMOTE_CONTROL_ROADMAP.md). This document covers the separate task-submission and worker workflow.
 
-Aixion is not only an approval dashboard. The target product is a mobile-first control tower for external AI agents such as ChatGPT, Codex, Claude, Cursor, GitHub Actions workers, and manual operators.
-
-## Product promise
+## Worker workflow
 
 External agents submit work into Aixion. Aixion tracks the task, classifies risk, creates approvals when needed, records audit events, and shows progress on Android. After approval, a worker continues execution and reports tests, pull requests, failures, and final evidence back to Aixion.
 
