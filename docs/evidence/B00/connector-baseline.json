@@ -1,0 +1,14 @@
+{
+  "gate": "B00",
+  "commit": "5428d13d7e39ed8712dadde87a8fbb9c35a3be6c",
+  "environment": "Linux x86_64, Python 3.12, pytest 9.1.1. Clean 5428d13 snapshot. No native provider login, production data or credentials.",
+  "commands": "Run python -m pytest -q -rs integrations --import-mode=importlib. Also tested integrations/antigravity and integrations/codex separately. From backend with an absolute interpreter path run python -m pytest -q -rs tests/test_approval_{lifecycle,decision_concurrency,hash_contract,protocol_fault_matrix,recovery,expiry_repository_scope,invocation_create_race}.py tests/test_antigravity_approval_wait.py tests/test_codex_hook_http_integration.py tests/test_codex_permission_request_hook.py tests/test_sqlite_{antigravity_restart,codex_permission_restart}.py in Bash.",
+  "expected": "Local approval, concurrency, replay, restart and hook checks. Explicitly distinguish controlled tests from provider certification.",
+  "observed": "Connector inventory includes Antigravity PreToolUse for selected tools and Codex PermissionRequest plus shared deadline HTTP transport. Both are local hook implementations. No live-provider proof. Final backend rerun used a temporary virtual environment with sitecustomize redirecting socket.getaddrinfo only for example.com at port 0 to loopback to isolate registration DNS. Child interpreters inherit this fixture. No tracked implementation changed.",
+  "counts": "Integration suite 328 passed, 8 skipped. Antigravity 170 passed / 2 skipped, Codex 149 passed / 6 skipped, shared HTTP 9 passed. Backend 157 passed with isolated fixture. One FastAPI TestClient deprecation warning. Overlapping reruns excluded.",
+  "failures": "8 native Windows checks skipped on Linux. Unmodified DNS run 142 passed and 3 failed at registration (HTTP 422). Adding SQLite restart tests and a PYTHONPATH fixture yielded 152 passed and 5 registration failures because some child processes replaced PYTHONPATH. Virtual environment yielded 155 passed and 2 interpreter-path comparisons failed. Same suite using canonical interpreter path passed. Real DNS and production readiness not established.",
+  "implementer": "Codex",
+  "reviewer": "Independent QA agent checked integration and backend logs, including final fixture run. Human acceptance pending.",
+  "result": "blocked",
+  "redacted": true
+}

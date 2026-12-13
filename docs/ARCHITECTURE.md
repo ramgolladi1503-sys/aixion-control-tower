@@ -1,5 +1,7 @@
 # Architecture
 
+The [Control Core architecture](CONTROL_CORE.md) governs the remote and shared-project build. The [build plan](BUILD_PLAN.md) sets the order. The overview below describes existing and optional worker paths.
+
 ## System Overview
 
 ```text

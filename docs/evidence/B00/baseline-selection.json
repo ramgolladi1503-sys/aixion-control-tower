@@ -1,0 +1,14 @@
+{
+  "gate": "B00",
+  "commit": "5428d13d7e39ed8712dadde87a8fbb9c35a3be6c",
+  "environment": "13 December 2026. GitHub main 9a22281bac36876e4cb971e24e6a769502bd3a4f, PR 208 at b101aa73180020a074ac3da24ff4c9e9102db5f1, ram/pre-billing-readiness-snapshot 5428d13. Linux x86_64. Comparison only.",
+  "commands": "GitHub compare snapshot to main. git diff --name-status 9a22281 5428d13 and git diff --shortstat 9a22281 5428d13. Enumerate @Test including parameterized annotations in deleted test sources. Compare test names with snapshot.",
+  "expected": "Select a reviewable implementation starting point retaining governance, release guards and Android regression coverage. Do not deploy or merge.",
+  "observed": "Select 9a22281 as integration base and rollback ref. Preserve PR 208 plan and scope controls on integration. Use 5428d13 as a source of reviewed components only. Keep main AGENTS.md, .aixion/config.json and .github/workflows/aixion-governance.yml. Review backend approval, lease, integrity, repository and notification paths with their tests before porting connectors. Port only corresponding mobile contracts and approval screens. Leave authentication, signing, deployment and production data unchanged. Keep local 5a2942a separate because its UI fails two tests and its claim binding is optional. Release remains blocked.",
+  "counts": "608 changed paths, 361 added, 233 modified, 14 deleted. Backend 340, mobile 117, integrations 22, docs 107, other 22. GitHub comparison shows 8 commits unique to main and 867 unique to snapshot. Of 114 paths changed on main since common ancestor 5a55b23, 82 differ at the tips, including 78 mobile paths. These are review candidates, not 82 proven conflicts.",
+  "failures": "Snapshot lacks three governance files and 11 main Android test files covering 18 JVM and 4 instrumentation methods. No exact test name matches found. Preserve or demonstrate equivalent coverage for headings, summary surface, risk accessibility, auth viewport, badge freshness, back navigation, project creation, expiry countdown and formatting, auth presentation and home status. A clean snapshot test run alone cannot close B00. No provider entitlements, quotas, Android hardware, private network or no-billing FCM access confirmed in this environment. No purchases. Human approval pending.",
+  "implementer": "Codex",
+  "reviewer": "Independent QA agent confirmed tip diff counts and 22 missing test names. Human review pending.",
+  "result": "blocked",
+  "redacted": true
+}

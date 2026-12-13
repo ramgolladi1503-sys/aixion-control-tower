@@ -1,10 +1,8 @@
 # Connected-Agent Interaction Roadmap
 
-This document turns the Phase 0 product-architecture gaps from issues #159 through #164 into one controlled implementation roadmap.
+For current priorities follow the [problem statement](../PROBLEM_STATEMENT.md) and [remote control roadmap](REMOTE_CONTROL_ROADMAP.md). This document covers the separate task-submission and worker workflow.
 
-It is the source of truth for how a user connects ChatGPT, Codex, Claude, Gemini, or a custom agent to Aixion Control Tower and then reviews approval-required work from Android.
-
-## Product promise
+## Worker workflow
 
 Aixion is a mobile approval console for external AI work.
 

@@ -1,10 +1,12 @@
 # Product Scope — Aixion Control Tower
 
-## Definition
+The [build plan](BUILD_PLAN.md) supersedes earlier priority and acceptance ordering. See [Control Core](CONTROL_CORE.md) for shared project coordination.
 
-Aixion Control Tower is a mobile-first AI project execution cockpit. It turns ideas into structured project plans, creates agent work orders, reviews proposed changes, scores risk, enforces approval rules, triggers tests, and safely applies approved patches through GitHub workflows.
+## Current direction
 
-## Core Pillars
+The [problem statement](../PROBLEM_STATEMENT.md) defines the primary experience. The [build plan](BUILD_PLAN.md) defines the MVP acceptance tests. The following capabilities describe additional project and worker workflows.
+
+## Secondary workflows
 
 ### 1. Idea Capture
 
@@ -55,11 +57,3 @@ Approval is not the same as merge. The correct flow is approval, branch applicat
 ### 7. Audit Trail
 
 Every request, decision, test result, and patch application must be recorded.
-
-## MVP Outcome
-
-The MVP proves the complete human-in-the-loop workflow using a working backend API and mocked or local agent requests.
-
-## Elite Outcome
-
-The elite version adds multi-agent review, approval intelligence score, project health scoring, daily briefings, rollback intelligence, and safe autonomy modes.
