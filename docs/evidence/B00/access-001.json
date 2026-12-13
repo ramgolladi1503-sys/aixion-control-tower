@@ -1,0 +1,14 @@
+{
+  "gate": "B00",
+  "commit": "a28844301a0a5499e974b565e0f7685c0e1d1bf2",
+  "environment": "macOS 27.0 (26A428) arm64 local workstation (/Volumes/TradeBot/Poket/aixion-control-tower). Non-destructive local check; no credentials collected, no resources provisioned, no charges incurred.",
+  "commands": "sw_vers && uname -m; python3 --version; node --version; docker --version; adb devices -l; which/--version for codex, claude, gemini, antigravity, agy; which/status for tailscale, wg, wg-quick, cloudflared, ngrok; which firebase; test -f mobile/android/app/google-services.json.",
+  "expected": "Inventory authorized hardware, local runtimes, agent CLIs, quotas, private HTTPS, and no-billing FCM availability as verified, unknown, or blocked without collecting credentials or incurring charges.",
+  "observed": "VERIFIED: macOS 27.0 arm64 host; Python 3.15.3; Node v26.15.0; OpenJDK 17.0.19 (Temurin) & 25.0.2; adb installed (/opt/homebrew/bin/adb); codex (/usr/local/bin/codex, codex-cli 0.167.0); claude (/Users/madhuram/.local/bin/claude, 2.1.221); gemini (/usr/local/bin/gemini, 0.73.0); agy (/Users/madhuram/.local/bin/agy, 1.5.28); tailscale (/usr/local/bin/tailscale, 1.104.5, currently stopped); ngrok (/usr/local/bin/ngrok). BLOCKED/ABSENT: Android SDK/Gradle (ANDROID_HOME unset, ~/Library/Android/sdk absent); docker not found; 0 physical Android devices attached via adb; wg/wg-quick and cloudflared not found; firebase CLI not found; mobile/android/app/google-services.json absent. UNKNOWN (not probed): provider account quotas/billing/overage settings, Tailscale plan eligibility (Personal vs business), WireGuard/private HTTPS endpoint on another host, and no-billing Firebase/FCM project availability.",
+  "counts": "4/4 target agent CLIs installed (codex, claude, gemini, agy); 0/1 physical Android devices attached at check time; 0/1 Android SDK installations; 0/1 active private HTTPS/VPN tunnels; 0/1 FCM configs verified.",
+  "failures": "Android phone not attached over USB for B02; Android SDK missing for local APK build/lint; Tailscale stopped and WireGuard absent for B04 private HTTPS; FCM config/project unverified for B04 wake-up; provider quotas/entitlements unverified. B01 local backend/Codex hook work is unblocked at the CLI level once Python venv/dependencies are verified, while B02+ and B04+ remain blocked on hardware/SDK/network/FCM verification.",
+  "implementer": "Antigravity",
+  "reviewer": "Pending independent QA and human review.",
+  "result": "blocked",
+  "redacted": true
+}

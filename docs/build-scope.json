@@ -1,7 +1,12 @@
 {
   "version": 1,
-  "active": "B00",
-  "accepted": {},
-  "allowed_roots": [],
+  "active": "B01",
+  "accepted": {
+    "B00": "docs/evidence/B00/integration-001.json"
+  },
+  "allowed_roots": [
+    "backend/",
+    "integrations/"
+  ],
   "allowed_files": []
 }

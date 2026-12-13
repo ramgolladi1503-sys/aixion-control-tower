@@ -1,0 +1,14 @@
+{
+  "gate": "B00",
+  "commit": "a28844301a0a5499e974b565e0f7685c0e1d1bf2",
+  "environment": "macOS 27.0 arm64 + prior Linux x86_64 baseline records (baseline-selection.json, connector-baseline.json, android-baseline.json, reg-001.json, lint-001.json, access-001.json).",
+  "commands": "Combined B00 evidence synthesis across 9a22281bac36876e4cb971e24e6a769502bd3a4f (main), a28844301a0a5499e974b565e0f7685c0e1d1bf2 (PR #208), and 5428d13d7e39ed8712dadde87a8fbb9c35a3be6c (donor snapshot); verified scope checker via python3 -m unittest scripts/test_build_scope.py.",
+  "expected": "Consolidate B00-REG, B00-LINT, B00-ACCESS, and baseline runs into a main-anchored integration proposal and lock B01 narrow scope before feature work.",
+  "observed": "Integration base: 9a22281 + PR #208 governance/docs. Donor 5428d13 supplies reviewed components per slice. B01 slice targets backend/ approval, lease, claim, SQLite, and integrations/codex/ + integrations/aixion_deadline_http.py (Python 3.15.3 and codex-cli 0.167.0 present locally). Android (B02) deferred until Android SDK + USB phone are attached, preserving R01-R22 regressions and applying B00-LINT fixes (values-v27/styles.xml, values-night-v27/styles.xml, Box replacement in ControlTowerAdaptiveNavigationTest.kt).",
+  "counts": "6 B00 evidence records consolidated (baseline-selection, connector-baseline, android-baseline, reg-001, lint-001, access-001); 12/12 scope-checker unit tests passing.",
+  "failures": "None for B01 local backend/Codex slice; Android SDK/phone (B02) and private HTTPS/FCM (B04) remain gated on their respective milestones.",
+  "implementer": "Antigravity",
+  "reviewer": "Ram (owner acceptance)",
+  "result": "pass",
+  "redacted": true
+}
