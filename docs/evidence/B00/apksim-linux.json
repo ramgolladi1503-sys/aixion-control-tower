@@ -1,0 +1,14 @@
+{
+  "gate": "B00",
+  "commit": "5a2942a561f8eea2fb8ffef0f93c4ef22b7df3ac",
+  "environment": "2026-12-13. Local unmerged decision-desk candidate. Linux x86_64, Corretto 17, Gradle 8.10.2, SDK 35, Build Tools 34.0.0, Android CLI 1.1.17205650, APKSim droidsim 0.1.0-bazel API 37, headless. No Mac test.",
+  "commands": "From mobile/android run gradle :app:assembleDebug and gradle :app:testDebugUnitTest separately. For each PROFILE in phone phone-small tablet run ANDROID_CLI_APKSIM=1 android --no-metrics apksim -- app/build/outputs/apk/debug/app-debug.apk --profile $PROFILE --headless --instance act-$PROFILE --timeout 12. During each run attempt ctl act-$PROFILE dump-views.",
+  "expected": "Validate debug packaging, MainActivity resume, first draw, view inspection and existing JVM unit tests. Optional simulator probe only. No milestone promotion.",
+  "observed": "Debug APK SHA256 5bff5633b4934a4f887fcf2e05cb0bd0471c06ac85bf07e9f5bda8a6fb082d64. All profiles drew a frame and reported RESUMED. Single-run idle_ms phone 480, phone-small 387, tablet 562. All stopped at intentional timeout 124. No visual, interaction, notification, connectivity or device acceptance claims.",
+  "counts": "3/3 first frames, 0/3 view inspections. 256 JVM tests, 254 passed, 2 failed, 0 skipped.",
+  "failures": "Control socket operation not permitted. TowerPaletteContrastTest danger on subtle 4.43 versus minimum 4.5. TowerThemeContractTest expects editorial serif headings, candidate uses sans serif. Resolve in a separately authorized implementation slice without lowering contrast requirements.",
+  "implementer": "Codex",
+  "reviewer": "Independent QA agent verified the APK SHA-256 and unit test XML. Simulator timings were not independently reproduced. Human review pending.",
+  "result": "fail",
+  "redacted": true
+}

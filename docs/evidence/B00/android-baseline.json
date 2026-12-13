@@ -1,0 +1,14 @@
+{
+  "gate": "B00",
+  "commit": "5428d13d7e39ed8712dadde87a8fbb9c35a3be6c",
+  "environment": "Linux x86_64, Corretto 17, Gradle 8.10.2, SDK 35, Build Tools 34.0.0, Android CLI 1.1.17205650, headless APKSim API 37. Unmodified 5428d13. No real Mac or phone.",
+  "commands": "From mobile/android run gradle --continue :app:testDebugUnitTest :app:lintDebug :app:assembleDebug. For phone, phone-small and tablet in parallel run ANDROID_CLI_APKSIM=1 android --no-metrics apksim -- app/build/outputs/apk/debug/app-debug.apk --profile $PROFILE --headless --instance baseline-$PROFILE --timeout 12. Inspect JVM XML and lint-results-debug.xml.",
+  "expected": "Build debug APK, pass JVM tests and lint, check first draw and resumed activity. APKSim is an optional startup check only. Require physical Android tests for approvals, notification handling and cellular connectivity.",
+  "observed": "Debug SHA-256 5e4d52b185e90bc7ea33d7f54838886e421f112b3d3df26ee691eef008a58329. All profiles logged first frame and RESUMED, then intentional 12 second exit 124. Single-run idle times 635 ms phone, 750 ms small, 742 ms tablet. Concurrent startup skipped frames, so do not use these for benchmarking. Both theme suites pass on this snapshot. See separate apksim-linux.json for local redesign failures.",
+  "counts": "255/255 JVM passed across 51 suites. 3/3 first frames. Debug packaging passed. Lint 4 errors and 11 warnings. Combined Gradle invocation failed.",
+  "failures": "NewApi in values/styles.xml and values-night/styles.xml line 6. windowLightNavigationBar requires 27 while minSdk is 26. Propose API-qualified resources retaining API 26 fallback. UnusedBoxWithConstraintsScope at ControlTowerAdaptiveNavigationTest.kt lines 49 and 176. Inspect actual scope usage and preserve viewport assertions. Lint also printed Kotlin analysis API warnings. Resolve by separately approved change before integration. No signing, auth or app source changes.",
+  "implementer": "Codex",
+  "reviewer": "Independent QA agent verified APK, JVM XML and simulator logs. Lint report inspected by implementer after QA. Human review pending.",
+  "result": "fail",
+  "redacted": true
+}
