@@ -1,5 +1,7 @@
 # Aixion Control Tower
 
+**One mobile inbox and project board for your AI engineering team.** See the [build plan](docs/BUILD_PLAN.md), [Control Core architecture](docs/CONTROL_CORE.md) and [integration research](docs/INTEGRATION_RESEARCH.md). See the [current gate](docs/build-scope.json) before changing implementation files.
+
 **A universal remote control for AI coding agents.**
 
 Leave your computer running. Get permission requests from supported coding agents in one mobile inbox, approve once, deny or redirect work where supported, and return each decision to the session that asked.

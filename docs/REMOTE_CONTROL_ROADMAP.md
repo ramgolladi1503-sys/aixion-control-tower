@@ -1,5 +1,7 @@
 # Remote control research and delivery plan
 
+The [build plan](BUILD_PLAN.md) supersedes earlier priority and acceptance ordering. See [Control Core](CONTROL_CORE.md) for shared project coordination.
+
 13 December 2026 · [Product problem](../PROBLEM_STATEMENT.md) · Proposed gates, no release certification
 
 ## Start with the waiting session

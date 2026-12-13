@@ -1,0 +1,41 @@
+# Control Core architecture
+
+Control Tower is the Android client. Control Core is the coordination logic inside the existing FastAPI application on the Mac. One deployment, one local authority, native agent credentials stay with the vendor. Signed-in existing clients and reviewer checks remain. Hooks initiate outbound requests to loopback. Remote devices use private HTTPS. No hosted relay or inference service required for the local prototype.
+
+## Decisions
+
+Use installed Codex PermissionRequest and Antigravity PreToolUse hooks first. Start with disposable local projects and existing opt-in configurations. One waiting callback per operation. Use existing approval repository, integrity, lease, expiry, notification outbox and recovery code. The phone and laptop companion fetch a fresh snapshot before any decision. Compare workspace, device, project, provider, session, invocation, request ID, hash, revision and unexpired lease in an atomic transition. Reject duplicate and stale decisions. Bind the consume call to the same reviewed invocation and digest. Never reissue permission after an ambiguous response. Separate recorded decision, claimed response and independently observed result. A message cannot authorize a change.
+
+Local debug only, one process with an isolated SQLite store and conditional transactions. Recheck actual repository authority per path before adopting. No dual writes. Keep production startup closed while persistence is mixed. Use polling and refresh on foreground first. FCM signals a pending change with an opaque ID, no commands. The server remains authoritative. Expire push before the callback deadline. Fail closed when unavailable and verify how each host actually behaves on callback failure.
+
+## Coordination
+
+Extend Project, WorkOrder, AgentTask and AgentTaskEvent. A work order is the agreed objective, constraints and acceptance tests. A task has one assigned session, revision, dependency edges, scoped paths, lease and explicit completion evidence. Reject cycles and cross-project edges in the same write transaction. Use a fresh fencing counter on reassignment. Reject stale writes. One task may create many intervention requests. Independent review and owner acceptance are separate from execution permission.
+
+Board states are queued, blocked, ready, active, in review, changes requested, accepted and cancelled. Only accepted prerequisites unblock work. Snapshot the goal revision, decisions, branch base, allowed files, test results and artifact hashes in a handoff. Explicitly accept the transfer before dispatch. If no verified messaging API exists, present a manual packet. No bulk conversation forwarding. Each mutating task gets a separate worktree. Overlap warnings and combined tests detect different classes of conflict. Worktrees are not a security sandbox. Stop new dispatch on scope drift. Keep old outputs versioned.
+
+## Mobile
+
+Home shows blocked work and live connections separately. Inbox shows decisions first. Projects contains the board, goal, dependencies and acceptance. Sessions shows capabilities and liveness. Activity shows outcomes. Reuse Compose and the Aixion Lab cream, ink and orange style. Distinguish sync, disconnection, expiry and uncertain delivery in words. Avoid animation on the decision path. Keep exact inputs inside protected review. Verify TalkBack, large type and deep links after cold start.
+
+## Implementation contracts
+
+| Boundary | Required behavior |
+|---|---|
+| Adapter enrollment | Record provider, binary version, OS, tool class, timeout units, approval route, supported replies, receipt evidence and negotiated protocol. A version change disables the affected capability until requalified. Server and client must both require bound claims for enrolled sessions. Reject missing, malformed and downgraded claims and old/new combinations before enabling remote decisions. Keep legacy traffic out of this cohort. |
+| Decision authority | Select one route per runtime. Use a native shared resolver only when it supports authoritative resolution, otherwise a blocking hook with an authenticated laptop companion and phone. Never run independent grant paths. Test callback kill and timeout with the actual host. If native fallback silently executes or demands another normal approval, disqualify that mode. |
+| API | Reuse approval creation, reviewer detail, decision, heartbeat and consume endpoints. Introduce versioned capability negotiation and a required claim envelope for supported connections. Store the request fingerprint and idempotency key. Identical retries may return recorded status, never another grant. A changed key payload conflicts. Record decision, audit and notification intent together. On consume recheck current authority, digest, attempt, expiry and lease, then atomically record the single claim. Recheck before replying locally. |
+| State | Pending → denied, expired, cancelled or approved. Approved → claimed or expired before claim. Claimed → observed success, observed failure or unknown. Record uncertain receipt independently. Never infer exactly-once execution from one claim. Server time governs validity. Stop waiting on lost liveness. |
+| Data model | Keep the worker's singular AgentTask.approval_request_id intact. Add CoordinationTask referencing a work order and optional legacy task, Attempt with session and generation, InterventionLink unique by approval, Dependency, DecisionRevision, Handoff and Review. One attempt maps to many interventions. Use composite workspace/project references, unique IDs and compare-and-set versions. No graph database. |
+| Fencing | In one transaction check objective revision, attempt, generation, active owner and deadline for every mutation, claim and transfer. On scope revision, reassignment or cancellation invalidate pending and unclaimed grants and recursively stale dependent reviews. Stop new dispatch and quarantine disconnected worktrees. A previously delivered grant cannot be recalled. Require inspection before publication. |
+| Handoff | Sender proposes a unique transfer ID bound to source revision, goal version, recipient, immutable commit and artifact hashes. Receiver verifies scope and artifacts, acknowledges once and only then begins work. Unknown delivery requires reconciliation. Reject missing artifacts, duplicates, stale sources and foreign projects. Label manual receipts. |
+| Scope | Enforce deterministic constraints at known connector and publication boundaries. Prohibit protected paths, live broker operations and silent permission expansion. Unknown impact requires human review. Recommendations cannot grant permissions. Arbitrary shell behavior cannot be fully inferred from path strings. |
+| Memory | Keep versioned decisions, rejected hypotheses, permitted sources, acceptance criteria and supersession links. Build recipient-specific packets with only reviewed references. No secrets, raw transcripts or automatic cross-provider upload. Human owner approves disclosure. |
+
+Example: on an offline TradeBot fixture, Codex prepares test input while Antigravity builds a read-only view. A different provider reviews the pinned result. A changed dataset invalidates its review. A separate project's matching filename is never eligible evidence. Human acceptance closes the work order without merging.
+
+## Staged identities and dispatch
+
+B01–B05 use a standalone invocation with a server-issued lease generation, immutable action version and enrolled session. No task tables are required. B06 adds mandatory objective, task and attempt bindings for coordinated work. A coordinated request cannot downgrade to standalone.
+
+B07 starts with explicit manual receipt. Automatic transfer requires a separate verified adapter capability. An enrolled recipient polls its own scoped pending transfers, fetches authorized immutable references, verifies versions and hashes, and acknowledges once using transfer ID and current generation. Only a supported session-input channel can forward that packet as a task. Record provider receipt separately from adapter receipt. Disable automatic dispatch if the channel or receipt is unavailable. Never inject instructions through an approval hook. No extra inference service is required.

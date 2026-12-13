@@ -1,8 +1,10 @@
 # Product Scope — Aixion Control Tower
 
+The [build plan](BUILD_PLAN.md) supersedes earlier priority and acceptance ordering. See [Control Core](CONTROL_CORE.md) for shared project coordination.
+
 ## Current direction
 
-The [problem statement](../PROBLEM_STATEMENT.md) defines the primary experience. The [remote control roadmap](REMOTE_CONTROL_ROADMAP.md) defines the MVP acceptance tests. The following capabilities describe additional project and worker workflows.
+The [problem statement](../PROBLEM_STATEMENT.md) defines the primary experience. The [build plan](BUILD_PLAN.md) defines the MVP acceptance tests. The following capabilities describe additional project and worker workflows.
 
 ## Secondary workflows
 

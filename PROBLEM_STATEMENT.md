@@ -1,4 +1,12 @@
 # Aixion Control Tower
+
+## One owner, many agents, one shared project
+
+The owner loses time twice. First, agents wait for permissions when the owner leaves the laptop. Second, the owner must relay context, resolve conflicting changes and check whether a reviewer saw the latest evidence. Control Tower combines remote intervention with a shared project board. Control Core coordinates existing agents against one versioned goal while the human owns scope and acceptance.
+
+For example, pass a pinned Codex change to a different provider for QA, or stop two parallel edits from being accepted against incompatible project decisions. Each agent sees only the approved context it needs. A task assignment never grants permission to execute a protected action.
+
+Follow the [ordered build plan](docs/BUILD_PLAN.md), [architecture](docs/CONTROL_CORE.md) and [research decisions](docs/INTEGRATION_RESEARCH.md).
 ## A universal remote control for AI coding agents
 
 A developer can give several agents hours of work in parallel. A single permission prompt can leave a session idle until the developer returns to the laptop. Checking separate vendor apps fragments that attention. Granting blanket permission gives up the control the developer deliberately kept.
