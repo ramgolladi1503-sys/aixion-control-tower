@@ -1,0 +1,16 @@
+{
+  "aixion-mobile-approval-workspace": {
+    "PreToolUse": [
+      {
+        "matcher": "^(ask_permission|define_subagent|invoke_subagent|manage_subagents|manage_task|multi_replace_file_content|replace_file_content|run_command|schedule|send_message|write_file|write_to_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /ABSOLUTE/PATH/TO/aixion-control-tower/integrations/antigravity/aixion_pre_tool_hook.py",
+            "timeout": 960
+          }
+        ]
+      }
+    ]
+  }
+}
