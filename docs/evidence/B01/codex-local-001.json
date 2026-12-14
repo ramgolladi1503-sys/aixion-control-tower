@@ -1,0 +1,14 @@
+{
+  "gate": "B01",
+  "commit": "2c128013bfc63dcf26fbd3de5837b37e8bda0140",
+  "environment": "macOS 27.0 arm64 (/Volumes/TradeBot/Poket/aixion-control-tower), CPython 3.12.2 (/Users/madhuram/.venvs/aixion-ct-backend/bin/python), pytest 9.1.1, isolated SQLite databases per test, NO_PROXY=127.0.0.1,localhost (required because host HTTP_PROXY=http://127.0.0.1:59543 otherwise intercepts loopback httpx calls).",
+  "commands": "1) NO_PROXY=127.0.0.1,localhost /Users/madhuram/.venvs/aixion-ct-backend/bin/python -m pytest -q -rs integrations --import-mode=importlib; 2) From backend/: NO_PROXY=127.0.0.1,localhost /Users/madhuram/.venvs/aixion-ct-backend/bin/python -m pytest -q -rs tests/test_approval_lifecycle.py tests/test_approval_decision_concurrency.py tests/test_approval_hash_contract.py tests/test_approval_protocol_fault_matrix.py tests/test_approval_recovery.py tests/test_approval_expiry_repository_scope.py tests/test_approval_invocation_create_race.py tests/test_antigravity_approval_wait.py tests/test_codex_hook_http_integration.py tests/test_codex_permission_request_hook.py tests/test_sqlite_antigravity_restart.py tests/test_sqlite_codex_permission_restart.py.",
+  "expected": "Reproduce Codex PermissionRequest hook against local FastAPI + isolated SQLite database: matching claim succeeds once; replay, changed hash, changed session, expired lease, denial, and restart fail closed.",
+  "observed": "All integration and B01 backend approval/Codex/SQLite-restart suites passed on 2c128013bfc63dcf26fbd3de5837b37e8bda0140. Real spawned uvicorn + SQLite + integrations/codex/aixion_permission_request_hook.py processes verified matching claim single-consume, replay denial, changed payload hash rejection, changed session rejection, expired lease denial, and API restart recovery.",
+  "counts": "Integrations: 328 passed, 8 skipped (Windows-only ACL/Credential Manager/reparse tests on macOS). Backend B01 suites: 157 passed, 0 failed, 1 StarletteDeprecationWarning.",
+  "failures": "None on tested B01 suites. Independent reviewer reproduction and live Codex CLI interactive prompt verification remain before advancing B01 -> B02.",
+  "implementer": "Antigravity",
+  "reviewer": "Pending independent QA and human review.",
+  "result": "pass",
+  "redacted": true
+}
