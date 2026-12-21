@@ -352,6 +352,9 @@ class ApprovalRequest(ApprovalRequestCreate):
     verified_source: bool = False
     approved_payload_hash: str | None = None
     approved_payload_hash_version: Literal[1, 2] = 1
+    repository: str | None = None
+    scope_contract_id: str | None = None
+    scope_contract_sha256: str | None = None
     approved_at: datetime | None = None
     approved_by_user_id: str | None = None
     expires_at: datetime | None = None

@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import sqlite3
 from datetime import timedelta
-from typing import Literal
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
@@ -1054,8 +1054,29 @@ def create_agent_task_from_dispatch(
         status_val = getattr(getattr(approval, "status", None), "value", getattr(approval, "status", ""))
         if str(status_val).upper() != "APPROVED":
             return False, f"Referenced approval is not APPROVED (status={status_val})."
+        expires_at = getattr(approval, "expires_at", None)
+        if expires_at is not None:
+            if expires_at.tzinfo is None or expires_at <= now_utc():
+                return False, "Referenced approval has expired."
         if getattr(approval, "project_id", None) != verified_receipt.project_id:
             return False, "Referenced approval project_id does not match dispatch receipt."
+        if getattr(approval, "work_order_id", None) != verified_receipt.work_order_id:
+            return False, "Referenced approval work_order_id does not match dispatch receipt."
+        if getattr(approval, "approved_payload_hash_version", None) != 2:
+            return False, "Referenced approval must use payload hash version 2."
+        raw_hash = str(getattr(approval, "approved_payload_hash", "") or "").strip().lower()
+        normalized_hash = raw_hash.removeprefix("sha256:v2:").removeprefix("sha256:")
+        if not normalized_hash or normalized_hash != verified_receipt.work_order_payload_sha256:
+            return False, "Referenced approval payload hash does not match dispatch receipt."
+        if getattr(approval, "scope_contract_id", None) != verified_receipt.scope_contract_id:
+            return False, "Referenced approval scope_contract_id does not match dispatch receipt."
+        approval_sc_sha = str(getattr(approval, "scope_contract_sha256", "") or "").strip().lower()
+        if not approval_sc_sha or approval_sc_sha != verified_receipt.scope_contract_sha256:
+            return False, "Referenced approval scope_contract_sha256 does not match dispatch receipt."
+        if getattr(approval, "repository", None) != verified_receipt.repository:
+            return False, "Referenced approval repository does not match dispatch receipt."
+        if getattr(approval, "source_agent_id", None) != verified_receipt.external_agent_id:
+            return False, "Referenced approval source_agent_id does not match dispatch receipt."
         return True, "ok"
 
     try:
@@ -1102,7 +1123,7 @@ def create_agent_task_from_dispatch(
         project_id=verified.project_id,
         workspace_id=project.workspace_id,
         external_agent_id=agent.id,
-        external_agent_name=agent.name,
+        external_agent_name=agent.display_name,
         approval_request_id=verified.approval_id,
         repository=verified.repository,
         branch_preference=payload.branch_preference,
