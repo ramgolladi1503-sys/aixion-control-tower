@@ -1,0 +1,21 @@
+{
+  "gate": "B01",
+  "slice": "B01-NATIVE-CODEX-PROOF",
+  "commit": "b281edf47f2d911f190bd925919de672ff6e8634",
+  "branch": "feat/poket-b01-native-codex-proof",
+  "environment": "macOS arm64, codex-cli 0.167.0 (hooks stable=true), Python 3.12.16 venv, isolated SQLite on 127.0.0.1:8015",
+  "commands": "Real interactive codex PTY (-s workspace-write -a on-request --enable hooks --dangerously-bypass-hook-trust) triggering project-local .codex/hooks.json -> integrations/codex/aixion_permission_request_hook.py -> 127.0.0.1:8015",
+  "expected": "Test A creates marker_a once; Test B leaves marker_b absent; wrong fingerprint, duplicate decision, and wrong-session replay fail closed (409); pending request survives SIGTERM restart with zero silent allow.",
+  "observed": "Test A hook_fired=true approval_562e7c32f8c2 (bad_fp=409, decision=200 APPROVED, dup=409, marker_a=true, 14.11s). Test B hook_fired=true approval_1c7eada8e150 (bad_fp=409, decision=200 DENIED, dup=409, marker_b=false, 22.25s). Test C wrong-session consume=409. Test D SIGTERM restart recovery=1.3s (GET 200, status=BLOCKED).",
+  "counts": "4/4 primary B01 tests PASS; 0 unauthorized marker writes; 0 duplicate decisions",
+  "failures": "None in primary escalated-permission interactive flow. Diagnostic controls confirmed -s read-only fails at Seatbelt sandbox without emitting PermissionRequest.",
+  "implementer": "Antigravity",
+  "reviewer": "PENDING_INDEPENDENT_REVIEW",
+  "result": "pass",
+  "redacted": true,
+  "evidence_paths": {
+    "live_proof_json": "/tmp/poket_b01/b01_live_proof.json",
+    "pty_esc_probe_json": "/tmp/poket_b01/pty_esc_result.json",
+    "soak_3h_summary_json": "/tmp/poket_hardening/soak_3h_early_stop_summary.json"
+  }
+}
