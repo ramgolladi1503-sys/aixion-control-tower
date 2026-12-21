@@ -268,11 +268,19 @@ class TestScopeContractHookGuard(unittest.TestCase):
             "project_id": "aixion-agent-os",
             "workspace_id": "ws-1",
         }
+        codex_done_task = {
+            "id": "task-live-1",
+            "project_id": "aixion-agent-os",
+            "external_agent_id": "agent-1",
+            "scope_governed": True,
+            "scope_contract_sha256": self.contract["contract_sha256"],
+            "status": "DONE",
+        }
         with (
             mock.patch.object(codex_hook, "_configuration", return_value=codex_cfg),
             mock.patch.object(codex_hook, "_validate_event_workspace"),
             mock.patch.object(codex_hook, "_agent_token", return_value="tok"),
-            mock.patch.object(codex_hook, "_request", return_value={"status": "DONE"}),
+            mock.patch.object(codex_hook, "_request", return_value=codex_done_task),
             mock.patch.object(codex_hook, "_create_approval_with_retry") as mock_create,
         ):
             behavior, msg = codex_hook._run(codex_event, env, codex_hook._new_diagnostic_context())
@@ -290,10 +298,18 @@ class TestScopeContractHookGuard(unittest.TestCase):
             "agent_id": "agent-1",
             "project_id": "aixion-agent-os",
         }
+        agy_active_task = {
+            "id": "task-live-1",
+            "project_id": "aixion-agent-os",
+            "external_agent_id": "agent-1",
+            "scope_governed": True,
+            "scope_contract_sha256": self.contract["contract_sha256"],
+            "status": "EXECUTING",
+        }
         with (
             mock.patch.object(agy_hook, "_configuration", return_value=agy_cfg),
             mock.patch.object(agy_hook, "_agent_token", return_value="tok"),
-            mock.patch.object(agy_hook, "_request", return_value={"status": "EXECUTING"}),
+            mock.patch.object(agy_hook, "_request", return_value=agy_active_task),
             mock.patch.object(agy_hook, "_create_approval_with_retry") as mock_create_agy,
         ):
             decision = agy_hook._run(agy_payload, env, agy_hook._new_diagnostic_context())

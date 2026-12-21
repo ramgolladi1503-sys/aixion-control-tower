@@ -8,7 +8,14 @@ from typing import Protocol
 import psycopg
 from psycopg.types.json import Jsonb
 
-from .agent_task_models import AgentTask, AgentTaskEvent, AgentTaskEventType, AgentTaskStatus
+from .agent_task_models import (
+    AgentTask,
+    AgentTaskEvent,
+    AgentTaskEventType,
+    AgentTaskStatus,
+    assert_agent_task_scope_binding_immutable,
+    validate_agent_task_scope_binding,
+)
 from .approval_integrity import compute_approval_payload_hash
 from .models import (
     AgentProvider, ApprovalRequest, ApprovalStatus, AuditEvent, Notification, Project,
@@ -509,6 +516,7 @@ class SQLiteAgentTaskRepository:
             or audit.workspace_id != task.workspace_id
         ):
             raise ValueError("AgentTask creation records do not share an entity identity.")
+        validate_agent_task_scope_binding(task)
         with self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
@@ -1046,6 +1054,7 @@ class PostgresAgentTaskRepository:
             }
         ):
             raise ValueError("PostgreSQL AgentTask creation requires matching workspace-scoped records.")
+        validate_agent_task_scope_binding(task)
         project = conn.execute(
             "SELECT workspace_id FROM projects WHERE project_id=%s FOR KEY SHARE",
             (task.project_id,),

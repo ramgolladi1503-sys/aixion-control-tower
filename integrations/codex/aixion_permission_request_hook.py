@@ -871,13 +871,13 @@ def _run(
     token = _agent_token(env, config)
     api_base = config["api_base_url"]
     task_id = str(config.get("task_id") or env.get("AIXION_TASK_ID") or "").strip()
-    state_fetcher = _make_task_state_fetcher(api_base, task_id, config, token)
+    task_fetcher = _make_task_fetcher(api_base, task_id, config, token)
     scope_check = check_scope_contract(
         tool_name=tool_name,
         tool_args=args,
         config=config,
         environ=env,
-        task_state_fetcher=state_fetcher,
+        authoritative_task_fetcher=task_fetcher,
     )
     if not scope_check.allowed:
         return "deny", f"ScopeContract denied ({scope_check.code}): {scope_check.reason}"
@@ -1089,7 +1089,7 @@ def _run(
                 tool_args=args,
                 config=config,
                 environ=env,
-                task_state_fetcher=state_fetcher,
+                authoritative_task_fetcher=task_fetcher,
             )
             if not final_scope_check.allowed:
                 return "deny", f"ScopeContract denied ({final_scope_check.code}): {final_scope_check.reason}"
@@ -1135,11 +1135,11 @@ def run(event: dict[str, Any], environ: dict[str, str] | None = None) -> tuple[s
     return result
 
 
-def _make_task_state_fetcher(api_base: str, task_id: str, config: dict[str, str], token: str):
+def _make_task_fetcher(api_base: str, task_id: str, config: dict[str, str], token: str):
     if not task_id:
         return None
 
-    def _fetch() -> str | None:
+    def _fetch() -> dict[str, Any] | None:
         try:
             task = _request(
                 "GET",
@@ -1150,8 +1150,7 @@ def _make_task_state_fetcher(api_base: str, task_id: str, config: dict[str, str]
             )
         except GateError:
             return None
-        status = task.get("status") if isinstance(task, dict) else None
-        return status if isinstance(status, str) and status.strip() else None
+        return task if isinstance(task, dict) else None
 
     return _fetch
 

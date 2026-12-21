@@ -265,11 +265,14 @@ def check_scope_contract(
     config: dict[str, Any] | None = None,
     environ: dict[str, str] | None = None,
     task_state_fetcher: Callable[[], str | None] | None = None,
+    authoritative_task_fetcher: Callable[[], dict[str, Any] | None] | None = None,
 ) -> ScopeGuardResult:
     """Verify tool call against a trusted config/env-pinned frozen ScopeContract.
 
     Never reads a ScopeContract or legacy_mode flag embedded inside tool_args.
     Never grants implicit legacy permission when scope configuration is absent.
+    When authoritative_task_fetcher is provided (or task_id is configured), verifies:
+    task_id + project_id + external_agent_id + scope_governed + scope_contract_sha256 + status.
     Returns ScopeGuardResult(allowed=False, ...) on any missing, invalid, or violating condition.
     """
     cfg = config or {}
@@ -286,15 +289,91 @@ def check_scope_contract(
     trusted_legacy = cfg.get("legacy_mode") is True
     local_task_state = str(cfg.get("task_state") or env.get("AIXION_TASK_STATE") or "").strip().upper()
     task_id = str(cfg.get("task_id") or env.get("AIXION_TASK_ID") or "").strip()
+    cfg_project = str(cfg.get("project_id") or "").strip()
+    cfg_agent = str(cfg.get("agent_id") or "").strip()
+    governed = explicitly_governed or bool(contract_path) or bool(expected_sha)
 
-    # Authoritative backend task state check (overrides any stale local task_state).
+    # Authoritative backend task record/state check (overrides any stale local task_state).
+    authoritative_task: dict[str, Any] | None = None
     authoritative_state: str | None = None
-    if task_state_fetcher is not None:
+    if authoritative_task_fetcher is not None:
+        fetched_task = authoritative_task_fetcher()
+        if not isinstance(fetched_task, dict):
+            return ScopeGuardResult(
+                allowed=False,
+                governed=governed,
+                code="AUTHORITATIVE_STATE_UNAVAILABLE",
+                reason="Authoritative AgentTask record could not be retrieved from Control Tower; failing closed.",
+                contract_sha256=expected_sha or None,
+            )
+        status_val = fetched_task.get("status")
+        if not isinstance(status_val, str) or not status_val.strip():
+            return ScopeGuardResult(
+                allowed=False,
+                governed=governed,
+                code="AUTHORITATIVE_STATE_UNAVAILABLE",
+                reason="Authoritative AgentTask response is missing a valid status; failing closed.",
+                contract_sha256=expected_sha or None,
+            )
+        if task_id and fetched_task.get("id") != task_id:
+            return ScopeGuardResult(
+                allowed=False,
+                governed=governed,
+                code="TASK_IDENTITY_MISMATCH",
+                reason="Authoritative AgentTask id does not match configured task_id.",
+                contract_sha256=expected_sha or None,
+            )
+        if cfg_project and fetched_task.get("project_id") != cfg_project:
+            return ScopeGuardResult(
+                allowed=False,
+                governed=governed,
+                code="PROJECT_SCOPE_MISMATCH",
+                reason="Authoritative AgentTask project_id does not match configured project_id.",
+                contract_sha256=expected_sha or None,
+            )
+        if cfg_agent and fetched_task.get("external_agent_id") != cfg_agent:
+            return ScopeGuardResult(
+                allowed=False,
+                governed=governed,
+                code="AGENT_IDENTITY_MISMATCH",
+                reason="Authoritative AgentTask external_agent_id does not match configured agent_id.",
+                contract_sha256=expected_sha or None,
+            )
+        backend_governed = fetched_task.get("scope_governed")
+        if governed and backend_governed is not True:
+            return ScopeGuardResult(
+                allowed=False,
+                governed=True,
+                code="GOVERNANCE_MODE_MISMATCH",
+                reason="Authoritative AgentTask is not marked scope_governed=True; failing closed.",
+                contract_sha256=expected_sha or None,
+            )
+        if not governed and backend_governed is True:
+            return ScopeGuardResult(
+                allowed=False,
+                governed=True,
+                code="GOVERNANCE_MODE_MISMATCH",
+                reason="Authoritative AgentTask is scope_governed=True; legacy execution denied.",
+                contract_sha256=str(fetched_task.get("scope_contract_sha256") or "") or None,
+            )
+        if governed:
+            backend_sha = str(fetched_task.get("scope_contract_sha256") or "").strip().lower()
+            if not backend_sha or not expected_sha or backend_sha != expected_sha:
+                return ScopeGuardResult(
+                    allowed=False,
+                    governed=True,
+                    code="CONTRACT_HASH_MISMATCH",
+                    reason="Authoritative AgentTask scope_contract_sha256 does not match pinned contract hash.",
+                    contract_sha256=expected_sha or None,
+                )
+        authoritative_task = fetched_task
+        authoritative_state = status_val.strip().upper()
+    elif task_state_fetcher is not None:
         fetched = task_state_fetcher()
         if not isinstance(fetched, str) or not fetched.strip():
             return ScopeGuardResult(
                 allowed=False,
-                governed=explicitly_governed or bool(contract_path) or bool(expected_sha),
+                governed=governed,
                 code="AUTHORITATIVE_STATE_UNAVAILABLE",
                 reason="Authoritative task state could not be retrieved from Control Tower; failing closed.",
                 contract_sha256=expected_sha or None,
@@ -304,15 +383,13 @@ def check_scope_contract(
         # When a task_id is configured without a fetcher wired, fail closed rather than trusting stale local state.
         return ScopeGuardResult(
             allowed=False,
-            governed=explicitly_governed or bool(contract_path) or bool(expected_sha),
+            governed=governed,
             code="AUTHORITATIVE_STATE_UNAVAILABLE",
             reason="Configured task_id requires authoritative backend state check; failing closed.",
             contract_sha256=expected_sha or None,
         )
 
     effective_task_state = authoritative_state if authoritative_state is not None else local_task_state
-
-    governed = explicitly_governed or bool(contract_path) or bool(expected_sha)
     if not governed:
         if effective_task_state in _TERMINAL_TASK_STATES:
             return ScopeGuardResult(
