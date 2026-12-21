@@ -360,6 +360,9 @@ def dev_session_bootstrap(request: Request) -> AuthResponse:
             detail="Development session bootstrap is unavailable on PostgreSQL deployments.",
         )
 
+    from .models import Workspace
+
+    ws_id = "workspace_dev_emulator"
     user = next((u for u in store.users.values() if u.email.lower() == _DEV_BOOTSTRAP_EMAIL), None)
     if user is None:
         user = new_user_record(
@@ -367,11 +370,13 @@ def dev_session_bootstrap(request: Request) -> AuthResponse:
             password=secrets.token_urlsafe(32),
             display_name="Dev Emulator Owner",
             role=UserRole.OWNER,
-            workspace_id="workspace_dev_emulator",
+            workspace_id=ws_id,
         )
         user.email_verified = True
         store.users[user.id] = user
-        store.persist()
+    if ws_id not in store.workspaces:
+        store.workspaces[ws_id] = Workspace(id=ws_id, name="Dev Emulator Workspace", owner_user_id=user.id)
+    store.persist()
 
     return create_session(user, postgres_repository=None, ttl_hours=2)
 
