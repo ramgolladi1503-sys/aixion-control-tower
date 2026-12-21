@@ -134,13 +134,17 @@ class AuthRepository(
     fun hasSavedToken(): Boolean = AuthSession.getAccessToken(context).isNotBlank()
 
     fun isDevBootstrapAllowed(): Boolean =
-        DevSessionBootstrap.isAllowed(BuildConfig.DEBUG, BuildConfig.AIXION_API_BASE_URL)
+        DevSessionBootstrap.isAllowed(
+            BuildConfig.DEBUG,
+            BuildConfig.AIXION_API_BASE_URL,
+            BuildConfig.AIXION_DEV_BOOTSTRAP_SECRET
+        )
 
     suspend fun bootstrapDevSession(): String {
         check(isDevBootstrapAllowed()) {
-            "Development session bootstrap is restricted to debug builds on loopback backends."
+            "Development session bootstrap is restricted to debug builds on loopback backends with a local caller secret."
         }
-        val response = api.devBootstrap()
+        val response = api.devBootstrap(BuildConfig.AIXION_DEV_BOOTSTRAP_SECRET)
         return establishAuthenticatedSession(
             token = response.access_token,
             saveToken = { AuthSession.saveAccessToken(context, it) },

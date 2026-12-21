@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+import hmac
 import os
 import secrets
 
@@ -312,19 +313,30 @@ def login(payload: LoginRequest, request: Request) -> AuthResponse:
 
 _DEV_BOOTSTRAP_EMAIL = "dev-emulator@example.com"
 _DEV_BOOTSTRAP_HOSTS = frozenset({"127.0.0.1", "::1", "testclient"})
+_DEV_BOOTSTRAP_ALLOWED_ENVS = frozenset({"development", "dev", "local", "test"})
+_DEV_BOOTSTRAP_HEADER = "x-aixion-dev-bootstrap-secret"
 
 
 @router.post("/dev-bootstrap", response_model=AuthResponse)
 def dev_session_bootstrap(request: Request) -> AuthResponse:
-    """Explicit opt-in, loopback-only, non-production short-lived session bootstrap.
+    """Explicit opt-in, loopback-only, local/test secret-authenticated session bootstrap.
 
-    Disabled by default (HTTP 404). Never bypasses downstream authentication or authorization:
-    issues a normal revocable bearer session (2-hour TTL) for a disposable test owner account.
+    Disabled by default (HTTP 404). Requires:
+    - AIXION_DEV_SESSION_BOOTSTRAP=true
+    - Explicit local/test environment (development|dev|local|test) — rejects unset/staging/prod
+    - Configured AIXION_DEV_BOOTSTRAP_SECRET (>=16 chars)
+    - Matching X-Aixion-Dev-Bootstrap-Secret header (constant-time comparison)
+    - Loopback client IP (127.0.0.1 / ::1 / testclient)
+    - SQLite local store (returns 404 on PostgreSQL)
     """
     enabled = os.getenv("AIXION_DEV_SESSION_BOOTSTRAP", "").strip().lower() == "true"
     settings = get_settings()
-    env_name = str(getattr(settings, "environment", "") or os.getenv("AIXION_ENV", "")).strip().lower()
-    if not enabled or env_name in {"production", "prod"}:
+    env_name = str(os.getenv("AIXION_ENV", "") or getattr(settings, "environment", "")).strip().lower()
+    if not enabled or env_name not in _DEV_BOOTSTRAP_ALLOWED_ENVS:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+    configured_secret = os.getenv("AIXION_DEV_BOOTSTRAP_SECRET", "").strip()
+    if len(configured_secret) < 16:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
 
     client_host = request.client.host if request.client else ""
@@ -332,6 +344,13 @@ def dev_session_bootstrap(request: Request) -> AuthResponse:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Development session bootstrap is restricted to loopback clients.",
+        )
+
+    provided_secret = request.headers.get(_DEV_BOOTSTRAP_HEADER, "").strip()
+    if not provided_secret or not hmac.compare_digest(configured_secret, provided_secret):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid development bootstrap caller proof.",
         )
 
     postgres_repository = postgres_auth_repository(request)

@@ -30,6 +30,8 @@ if (firebaseConfigEnabled) {
 
 val configuredApiBaseUrl = providers.gradleProperty("AIXION_API_BASE_URL").orNull
 val aixionApiBaseUrl = configuredApiBaseUrl ?: "http://10.0.2.2:8000/"
+val configuredDevBootstrapSecret = providers.gradleProperty("AIXION_DEV_BOOTSTRAP_SECRET").orElse("").get().trim()
+val escapedDevBootstrapSecret = configuredDevBootstrapSecret.replace("\\", "\\\\").replace("\"", "\\\"")
 val approvalRefreshIntervalSeconds = providers.gradleProperty("AIXION_APPROVAL_REFRESH_INTERVAL_SECONDS")
     .orElse("15")
     .map { raw ->
@@ -90,7 +92,7 @@ android {
         }
     }
 
-    buildTypes {
+        buildTypes {
         debug {
             // Keep development and instrumentation installs isolated from the
             // release-identity app and its local session data.
@@ -98,9 +100,11 @@ android {
             // Local emulator and USB-reverse development endpoints use HTTP.
             // This placeholder is never enabled for release variants.
             manifestPlaceholders["cleartextTrafficAllowed"] = "true"
+            buildConfigField("String", "AIXION_DEV_BOOTSTRAP_SECRET", "\"$escapedDevBootstrapSecret\"")
         }
         release {
             manifestPlaceholders["cleartextTrafficAllowed"] = "false"
+            buildConfigField("String", "AIXION_DEV_BOOTSTRAP_SECRET", "\"\"")
             if (hasReleaseSigningConfig) {
                 signingConfig = signingConfigs.getByName("release")
             }

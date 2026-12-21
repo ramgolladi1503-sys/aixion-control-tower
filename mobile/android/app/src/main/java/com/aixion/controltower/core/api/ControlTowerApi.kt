@@ -55,6 +55,7 @@ import com.aixion.controltower.core.api.dto.WorkOrderDto
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
@@ -78,7 +79,9 @@ interface ControlTowerApi {
     suspend fun login(@Body payload: LoginRequestDto): AuthResponseDto
 
     @POST("auth/dev-bootstrap")
-    suspend fun devBootstrap(): AuthResponseDto
+    suspend fun devBootstrap(
+        @Header("X-Aixion-Dev-Bootstrap-Secret") bootstrapSecret: String
+    ): AuthResponseDto
 
     @POST("auth/logout")
     suspend fun logout()

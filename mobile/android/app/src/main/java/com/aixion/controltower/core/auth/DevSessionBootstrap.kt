@@ -12,8 +12,9 @@ import java.net.URI
 object DevSessionBootstrap {
     private val LOOPBACK_HOSTS = setOf("10.0.2.2", "127.0.0.1", "localhost", "::1")
 
-    fun isAllowed(isDebugBuild: Boolean, apiBaseUrl: String): Boolean {
+    fun isAllowed(isDebugBuild: Boolean, apiBaseUrl: String, bootstrapSecret: String): Boolean {
         if (!isDebugBuild) return false
+        if (bootstrapSecret.trim().length < 16) return false
         val uri = runCatching { URI(apiBaseUrl.trim()) }.getOrNull() ?: return false
         if (uri.scheme?.lowercase() != "http") return false
         val host = uri.host?.lowercase()?.trim('[', ']') ?: return false
