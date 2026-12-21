@@ -75,8 +75,10 @@ val TowerCodeTextStyle = TextStyle(
 )
 
 @Composable
-fun ControlTowerTheme(content: @Composable () -> Unit) {
-    val darkTheme = isSystemInDarkTheme()
+fun ControlTowerTheme(
+    darkTheme: Boolean = true,
+    content: @Composable () -> Unit
+) {
     val palette = if (darkTheme) DarkTowerPalette else LightTowerPalette
     CompositionLocalProvider(LocalTowerPalette provides palette) {
         MaterialTheme(

@@ -39,40 +39,41 @@ internal val LightTowerPalette = TowerPalette(
     info = Color(0xFF3B6178)
 )
 
-/** Deep charcoal companion to the warm-paper light palette. */
+/** Forged Dark obsidian palette recovered from PR119-PR122 (commit 963017e). */
 internal val DarkTowerPalette = TowerPalette(
-    canvas = Color(0xFF171A16),
-    surface = Color(0xFF20241F),
-    surfaceRaised = Color(0xFF292E28),
-    surfaceSubtle = Color(0xFF343B33),
-    ink = Color(0xFFE9EEE5),
-    inkMuted = Color(0xFFC2C9BE),
-    inkDisabled = Color(0xFFAAB2A5),
-    line = Color(0xFF515A4F),
-    brand = Color(0xFFA9C19B),
-    onBrand = Color(0xFF1C261A),
-    positive = Color(0xFF79D5A4),
-    caution = Color(0xFFF3C96D),
-    danger = Color(0xFFFF9287),
-    info = Color(0xFF91C4E7)
+    canvas = Color(0xFF050608),
+    surface = Color(0xFF111317),
+    surfaceRaised = Color(0xFF16181D),
+    surfaceSubtle = Color(0xFF1F2229),
+    ink = Color(0xFFF5F7FA),
+    inkMuted = Color(0xFF969DA9),
+    // Lightened from historical #626977 to satisfy WCAG AA 4.5:1 on #111317 surface.
+    inkDisabled = Color(0xFF8A92A0),
+    line = Color(0xFF3B3F4A),
+    brand = Color(0xFFF5F7FA),
+    onBrand = Color(0xFF050608),
+    positive = Color(0xFF84D5B4),
+    caution = Color(0xFFE3B258),
+    danger = Color(0xFFE87A7A),
+    info = Color(0xFFC58AF9)
 )
 
-internal val LocalTowerPalette = staticCompositionLocalOf { LightTowerPalette }
+internal val LocalTowerPalette = staticCompositionLocalOf { DarkTowerPalette }
 
-/** Stable legacy tokens retain their value-level API for non-Compose status mappers. */
-val TowerBackground = LightTowerPalette.canvas
-val TowerSurface = LightTowerPalette.surface
-val TowerSurfaceRaised = LightTowerPalette.surfaceRaised
-val TowerSurfaceStrong = LightTowerPalette.surfaceSubtle
-val TowerBorder = LightTowerPalette.line
-val TowerBorderSoft = LightTowerPalette.line.copy(alpha = 0.62f)
-val TowerTextPrimary = LightTowerPalette.ink
-val TowerTextMuted = LightTowerPalette.inkMuted
-val TowerTextSoft = LightTowerPalette.inkDisabled
-val TowerAccent = LightTowerPalette.brand
-val TowerAccentMuted = LightTowerPalette.inkMuted
-val RiskLow = LightTowerPalette.positive
-val RiskMedium = LightTowerPalette.caution
-val RiskHigh = LightTowerPalette.danger
-val RiskCritical = LightTowerPalette.danger
-val RiskBlocked = LightTowerPalette.danger
+/** Legacy tokens match the exact Forged Dark values from commit 963017e. */
+val TowerBackground = Color(0xFF050608)
+val TowerSurface = Color(0xFF111317)
+val TowerSurfaceRaised = Color(0xFF16181D)
+val TowerSurfaceStrong = Color(0xFF1F2229)
+val TowerBorder = Color(0xFF3B3F4A)
+val TowerBorderSoft = Color(0xFF252932)
+val TowerTextPrimary = Color(0xFFF5F7FA)
+val TowerTextMuted = Color(0xFF969DA9)
+val TowerTextSoft = Color(0xFF626977)
+val TowerAccent = Color(0xFFF5F7FA)
+val TowerAccentMuted = Color(0xFFC7CCD4)
+val RiskLow = Color(0xFF84D5B4)
+val RiskMedium = Color(0xFFE3B258)
+val RiskHigh = Color(0xFFE89A68)
+val RiskCritical = Color(0xFFE87A7A)
+val RiskBlocked = Color(0xFFC58AF9)

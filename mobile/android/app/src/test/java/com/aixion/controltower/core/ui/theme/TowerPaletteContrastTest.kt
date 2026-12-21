@@ -8,13 +8,13 @@ import org.junit.Test
 
 class TowerPaletteContrastTest {
     @Test
-    fun semanticPaletteMatchesTheReleaseOneWarmPaperAndOliveTokens() {
+    fun semanticPaletteMatchesTheRecoveredForgedDarkTokens() {
         assertEquals(Color(0xFFF4F2EC), LightTowerPalette.canvas)
         assertEquals(Color(0xFFFBFAF6), LightTowerPalette.surface)
         assertEquals(Color(0xFF53664D), LightTowerPalette.brand)
-        assertEquals(Color(0xFF171A16), DarkTowerPalette.canvas)
-        assertEquals(Color(0xFF20241F), DarkTowerPalette.surface)
-        assertEquals(Color(0xFFA9C19B), DarkTowerPalette.brand)
+        assertEquals(Color(0xFF050608), DarkTowerPalette.canvas)
+        assertEquals(Color(0xFF111317), DarkTowerPalette.surface)
+        assertEquals(Color(0xFFF5F7FA), DarkTowerPalette.brand)
     }
 
     @Test

@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.sp
 import com.aixion.controltower.core.model.ApprovalSummary
 import com.aixion.controltower.core.model.RiskLevel
 import com.aixion.controltower.core.ui.theme.LocalTowerPalette
+import com.aixion.controltower.core.ui.theme.RiskBlocked
+import com.aixion.controltower.core.ui.theme.RiskHigh
 
 @Composable
 fun RiskBadge(risk: RiskLevel, modifier: Modifier = Modifier, readable: Boolean = false) {
@@ -24,7 +26,10 @@ fun RiskBadge(risk: RiskLevel, modifier: Modifier = Modifier, readable: Boolean 
     val color = when (risk) {
         RiskLevel.LOW -> palette.positive
         RiskLevel.MEDIUM -> palette.caution
-        RiskLevel.HIGH, RiskLevel.CRITICAL, RiskLevel.BLOCKED, RiskLevel.UNKNOWN -> palette.danger
+        RiskLevel.HIGH -> RiskHigh
+        RiskLevel.CRITICAL -> palette.danger
+        RiskLevel.BLOCKED -> RiskBlocked
+        RiskLevel.UNKNOWN -> palette.inkMuted
     }
 
     StatusBadge(

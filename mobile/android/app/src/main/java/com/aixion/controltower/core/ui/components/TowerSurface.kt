@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -29,7 +30,7 @@ fun TowerPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalTowerPalette.current
-    val shape = RoundedCornerShape(TowerRadius.md)
+    val shape = RoundedCornerShape(TowerRadius.lg)
     val background = if (elevated) palette.surfaceRaised else palette.surface
 
     Column(
@@ -37,7 +38,7 @@ fun TowerPanel(
             .fillMaxWidth()
             .clip(shape)
             .background(background)
-            .border(BorderStroke(1.dp, palette.line.copy(alpha = 0.62f)), shape)
+            .border(BorderStroke(1.dp, Color(0xFF252932)), shape)
             .padding(TowerSpacing.lg),
         content = content
     )
@@ -49,12 +50,16 @@ fun TowerHeroPanel(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalTowerPalette.current
-    val shape = RoundedCornerShape(TowerRadius.lg)
+    val shape = RoundedCornerShape(TowerRadius.xl)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(palette.surfaceRaised)
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(palette.surfaceRaised, palette.surface)
+                )
+            )
             .border(BorderStroke(1.dp, palette.line), shape)
             .padding(TowerSpacing.xl),
         content = content
