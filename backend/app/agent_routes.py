@@ -1016,6 +1016,153 @@ def create_agent_task(
     return task
 
 
+class DispatchTaskCreatePayload(BaseModel):
+    receipt: dict[str, Any]
+    key_id: str
+    signature: str
+    title: str = "Governed dispatched task"
+    goal: str = "Execute approved work order within frozen Scope Contract."
+    branch_preference: str | None = None
+
+
+@router.post("/tasks/from-dispatch", response_model=AgentTask)
+def create_agent_task_from_dispatch(
+    payload: DispatchTaskCreatePayload,
+    agent: ExternalAgent = Depends(require_external_agent),
+    http_request: Request = None,  # type: ignore[assignment]
+) -> AgentTask:
+    from .dispatch_receipt import DispatchReceiptError, load_dispatch_keyring, verify_dispatch_receipt
+
+    task_repository = _agent_task_repository_for_route(http_request)
+    postgres_runtime = isinstance(task_repository, PostgresAgentTaskRepository)
+    sqlite_runtime = isinstance(task_repository, SQLiteAgentTaskRepository)
+    if not (postgres_runtime or sqlite_runtime):
+        raise HTTPException(status_code=503, detail="AgentTask repository is unsupported")
+
+    try:
+        keyring = load_dispatch_keyring()
+    except DispatchReceiptError as exc:
+        raise HTTPException(status_code=503, detail=exc.code) from exc
+    if not keyring:
+        raise HTTPException(status_code=503, detail="Dispatch receipt keyring is not configured")
+
+    def _verify_authoritative_approval(verified_receipt: Any) -> tuple[bool, str]:
+        approval_repo = _approval_repository_for_route(http_request)
+        approval = approval_repo.get(verified_receipt.approval_id)
+        if approval is None:
+            return False, "Referenced approval does not exist."
+        status_val = getattr(getattr(approval, "status", None), "value", getattr(approval, "status", ""))
+        if str(status_val).upper() != "APPROVED":
+            return False, f"Referenced approval is not APPROVED (status={status_val})."
+        if getattr(approval, "project_id", None) != verified_receipt.project_id:
+            return False, "Referenced approval project_id does not match dispatch receipt."
+        return True, "ok"
+
+    try:
+        verified = verify_dispatch_receipt(
+            payload.receipt,
+            key_id=payload.key_id,
+            signature=payload.signature,
+            keyring=keyring,
+            expected_agent_id=agent.id,
+            approval_verifier=_verify_authoritative_approval,
+        )
+    except DispatchReceiptError as exc:
+        status_code = 403 if exc.code in {
+            "INVALID_SIGNATURE",
+            "UNKNOWN_SIGNING_KEY",
+            "AGENT_MISMATCH",
+            "PROJECT_MISMATCH",
+            "REPOSITORY_MISMATCH",
+            "APPROVAL_VERIFICATION_FAILED",
+        } else 422
+        raise HTTPException(status_code=status_code, detail=f"{exc.code}: {exc}") from exc
+
+    assert_agent_can(
+        agent,
+        AgentAction.CREATE_AGENT_TASK,
+        project_id=verified.project_id,
+        repository_full_name=verified.repository,
+        http_request=http_request,
+    )
+    project_repository_for_route = (
+        None if http_request is None else project_repository_for_request(http_request)
+    )
+    projects = store.projects if project_repository_for_route is None else None
+    project = (
+        project_repository_for_route.get(verified.project_id)
+        if project_repository_for_route is not None
+        else projects.get(verified.project_id)
+    )
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    task = AgentTask(
+        provider=agent.provider,
+        project_id=verified.project_id,
+        workspace_id=project.workspace_id,
+        external_agent_id=agent.id,
+        external_agent_name=agent.name,
+        approval_request_id=verified.approval_id,
+        repository=verified.repository,
+        branch_preference=payload.branch_preference,
+        title=payload.title,
+        goal=payload.goal,
+        status=AgentTaskStatus.APPROVED,
+        requires_approval=True,
+        scope_governed=True,
+        scope_contract_id=verified.scope_contract_id,
+        scope_contract_sha256=verified.scope_contract_sha256,
+        source_dispatch_id=verified.dispatch_id,
+        source_work_order_id=verified.work_order_id,
+        source_work_order_sha256=verified.work_order_payload_sha256,
+        source_idempotency_key=verified.idempotency_key,
+    )
+    event = AgentTaskEvent(
+        task_id=task.id,
+        event_type=AgentTaskEventType.TASK_CREATED,
+        message="Governed AgentTask created from authenticated Agent OS dispatch receipt.",
+        status=task.status,
+        actor=f"agent:{agent.id}",
+        metadata={
+            "dispatch_id": verified.dispatch_id,
+            "work_order_id": verified.work_order_id,
+            "scope_contract_id": verified.scope_contract_id,
+            "scope_contract_sha256": verified.scope_contract_sha256,
+            "key_id": verified.key_id,
+        },
+    )
+    audit_event = AuditEvent(
+        event_type="agent_task.created_from_dispatch",
+        entity_id=task.id,
+        workspace_id=task.workspace_id,
+        actor=f"agent:{agent.id}",
+        details={
+            "dispatch_id": verified.dispatch_id,
+            "idempotency_key": verified.idempotency_key,
+            "work_order_id": verified.work_order_id,
+            "approval_id": verified.approval_id,
+            "scope_contract_id": verified.scope_contract_id,
+            "scope_contract_sha256": verified.scope_contract_sha256,
+            "receipt_sha256": verified.receipt_sha256,
+            "key_id": verified.key_id,
+        },
+    )
+    try:
+        persisted, created = task_repository.create_from_dispatch(
+            task=task,
+            event=event,
+            audit=audit_event,
+            idempotency_key=verified.idempotency_key,
+            receipt_sha256=verified.receipt_sha256,
+        )
+    except (AgentTaskRepositoryConflict, ValueError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if created and sqlite_runtime:
+        store.project_agent_task_creation(persisted, event, audit_event)
+    return persisted
+
+
 @router.get("/tasks/{task_id}", response_model=AgentTask)
 def get_agent_owned_task(
     task_id: str,

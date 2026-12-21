@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import sqlite3
 from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
@@ -545,6 +547,78 @@ class SQLiteAgentTaskRepository:
                 conn.rollback()
                 raise AgentTaskRepositoryConflict("AgentTask creation identifiers already exist.") from exc
 
+    def create_from_dispatch(
+        self,
+        *,
+        task: AgentTask,
+        event: AgentTaskEvent,
+        audit: AuditEvent,
+        idempotency_key: str,
+        receipt_sha256: str,
+    ) -> tuple[AgentTask, bool]:
+        """Atomically persist a governed AgentTask bound to one dispatch idempotency_key.
+
+        Returns (task, created). Replays with identical receipt_sha256 return (existing, False).
+        Conflicting receipts for the same idempotency_key raise AgentTaskRepositoryConflict.
+        """
+        validate_agent_task_scope_binding(task)
+        if not task.scope_governed or not task.source_idempotency_key or task.source_idempotency_key != idempotency_key:
+            raise ValueError("Governed dispatch task creation requires matching source_idempotency_key.")
+        if task.id != event.task_id or audit.entity_id != task.id or audit.workspace_id != task.workspace_id:
+            raise ValueError("AgentTask creation records do not share an entity identity.")
+        prov_payload = json.dumps({"task_id": task.id, "receipt_sha256": receipt_sha256}, sort_keys=True)
+        with self._connect() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                existing_prov = conn.execute(
+                    "SELECT payload FROM kv_store WHERE entity_type='dispatch_provenance' AND entity_id=?",
+                    (idempotency_key,),
+                ).fetchone()
+                if existing_prov is not None:
+                    prov = json.loads(existing_prov[0])
+                    if prov.get("receipt_sha256") != receipt_sha256:
+                        conn.rollback()
+                        raise AgentTaskRepositoryConflict(
+                            "Conflicting dispatch receipt for existing idempotency_key."
+                        )
+                    existing_row = conn.execute(
+                        "SELECT payload FROM kv_store WHERE entity_type='agent_task' AND entity_id=?",
+                        (prov["task_id"],),
+                    ).fetchone()
+                    conn.rollback()
+                    if existing_row is None:
+                        raise AgentTaskRepositoryConflict("Dispatch provenance points to missing AgentTask.")
+                    return AgentTask.model_validate_json(existing_row[0]), False
+
+                if task.project_id:
+                    project_row = conn.execute(
+                        "SELECT payload FROM kv_store WHERE entity_type='project' AND entity_id=?",
+                        (task.project_id,),
+                    ).fetchone()
+                    if project_row is None:
+                        conn.rollback()
+                        raise AgentTaskRepositoryConflict("AgentTask project is missing.")
+                    project = Project.model_validate_json(project_row[0])
+                    if task.workspace_id != project.workspace_id:
+                        conn.rollback()
+                        raise AgentTaskRepositoryConflict(
+                            "AgentTask project ownership does not match its workspace."
+                        )
+                conn.executemany(
+                    "INSERT INTO kv_store(entity_type,entity_id,payload) VALUES(?,?,?)",
+                    [
+                        ("dispatch_provenance", idempotency_key, prov_payload),
+                        ("agent_task", task.id, task.model_dump_json()),
+                        ("agent_task_event", event.id, event.model_dump_json()),
+                        ("audit_event", audit.id, audit.model_dump_json()),
+                    ],
+                )
+                conn.commit()
+                return task, True
+            except sqlite3.IntegrityError as exc:
+                conn.rollback()
+                raise AgentTaskRepositoryConflict("Concurrent dispatch provenance conflict.") from exc
+
     def get(self, task_id: str) -> AgentTask | None:
         with self._connect() as conn:
             row = conn.execute(
@@ -720,6 +794,7 @@ class SQLiteAgentTaskRepository:
                     durable_approval = ApprovalRequest.model_validate_json(approval_row[0])
                     if durable_approval != expected_approval:
                         raise AgentTaskRepositoryConflict("Linked approval changed before task cancellation committed.")
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 changed = conn.execute(
                     "UPDATE kv_store SET payload=? WHERE entity_type='agent_task' AND entity_id=? AND payload=?",
                     (updated.model_dump_json(), expected.id, row[1]),
@@ -834,6 +909,7 @@ class SQLiteAgentTaskRepository:
                     )
                 if event.metadata.get("previous_retry_count") != retry_count:
                     raise AgentTaskRepositoryConflict("Retry count changed before retry committed.")
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 changed = conn.execute(
                     "UPDATE kv_store SET payload=? WHERE entity_type='agent_task' AND entity_id=? AND payload=?",
                     (updated.model_dump_json(), expected.id, row[1]),
@@ -881,6 +957,7 @@ class SQLiteAgentTaskRepository:
                         raise AgentTaskRepositoryConflict(
                             "AgentTask project ownership does not match its workspace."
                         )
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 changed = conn.execute(
                     "UPDATE kv_store SET payload=? WHERE entity_type='agent_task' AND entity_id=? AND payload=?",
                     (updated.model_dump_json(), expected.id, row[1]),
@@ -919,6 +996,7 @@ class SQLiteAgentTaskRepository:
                 durable = AgentTask.model_validate_json(row[1])
                 if durable != expected:
                     raise AgentTaskRepositoryConflict("AgentTask changed before worker outcome commit.")
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 changed = conn.execute(
                     "UPDATE kv_store SET payload=? WHERE entity_type='agent_task' AND entity_id=? AND payload=?",
                     (updated.model_dump_json(), expected.id, row[1]),
@@ -1006,6 +1084,7 @@ class SQLiteAgentTaskRepository:
                     return task, failure, refusal
 
             updated = _with_worker_lease(task, worker_id, lease_seconds, now)
+            assert_agent_task_scope_binding_immutable(task, updated)
             changed = conn.execute(
                 "UPDATE kv_store SET payload=? WHERE entity_type='agent_task' AND entity_id=? AND payload=?",
                 (updated.model_dump_json(), task.id, task.model_dump_json()),
@@ -1083,6 +1162,57 @@ class PostgresAgentTaskRepository:
             )
         except psycopg.errors.UniqueViolation as exc:
             raise AgentTaskRepositoryConflict("AgentTask creation identifiers already exist.") from exc
+
+    def create_from_dispatch(
+        self,
+        *,
+        task: AgentTask,
+        event: AgentTaskEvent,
+        audit: AuditEvent,
+        idempotency_key: str,
+        receipt_sha256: str,
+    ) -> tuple[AgentTask, bool]:
+        """Atomically persist a governed AgentTask bound to one dispatch idempotency_key in Postgres."""
+        validate_agent_task_scope_binding(task)
+        if not task.scope_governed or not task.source_idempotency_key or task.source_idempotency_key != idempotency_key:
+            raise ValueError("Governed dispatch task creation requires matching source_idempotency_key.")
+        with self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS dispatch_provenance (
+                    idempotency_key TEXT PRIMARY KEY,
+                    task_id TEXT NOT NULL,
+                    receipt_sha256 TEXT NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL
+                )
+                """
+            )
+            inserted = conn.execute(
+                """
+                INSERT INTO dispatch_provenance(idempotency_key, task_id, receipt_sha256, created_at)
+                VALUES(%s, %s, %s, %s)
+                ON CONFLICT(idempotency_key) DO NOTHING
+                """,
+                (idempotency_key, task.id, receipt_sha256, task.created_at),
+            )
+            if inserted.rowcount != 1:
+                row = conn.execute(
+                    "SELECT task_id, receipt_sha256 FROM dispatch_provenance WHERE idempotency_key=%s",
+                    (idempotency_key,),
+                ).fetchone()
+                if row is None or row[1] != receipt_sha256:
+                    raise AgentTaskRepositoryConflict(
+                        "Conflicting dispatch receipt for existing idempotency_key."
+                    )
+                existing_task_row = conn.execute(
+                    "SELECT payload FROM agent_tasks WHERE task_id=%s",
+                    (row[0],),
+                ).fetchone()
+                if existing_task_row is None:
+                    raise AgentTaskRepositoryConflict("Dispatch provenance points to missing AgentTask.")
+                return AgentTask.model_validate(existing_task_row[0]), False
+            self.create_in_transaction(conn, task=task, event=event, audit=audit)
+            return task, True
 
     def get(self, task_id: str) -> AgentTask | None:
         with self._connect() as conn:
@@ -1227,6 +1357,7 @@ class PostgresAgentTaskRepository:
                     raise AgentTaskRepositoryConflict(
                         "An AgentRun is linked to this task; cancel or reconcile the run before cancelling the task."
                     )
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 updated_row = conn.execute(
                     "UPDATE agent_tasks SET status=%s,updated_at=%s,payload=%s "
                     "WHERE task_id=%s AND workspace_id=%s AND payload=%s",
@@ -1370,6 +1501,7 @@ class PostgresAgentTaskRepository:
                     )
                 if event.metadata.get("previous_retry_count") != retry_count:
                     raise AgentTaskRepositoryConflict("Retry count changed before retry committed.")
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 changed = conn.execute(
                     "UPDATE agent_tasks SET status=%s,updated_at=%s,payload=%s "
                     "WHERE task_id=%s AND workspace_id=%s AND payload=%s",
@@ -1444,6 +1576,7 @@ class PostgresAgentTaskRepository:
         ):
             raise AgentTaskRepositoryConflict("Validation lease expired before its start event committed.")
         try:
+            assert_agent_task_scope_binding_immutable(expected, updated)
             changed = conn.execute(
                 "UPDATE agent_tasks SET status=%s,updated_at=%s,payload=%s "
                 "WHERE task_id=%s AND workspace_id=%s AND payload=%s",
@@ -1501,6 +1634,7 @@ class PostgresAgentTaskRepository:
                     or durable.worker_lease_expires_at <= row[3]
                 ):
                     raise AgentTaskRepositoryConflict("Worker lease expired before outcome commit.")
+                assert_agent_task_scope_binding_immutable(expected, updated)
                 changed = conn.execute(
                     "UPDATE agent_tasks SET status=%s,updated_at=%s,payload=%s "
                     "WHERE task_id=%s AND workspace_id=%s AND payload=%s",
@@ -1625,6 +1759,7 @@ class PostgresAgentTaskRepository:
                     },
                     created_at=now,
                 )
+                assert_agent_task_scope_binding_immutable(task, updated)
                 changed = conn.execute(
                     "UPDATE agent_tasks SET status=%s,updated_at=%s,payload=%s "
                     "WHERE task_id=%s AND workspace_id=%s AND payload=%s",
@@ -1733,6 +1868,7 @@ class PostgresAgentTaskRepository:
                         return task, failure, refusal
 
                 updated = _with_worker_lease(task, worker_id, lease_seconds, now)
+                assert_agent_task_scope_binding_immutable(task, updated)
                 changed = conn.execute(
                     "UPDATE agent_tasks SET updated_at=%s,payload=%s WHERE task_id=%s "
                     "AND workspace_id=%s AND payload=%s",
@@ -1788,6 +1924,7 @@ class PostgresAgentTaskRepository:
             updated = durable.model_copy(deep=True)
             updated.worker_lease_expires_at = db_now + timedelta(seconds=lease_seconds)
             updated.updated_at = db_now
+            assert_agent_task_scope_binding_immutable(durable, updated)
             changed = conn.execute(
                 "UPDATE agent_tasks SET updated_at=%s,payload=%s WHERE task_id=%s "
                 "AND workspace_id=%s AND payload=%s",

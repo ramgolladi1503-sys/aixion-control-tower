@@ -80,34 +80,58 @@ class AgentTask(AgentTaskCreate):
     worker_lease_expires_at: datetime | None = None
     worker_lease_token: str | None = None
     created_by_user_id: str | None = None
-    # Server-established immutable Scope Contract binding. Intentionally NOT on AgentTaskCreate
-    # so external clients cannot self-assign or forge a binding via request payloads.
+    # Server-established immutable Scope Contract binding & dispatch provenance.
+    # Intentionally NOT on AgentTaskCreate so external clients cannot self-assign
+    # or forge a binding via request payloads.
     # Existing persisted tasks without these fields default to legacy (scope_governed=False).
     scope_governed: bool = False
     scope_contract_id: str | None = None
     scope_contract_sha256: str | None = None
+    source_dispatch_id: str | None = None
+    source_work_order_id: str | None = None
+    source_work_order_sha256: str | None = None
+    source_idempotency_key: str | None = None
     created_at: datetime = Field(default_factory=now_utc)
     updated_at: datetime = Field(default_factory=now_utc)
 
 
 def validate_agent_task_scope_binding(task: AgentTask) -> None:
-    """Enforce consistent Scope Contract binding on server-created AgentTasks."""
+    """Enforce consistent Scope Contract binding and provenance on server-created AgentTasks."""
     contract_id = (task.scope_contract_id or "").strip() if task.scope_contract_id is not None else ""
     contract_sha = (task.scope_contract_sha256 or "").strip().lower() if task.scope_contract_sha256 is not None else ""
+    prov_fields = (
+        task.source_dispatch_id,
+        task.source_work_order_id,
+        task.source_work_order_sha256,
+        task.source_idempotency_key,
+    )
     if task.scope_governed:
         if not contract_id:
             raise ValueError("Governed AgentTask requires a non-empty scope_contract_id.")
         if not _SHA256_HEX_RE.fullmatch(contract_sha):
             raise ValueError("Governed AgentTask requires a valid 64-character lowercase hex scope_contract_sha256.")
+        if any(v is not None for v in prov_fields):
+            if not (task.source_dispatch_id and task.source_dispatch_id.strip()):
+                raise ValueError("Governed AgentTask provenance requires non-empty source_dispatch_id.")
+            if not (task.source_work_order_id and task.source_work_order_id.strip()):
+                raise ValueError("Governed AgentTask provenance requires non-empty source_work_order_id.")
+            if not _SHA256_HEX_RE.fullmatch((task.source_work_order_sha256 or "").strip().lower()):
+                raise ValueError("Governed AgentTask provenance requires valid 64-hex source_work_order_sha256.")
+            if not _SHA256_HEX_RE.fullmatch((task.source_idempotency_key or "").strip().lower()):
+                raise ValueError("Governed AgentTask provenance requires valid 64-hex source_idempotency_key.")
     else:
-        if task.scope_contract_id is not None or task.scope_contract_sha256 is not None:
+        if (
+            task.scope_contract_id is not None
+            or task.scope_contract_sha256 is not None
+            or any(v is not None for v in prov_fields)
+        ):
             raise ValueError(
-                "Legacy (scope_governed=False) AgentTask must not carry scope_contract_id or scope_contract_sha256."
+                "Legacy (scope_governed=False) AgentTask must not carry scope contract or dispatch provenance fields."
             )
 
 
 def assert_agent_task_scope_binding_immutable(existing: AgentTask, updated: AgentTask) -> None:
-    """Reject any post-creation change to task identity or frozen Scope Contract binding."""
+    """Reject any post-creation change to task identity, frozen Scope Contract, or provenance."""
     if (
         updated.id != existing.id
         or updated.project_id != existing.project_id
@@ -116,12 +140,18 @@ def assert_agent_task_scope_binding_immutable(existing: AgentTask, updated: Agen
         raise ValueError("AgentTask identity fields (id, project_id, workspace_id) are immutable.")
     if existing.scope_governed and not updated.scope_governed:
         raise ValueError("Downgrading a governed AgentTask to legacy is prohibited.")
+    if not existing.scope_governed and updated.scope_governed:
+        raise ValueError("Upgrading a legacy AgentTask to governed after creation is prohibited.")
     if (
         updated.scope_governed != existing.scope_governed
         or updated.scope_contract_id != existing.scope_contract_id
         or updated.scope_contract_sha256 != existing.scope_contract_sha256
+        or updated.source_dispatch_id != existing.source_dispatch_id
+        or updated.source_work_order_id != existing.source_work_order_id
+        or updated.source_work_order_sha256 != existing.source_work_order_sha256
+        or updated.source_idempotency_key != existing.source_idempotency_key
     ):
-        raise ValueError("AgentTask Scope Contract binding is immutable after creation.")
+        raise ValueError("AgentTask Scope Contract binding and dispatch provenance are immutable after creation.")
 
 
 class AgentTaskEventCreate(BaseModel):
