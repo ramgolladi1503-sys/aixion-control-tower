@@ -122,6 +122,58 @@ fun ApprovalDetailScreen(
 }
 
 @Composable
+private fun GovernanceVerificationPanel(approval: ApprovalSummary) {
+    val palette = LocalTowerPalette.current
+    val hasFingerprint = !approval.reviewFingerprint.isNullOrBlank()
+    val sourceVerified = approval.verifiedSource
+    TowerPanel(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("approval-governance-panel")
+    ) {
+        Text(
+            text = "Governance Verification",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = palette.ink
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        GovernanceTierRow(label = "Approval record exists", verified = true)
+        GovernanceTierRow(label = "Review fingerprint bound", verified = hasFingerprint)
+        GovernanceTierRow(label = "Connector source verified", verified = sourceVerified)
+        GovernanceTierRow(label = "Host hook enforcement (pending live run)", verified = false)
+        GovernanceTierRow(label = "OS sandbox enforcement: NOT YET VERIFIED", verified = false)
+    }
+}
+
+@Composable
+private fun GovernanceTierRow(label: String, verified: Boolean) {
+    val palette = LocalTowerPalette.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.inkMuted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = if (verified) "VERIFIED" else "PENDING",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = if (verified) palette.brand else palette.inkMuted
+        )
+    }
+}
+
+@Composable
 internal fun ApprovalDetailEmptyContent(
     loading: Boolean,
     message: String?,
@@ -358,6 +410,10 @@ fun ApprovalDetailContent(
                     }
 
                     items(approval.files) { file -> DiffBlock(file = file) }
+                }
+
+                item {
+                    GovernanceVerificationPanel(approval = approval)
                 }
 
                 if (requiresFullDiffReview) {
