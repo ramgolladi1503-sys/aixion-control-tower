@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Poket Command Center V3 — Forged Dark Prototype (Sample Preview)</title>
+<style>
+  :root {
+    --canvas: #050608;
+    --surface: #111317;
+    --raised: #16181D;
+    --subtle: #1F2229;
+    --line: #3B3F4A;
+    --line-soft: #252932;
+    --ink: #F5F7FA;
+    --muted: #969DA9;
+    --disabled: #8A92A0;
+    --ok: #84D5B4;
+    --warn: #E3B258;
+    --high: #E89A68;
+    --bad: #E87A7A;
+    --blk: #C58AF9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #141720 0%, #050608 60%);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 12px 36px;
+  }
+  .banner {
+    font-size: 12px;
+    color: var(--warn);
+    background: rgba(227,178,88,0.11);
+    border: 1px solid rgba(227,178,88,0.34);
+    border-radius: 999px;
+    padding: 6px 14px;
+    margin-bottom: 14px;
+    letter-spacing: 0.4px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--canvas);
+    border: 2px solid #2A2E38;
+    border-radius: 40px;
+    box-shadow: 0 28px 80px rgba(0,0,0,0.75);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .statusbar {
+    height: 34px;
+    padding: 10px 22px 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .screen {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px 16px;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .screen.active { display: flex; }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px 2px;
+  }
+  h1 { margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.3px; }
+  h2 { margin: 0; font-size: 16px; font-weight: 600; }
+  p { margin: 0; font-size: 13px; line-height: 19px; color: var(--muted); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.4px;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .p-ok { color: var(--ok); background: rgba(132,213,180,0.11); border: 1px solid rgba(132,213,180,0.34); }
+  .p-warn { color: var(--warn); background: rgba(227,178,88,0.11); border: 1px solid rgba(227,178,88,0.34); }
+  .p-bad { color: var(--bad); background: rgba(232,122,122,0.11); border: 1px solid rgba(232,122,122,0.34); }
+  .p-blk { color: var(--blk); background: rgba(197,138,249,0.11); border: 1px solid rgba(197,138,249,0.34); }
+  .p-mut { color: var(--muted); background: var(--subtle); border: 1px solid var(--line-soft); }
+  .hero {
+    background: linear-gradient(180deg, var(--raised) 0%, var(--surface) 100%);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    border-radius: 22px;
+    padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .agent-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .agent-chip {
+    background: var(--subtle);
+    border: 1px solid var(--line-soft);
+    border-radius: 16px;
+    padding: 10px 8px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .agent-chip strong { font-size: 12px; color: var(--ink); }
+  .agent-chip span { font-size: 11px; color: var(--muted); }
+  .rail { display: flex; gap: 4px; margin-top: 2px; }
+  .dot { height: 5px; flex: 1; border-radius: 99px; background: var(--subtle); }
+  .dot.done { background: var(--ok); }
+  .dot.curr { background: var(--warn); }
+  .dot.blk { background: var(--blk); }
+  .code {
+    background: var(--subtle);
+    border: 1px solid var(--line-soft);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ink);
+    overflow-x: auto;
+  }
+  .diff-add { color: var(--ok); background: rgba(132,213,180,0.08); display: block; padding: 0 4px; }
+  .diff-del { color: var(--bad); background: rgba(232,122,122,0.08); display: block; padding: 0 4px; }
+  .state-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .state-btn {
+    background: var(--subtle); color: var(--muted);
+    border: 1px solid var(--line-soft); border-radius: 999px;
+    padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .state-btn.active { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .chk-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .chk-box {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 1.5px solid var(--line); display: grid; place-items: center;
+    font-size: 13px; flex-shrink: 0;
+  }
+  .chk-box.checked { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
+  .btn-primary {
+    width: 100%; height: 48px; border-radius: 999px; border: none;
+    background: var(--ink); color: var(--canvas); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .btn-primary:disabled { background: var(--subtle); color: var(--disabled); cursor: not-allowed; }
+  .btn-reject {
+    width: 100%; height: 48px; border-radius: 999px;
+    background: transparent; color: var(--bad);
+    border: 1px solid rgba(232,122,122,0.45); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .nav {
+    height: 70px;
+    background: var(--surface);
+    border-top: 1px solid var(--line-soft);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 6px 14px;
+    gap: 2px;
+  }
+  .nav button {
+    background: none; border: none; color: var(--muted);
+    font-size: 11px; font-weight: 500;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    border-radius: 16px; cursor: pointer;
+  }
+  .nav button .ico { font-size: 16px; padding: 3px 12px; border-radius: 999px; }
+  .nav button.active { color: var(--ink); font-weight: 600; }
+  .nav button.active .ico { background: var(--ink); color: var(--canvas); }
+  .meta-line { font-size: 12px; color: var(--muted); }
+  .timeline-item {
+    display: flex; gap: 10px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .timeline-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .t-dot { width: 8px; height: 8px; border-radius: 99px; margin-top: 6px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+  <div class="banner">DESIGN PREVIEW ONLY — SAMPLE DATA (NOT LIVE AGENT STATE)</div>
+  <div class="phone">
+    <div class="statusbar"><span>12:00</span><span>5G ▲</span></div>
+
+    <!-- 1. HOME -->
+    <section id="s-home" class="screen active">
+      <div class="topbar">
+        <h1>Home</h1>
+        <span class="pill p-ok">● Synced</span>
+      </div>
+      <div class="hero">
+        <div class="row"><span class="pill p-warn">Approval queue</span><span class="meta-line">Sample preview</span></div>
+        <div style="font-size:26px;font-weight:700;letter-spacing:-0.4px">1 request requires review</div>
+        <p>Codex execution is paused until you approve or reject the exact action.</p>
+        <button class="btn-primary" onclick="go('approvals')">Review request</button>
+      </div>
+      <div class="panel">
+        <div class="row"><h2>WO-AGILE-001</h2><span class="pill p-ok">COMPLETED</span></div>
+        <p>Task priority field + filter · feat/task-priority</p>
+        <div class="rail">
+          <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+          <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+        </div>
+        <div class="row"><span class="meta-line">8 / 8 stages verified</span><span class="meta-line">9/9 pytest</span></div>
+      </div>
+      <div class="panel">
+        <div class="row"><h2>Agent Pulse</h2><span class="meta-line">3 connected</span></div>
+        <div class="agent-row">
+          <div class="agent-chip"><strong>Codex</strong><span style="color:var(--ok)">● Waiting</span></div>
+          <div class="agent-chip"><strong>Claude</strong><span style="color:var(--ok)">● Ready</span></div>
+          <div class="agent-chip"><strong>Agy</strong><span style="color:var(--muted)">○ Standby</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. APPROVALS -->
+    <section id="s-approvals" class="screen">
+      <div class="topbar"><h1>Approval Detail</h1><span class="pill p-warn">Medium</span></div>
+      <div class="state-tabs">
+        <button class="state-btn active" onclick="setApState('pending', this)">Pending</button>
+        <button class="state-btn" onclick="setApState('stale', this)">409 Stale</button>
+        <button class="state-btn" onclick="setApState('expired', this)">Expired</button>
+        <button class="state-btn" onclick="setApState('denied', this)">Denied</button>
+      </div>
+      <div id="ap-banner" class="panel" style="display:none;border-color:rgba(232,122,122,0.45)">
+        <strong id="ap-banner-title" style="color:var(--bad);font-size:13px"></strong>
+        <p id="ap-banner-body"></p>
+      </div>
+      <div class="panel">
+        <div class="row"><span class="pill p-ok">Verified: Codex</span><span class="meta-line" id="ap-exp">Expires in 9m</span></div>
+        <h2>codex://tool/write_file</h2>
+        <div class="code">
+<span class="diff-del">- status: str = "OPEN"</span>
+<span class="diff-add">+ priority: TaskPriority = TaskPriority.MEDIUM</span>
+<span class="diff-add">+ status: str = "OPEN"</span>
+        </div>
+        <div class="row"><span class="meta-line">Fingerprint</span><span class="meta-line" style="font-family:monospace">b42e7f44…d260</span></div>
+      </div>
+      <div class="panel">
+        <h2>Governance Verification</h2>
+        <div class="row"><span class="meta-line">Scope Contract</span><span class="pill p-ok">VERIFIED</span></div>
+        <div class="row"><span class="meta-line">Review Fingerprint</span><span class="pill p-ok">VERIFIED</span></div>
+        <div class="row"><span class="meta-line">Auth &amp; Single-Use</span><span class="pill p-ok">VERIFIED</span></div>
+        <div class="row"><span class="meta-line">Claude Review</span><span class="pill p-ok">APPROVED</span></div>
+        <div class="row"><span class="meta-line">QA Pytest</span><span class="pill p-ok">9 / 9 PASS</span></div>
+      </div>
+      <div id="ap-gate" class="panel" style="border-color:var(--line)">
+        <div class="chk-row" onclick="toggleAck()">
+          <div id="ack-box" class="chk-box"></div>
+          <span>I reviewed the exact tool name and arguments above.</span>
+        </div>
+        <button id="btn-approve" class="btn-primary" disabled>Approve request</button>
+        <button class="btn-reject">Reject</button>
+      </div>
+    </section>
+
+    <!-- 3. AGENTS -->
+    <section id="s-agents" class="screen">
+      <div class="topbar"><h1>Agents</h1><span class="pill p-mut">3 registered</span></div>
+      <div class="panel">
+        <div class="row"><h2>Codex CLI</h2><span class="pill p-ok">Permission hook</span></div>
+        <p>Version 0.167.0 · Developer role · Isolated branch writes only</p>
+        <div class="row"><span class="meta-line">Current: WO-AGILE-001</span><span class="meta-line">51f1a69</span></div>
+      </div>
+      <div class="panel">
+        <div class="row"><h2>Claude Code</h2><span class="pill p-ok">Independent</span></div>
+        <p>Version 2.1.221 · Read-only diff + full-context reviewer</p>
+        <div class="row"><span class="meta-line">Last verdict: APPROVED</span><span class="meta-line">44.77s</span></div>
+      </div>
+      <div class="panel">
+        <div class="row"><h2>Antigravity (agy)</h2><span class="pill p-blk">Standby</span></div>
+        <p>Version 1.5.30 · PreToolUse hook unit-tested; live CLI pause pending</p>
+        <div class="row"><span class="meta-line">Assigned: None</span><span class="meta-line">Status-only</span></div>
+      </div>
+    </section>
+
+    <!-- 4. WORK ORDERS -->
+    <section id="s-orders" class="screen">
+      <div class="topbar"><h1>Work Orders</h1><span class="pill p-mut">Agile</span></div>
+      <div class="panel">
+        <div class="row"><h2>WO-AGILE-001</h2><span class="pill p-ok">COMPLETED</span></div>
+        <p>Add validated task priority field &amp; filter (low/medium/high/critical)</p>
+        <div class="rail">
+          <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+          <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+        </div>
+        <div class="code">Diff: cd6ee05a…dad0
+Review: APPROVED (Claude)
+QA: 9 passed, 0 failed</div>
+      </div>
+      <div class="panel" style="border-color:rgba(197,138,249,0.35)">
+        <div class="row"><h2>Sample Blocked Order</h2><span class="pill p-blk">BLOCKED</span></div>
+        <p>Awaiting founder review or upstream dependency before advancing.</p>
+        <div class="rail">
+          <div class="dot done"></div><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div>
+          <div class="dot blk"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ACTIVITY -->
+    <section id="s-activity" class="screen">
+      <div class="topbar"><h1>Activity</h1><span class="pill p-ok">Auditable</span></div>
+      <div class="panel">
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--ok)"></div>
+          <div><strong style="font-size:13px">Approval ALLOW consumed</strong><p>approval_1b9211739ded · c55a4ca674af0a52</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--bad)"></div>
+          <div><strong style="font-size:13px">Approval DENIED (single-use)</strong><p>approval_777bb9155253 · 0a2418d3b6280df9</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--ok)"></div>
+          <div><strong style="font-size:13px">Claude review APPROVED</strong><p>Full-context diff · WO-AGILE-001 · 44.77s</p></div>
+        </div>
+        <div class="timeline-item">
+          <div class="t-dot" style="background:var(--warn)"></div>
+          <div><strong style="font-size:13px">409 stale decision blocked</strong><p>Missing/mismatched review_fingerprint rejected</p></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav">
+      <button class="active" onclick="go('home')"><span class="ico">⌂</span>Home</button>
+      <button onclick="go('approvals')"><span class="ico">✓</span>Approvals</button>
+      <button onclick="go('agents')"><span class="ico">◈</span>Agents</button>
+      <button onclick="go('orders')"><span class="ico">▤</span>Orders</button>
+      <button onclick="go('activity')"><span class="ico">◷</span>Activity</button>
+    </nav>
+  </div>
+
+<script>
+  let ack = false;
+  function go(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('s-' + tab).classList.add('active');
+    const names = ['home','approvals','agents','orders','activity'];
+    document.querySelectorAll('.nav button').forEach((b, i) => b.classList.toggle('active', names[i] === tab));
+  }
+  function toggleAck() {
+    ack = !ack;
+    const box = document.getElementById('ack-box');
+    box.classList.toggle('checked', ack);
+    box.textContent = ack ? '✓' : '';
+    document.getElementById('btn-approve').disabled = !ack;
+  }
+  function setApState(state, btn) {
+    document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const banner = document.getElementById('ap-banner');
+    const title = document.getElementById('ap-banner-title');
+    const body = document.getElementById('ap-banner-body');
+    const gate = document.getElementById('ap-gate');
+    const exp = document.getElementById('ap-exp');
+    if (state === 'pending') {
+      banner.style.display = 'none'; gate.style.display = 'flex'; exp.textContent = 'Expires in 9m';
+    } else if (state === 'stale') {
+      banner.style.display = 'flex'; gate.style.display = 'none'; exp.textContent = 'HTTP 409';
+      title.textContent = 'Approval changed (HTTP 409)';
+      body.textContent = 'This approval changed after it was opened. No decision was sent. Refresh to review the new action.';
+    } else if (state === 'expired') {
+      banner.style.display = 'flex'; gate.style.display = 'none'; exp.textContent = 'Expired';
+      title.textContent = 'Decision closed — Expired';
+      body.textContent = 'This request expired before a decision was recorded. The waiting agent failed closed.';
+    } else {
+      banner.style.display = 'flex'; gate.style.display = 'none'; exp.textContent = 'Denied';
+      title.textContent = 'Decision recorded — DENIED';
+      body.textContent = 'Single-use denial committed. Duplicate decisions are rejected with HTTP 409.';
+    }
+  }
+</script>
+</body>
+</html>
