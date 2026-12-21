@@ -146,6 +146,12 @@ fun ControlTowerApp(
             }
         }
 
+        LaunchedEffect(authState.authenticated, authState.sessionChecked) {
+            if (authState.sessionChecked && authState.authenticated) {
+                approvalsViewModel.refresh()
+            }
+        }
+
         LaunchedEffect(notificationDeepLink, notificationEventId, authState.authenticated, authState.sessionChecked) {
             if (!AuthSessionGate.canOpenProtectedRoute(authState.authenticated, authState.sessionChecked)) {
                 return@LaunchedEffect
@@ -253,7 +259,7 @@ fun ControlTowerApp(
                     composable(Route.Home.value) {
                         HomeScreen(
                             onApprovalSelected = { approval ->
-                                approvalsViewModel.selectApproval(approval)
+                                approvalsViewModel.openApprovalById(approval.id)
                                 navController.navigate(Route.ApprovalDetail.value)
                             },
                             onOpenConnect = {

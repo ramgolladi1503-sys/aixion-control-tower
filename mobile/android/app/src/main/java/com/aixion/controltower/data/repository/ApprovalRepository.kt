@@ -78,11 +78,16 @@ class ApprovalRepository(private val api: ControlTowerApi) {
         approvalId: String,
         decision: String,
         reason: String,
-        projectName: String = "Project"
+        projectName: String = "Project",
+        reviewFingerprint: String? = null
     ): ApprovalSummary {
         return api.decideApproval(
             approvalId,
-            DecisionRequestDto(decision = decision, reason = reason)
+            DecisionRequestDto(
+                decision = decision,
+                reason = reason,
+                review_fingerprint = reviewFingerprint
+            )
         ).toUiSummary(projectName)
     }
 

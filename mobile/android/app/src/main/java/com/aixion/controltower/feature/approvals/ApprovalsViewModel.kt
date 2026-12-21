@@ -8,12 +8,14 @@ import com.aixion.controltower.core.model.ApprovalSummary
 import com.aixion.controltower.core.model.ApprovalHistoryEvent
 import com.aixion.controltower.core.model.ApprovalStatus
 import com.aixion.controltower.data.repository.ApprovalRepository
+import com.aixion.controltower.data.repository.ProjectRepository
 import java.time.Clock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 
 internal fun decisionMatchesStatus(decision: String?, status: ApprovalStatus): Boolean {
     val expected = when (decision?.lowercase()) {
@@ -111,12 +113,30 @@ internal fun reconcileApprovalsAfterRefresh(
 class ApprovalsViewModel internal constructor(
     application: Application,
     private val repository: ApprovalRepository,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val projectRepository: ProjectRepository? = null
 ) : AndroidViewModel(application) {
     constructor(application: Application) : this(
         application,
-        ApprovalRepository(ApiClient.create(application.applicationContext))
+        ApprovalRepository(ApiClient.create(application.applicationContext)),
+        Clock.systemUTC(),
+        ProjectRepository(ApiClient.create(application.applicationContext))
     )
+
+    private var cachedProjectNamesById: Map<String, String> = emptyMap()
+
+    private suspend fun loadProjectNamesById(): Map<String, String> {
+        val repo = projectRepository ?: return cachedProjectNamesById
+        return try {
+            val resolved = repo.listProjects().associate { it.id to it.name }
+            cachedProjectNamesById = resolved
+            resolved
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            cachedProjectNamesById
+        }
+    }
 
     private val decisionSubmissionLock = Any()
 
@@ -176,7 +196,8 @@ class ApprovalsViewModel internal constructor(
             errorMessage = null
         )
         try {
-            val approvals = repository.listApprovals()
+            val projectNames = loadProjectNamesById()
+            val approvals = repository.listApprovals(projectNames)
             _state.value = reconcileApprovalsAfterRefresh(_state.value, approvals)
             return true
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -252,7 +273,13 @@ class ApprovalsViewModel internal constructor(
             }
 
             val selected = try {
-                repository.getApproval(approvalId)
+                val raw = repository.getApproval(approvalId)
+                val resolvedName = if (raw.projectName.isBlank() || raw.projectName == "Project") {
+                    loadProjectNamesById()[raw.projectId] ?: raw.projectName
+                } else {
+                    raw.projectName
+                }
+                if (resolvedName != raw.projectName) raw.copy(projectName = resolvedName) else raw
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -356,7 +383,8 @@ class ApprovalsViewModel internal constructor(
                     approval.id,
                     decision,
                     reason,
-                    approval.projectName
+                    approval.projectName,
+                    reviewFingerprint = latest.reviewFingerprint
                 ).also { result ->
                     if (!decisionMatchesStatus(decision, result.status)) {
                         throw IllegalStateException(
@@ -387,7 +415,12 @@ class ApprovalsViewModel internal constructor(
         onCompleted: () -> Unit
     ) {
         val latest = try {
-            repository.getApproval(original.id)
+            val raw = repository.getApproval(original.id, original.projectName)
+            if (raw.projectName.isBlank() || raw.projectName == "Project") {
+                cachedProjectNamesById[raw.projectId]?.let { raw.copy(projectName = it) } ?: raw
+            } else {
+                raw
+            }
         } catch (cancelled: CancellationException) {
             _state.value = decisionOutcomeUnknown(
                 _state.value,
@@ -402,6 +435,24 @@ class ApprovalsViewModel internal constructor(
                 original.id,
                 decision,
                 "Decision result is unknown. The server could not confirm whether it committed. Check this approval’s status before retrying. ${error.message ?: ""}".trim()
+            )
+            return
+        }
+
+        if (error is HttpException && error.code() == 409) {
+            val message = if (latest.status == ApprovalStatus.REQUESTED || latest.status == ApprovalStatus.PENDING_REVIEW) {
+                "Approval changed or its review fingerprint was rejected (HTTP 409). Reload and review the current request before deciding. No retry was sent."
+            } else {
+                "This approval is now ${latest.status.name} (HTTP 409). No decision retry was sent."
+            }
+            _state.value = _state.value.copy(
+                decisionInFlight = false,
+                decisionNeedsReconciliation = false,
+                decisionBeingReconciled = null,
+                selectedApproval = latest,
+                approvals = _state.value.approvals.map { if (it.id == latest.id) latest else it },
+                lastActionMessage = message,
+                lastActionApprovalId = latest.id
             )
             return
         }
