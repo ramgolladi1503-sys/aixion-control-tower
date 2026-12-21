@@ -18,7 +18,7 @@ from pathlib import Path
 import posixpath
 import re
 import unicodedata
-from typing import Any
+from typing import Any, Callable
 from urllib.parse import unquote
 
 _UNANCHORED_WILDCARDS = frozenset({"*", "**", "**/*", "."})
@@ -46,6 +46,11 @@ _PATH_ARG_KEYS = frozenset({
     "new_path",
     "filename",
 })
+_MULTI_PATH_CONTAINER_KEYS = frozenset({"files", "paths", "targets", "changes", "edits"})
+_PATCH_TEXT_KEYS = frozenset({"patch", "diff"})
+_PATCH_HEADER_RE = re.compile(
+    r"(?m)^(?:\*\*\*\s+(?:Add|Update|Delete)\s+File:\s+|\*\*\*\s+Move\s+to:\s+|\+\+\+\s+(?:b/)?|---\s+(?:a/)?)([^\r\n]+)$"
+)
 _SHELL_TOOL_NAMES = frozenset({
     "run_command",
     "shell",
@@ -207,6 +212,17 @@ def _extract_paths(args: Any) -> list[str]:
             low = str(key).lower()
             if low in _PATH_ARG_KEYS and isinstance(value, str) and value.strip():
                 found.append(value.strip())
+            elif low in _MULTI_PATH_CONTAINER_KEYS and isinstance(value, list):
+                for item in value:
+                    if isinstance(item, str) and item.strip():
+                        found.append(item.strip())
+                    else:
+                        found.extend(_extract_paths(item))
+            elif low in _PATCH_TEXT_KEYS and isinstance(value, str) and value.strip():
+                for match in _PATCH_HEADER_RE.finditer(value):
+                    cand = match.group(1).strip()
+                    if cand and cand != "/dev/null":
+                        found.append(cand)
             elif isinstance(value, (dict, list)):
                 found.extend(_extract_paths(value))
     elif isinstance(args, list):
@@ -248,10 +264,12 @@ def check_scope_contract(
     tool_args: Any,
     config: dict[str, Any] | None = None,
     environ: dict[str, str] | None = None,
+    task_state_fetcher: Callable[[], str | None] | None = None,
 ) -> ScopeGuardResult:
     """Verify tool call against a trusted config/env-pinned frozen ScopeContract.
 
-    Never reads a ScopeContract embedded inside tool_args.
+    Never reads a ScopeContract or legacy_mode flag embedded inside tool_args.
+    Never grants implicit legacy permission when scope configuration is absent.
     Returns ScopeGuardResult(allowed=False, ...) on any missing, invalid, or violating condition.
     """
     cfg = config or {}
@@ -264,30 +282,65 @@ def check_scope_contract(
         cfg.get("scope_contract_sha256") or env.get("AIXION_SCOPE_CONTRACT_SHA256") or ""
     ).strip().lower()
     explicitly_governed = bool(cfg.get("scope_governed")) or _env_bool(env, "AIXION_SCOPE_GOVERNED")
-    task_state = str(cfg.get("task_state") or env.get("AIXION_TASK_STATE") or "").strip().upper()
+    # Trusted legacy authorization MUST come from protected config dict, never tool_args or env.
+    trusted_legacy = cfg.get("legacy_mode") is True
+    local_task_state = str(cfg.get("task_state") or env.get("AIXION_TASK_STATE") or "").strip().upper()
+    task_id = str(cfg.get("task_id") or env.get("AIXION_TASK_ID") or "").strip()
+
+    # Authoritative backend task state check (overrides any stale local task_state).
+    authoritative_state: str | None = None
+    if task_state_fetcher is not None:
+        fetched = task_state_fetcher()
+        if not isinstance(fetched, str) or not fetched.strip():
+            return ScopeGuardResult(
+                allowed=False,
+                governed=explicitly_governed or bool(contract_path) or bool(expected_sha),
+                code="AUTHORITATIVE_STATE_UNAVAILABLE",
+                reason="Authoritative task state could not be retrieved from Control Tower; failing closed.",
+                contract_sha256=expected_sha or None,
+            )
+        authoritative_state = fetched.strip().upper()
+    elif task_id:
+        # When a task_id is configured without a fetcher wired, fail closed rather than trusting stale local state.
+        return ScopeGuardResult(
+            allowed=False,
+            governed=explicitly_governed or bool(contract_path) or bool(expected_sha),
+            code="AUTHORITATIVE_STATE_UNAVAILABLE",
+            reason="Configured task_id requires authoritative backend state check; failing closed.",
+            contract_sha256=expected_sha or None,
+        )
+
+    effective_task_state = authoritative_state if authoritative_state is not None else local_task_state
 
     governed = explicitly_governed or bool(contract_path) or bool(expected_sha)
     if not governed:
-        if task_state in _TERMINAL_TASK_STATES:
+        if effective_task_state in _TERMINAL_TASK_STATES:
             return ScopeGuardResult(
                 allowed=False,
                 governed=False,
                 code="TASK_STATE_TERMINAL",
-                reason=f"Task state is terminal ({task_state}); tool action denied.",
+                reason=f"Task state is terminal ({effective_task_state}); tool action denied.",
+            )
+        if trusted_legacy:
+            return ScopeGuardResult(
+                allowed=True,
+                governed=False,
+                code="LEGACY_EXPLICIT_AUTHORIZED",
+                reason="Explicitly authorized legacy workflow in trusted hook configuration.",
             )
         return ScopeGuardResult(
-            allowed=True,
+            allowed=False,
             governed=False,
-            code="LEGACY_UNSCOPED",
-            reason="No ScopeContract configured (explicit legacy/unscoped mode).",
+            code="UNCLASSIFIED_TASK_DENIED",
+            reason="Task lacks frozen ScopeContract and explicit trusted legacy_mode=true; failing closed.",
         )
 
-    if task_state in _TERMINAL_TASK_STATES:
+    if effective_task_state in _TERMINAL_TASK_STATES:
         return ScopeGuardResult(
             allowed=False,
             governed=True,
             code="TASK_STATE_TERMINAL",
-            reason=f"Task state is terminal ({task_state}); governed tool action denied.",
+            reason=f"Task state is terminal ({effective_task_state}); governed tool action denied.",
             contract_sha256=expected_sha or None,
         )
 
@@ -363,6 +416,14 @@ def check_scope_contract(
 
     paths = _extract_paths(tool_args)
     if _is_mutating_tool(tool_name, paths):
+        if not paths:
+            return ScopeGuardResult(
+                allowed=False,
+                governed=True,
+                code="UNKNOWN_MUTATION_TARGET",
+                reason=f"Mutating tool '{tool_name}' has missing, unsupported, or unextractable target paths; failing closed.",
+                contract_sha256=recomputed_sha,
+            )
         repo_root_str = str(raw.get("repo_root") or "")
         repo_root = Path(repo_root_str) if repo_root_str else None
         forbidden = list(raw.get("forbidden_paths") or [])

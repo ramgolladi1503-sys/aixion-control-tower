@@ -868,15 +868,19 @@ def _run(
 
     config = _configuration(env)
     _validate_event_workspace(event, config)
+    token = _agent_token(env, config)
+    api_base = config["api_base_url"]
+    task_id = str(config.get("task_id") or env.get("AIXION_TASK_ID") or "").strip()
+    state_fetcher = _make_task_state_fetcher(api_base, task_id, config, token)
     scope_check = check_scope_contract(
         tool_name=tool_name,
         tool_args=args,
         config=config,
         environ=env,
+        task_state_fetcher=state_fetcher,
     )
     if not scope_check.allowed:
         return "deny", f"ScopeContract denied ({scope_check.code}): {scope_check.reason}"
-    token = _agent_token(env, config)
     safe_tool = re.sub(r"[^A-Za-z0-9_.:-]", "_", tool_name)[:120]
     body = {
         "project_id": config["project_id"],
@@ -895,7 +899,6 @@ def _run(
         "source_session_id": source_session_id,
         "source_invocation_id": source_invocation_id,
     }
-    api_base = config["api_base_url"]
     try:
         created = _create_approval_with_retry(
             api_base=api_base,
@@ -1086,6 +1089,7 @@ def _run(
                 tool_args=args,
                 config=config,
                 environ=env,
+                task_state_fetcher=state_fetcher,
             )
             if not final_scope_check.allowed:
                 return "deny", f"ScopeContract denied ({final_scope_check.code}): {final_scope_check.reason}"
@@ -1129,6 +1133,27 @@ def run(event: dict[str, Any], environ: dict[str, str] | None = None) -> tuple[s
         decision=result[0],
     )
     return result
+
+
+def _make_task_state_fetcher(api_base: str, task_id: str, config: dict[str, str], token: str):
+    if not task_id:
+        return None
+
+    def _fetch() -> str | None:
+        try:
+            task = _request(
+                "GET",
+                f"{api_base}/agents/tasks/{task_id}",
+                config,
+                token,
+                timeout_seconds=min(MAX_REQUEST_TIMEOUT_SECONDS, 5.0),
+            )
+        except GateError:
+            return None
+        status = task.get("status") if isinstance(task, dict) else None
+        return status if isinstance(status, str) and status.strip() else None
+
+    return _fetch
 
 
 def _report_delivery_failure(
