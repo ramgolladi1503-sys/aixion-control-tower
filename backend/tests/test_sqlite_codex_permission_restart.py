@@ -147,15 +147,29 @@ def _create_codex_agent(base_url: str) -> tuple[str, str, str]:
 
 
 def _hook_environment(base_url: str, project_id: str, agent_id: str, token: str) -> dict[str, str]:
+    import tempfile
+
+    cfg_dir = Path(tempfile.mkdtemp(prefix="codex_restart_cfg_"))
+    cfg_path = cfg_dir / "config.json"
+    cfg_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": base_url,
+                "agent_id": agent_id,
+                "project_id": project_id,
+                "workspace_path": str(REPOSITORY_ROOT.resolve()),
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    os.chmod(cfg_path, 0o600)
     return {
         "PATH": os.environ.get("PATH", ""),
         "HOME": os.environ.get("HOME", str(Path.home())),
-        "AIXION_API_BASE_URL": base_url,
-        "AIXION_AGENT_ID": agent_id,
+        "AIXION_CODEX_CONFIG": str(cfg_path),
         "AIXION_AGENT_TOKEN": token,
         "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
-        "AIXION_PROJECT_ID": project_id,
-        "AIXION_CODEX_WORKSPACE_PATH": str(REPOSITORY_ROOT),
         "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "30",
     }
 
@@ -396,6 +410,13 @@ def test_installed_codex_permission_hook_survives_api_restart_and_fails_closed_o
             agent_id=agent_id,
             project_id=project_id,
         )
+        # Opt this legacy restart-recovery fixture into trusted legacy_mode on its
+        # owner-only installed config without weakening production fail-closed defaults.
+        installed_cfg_path = Path(command[3])
+        installed_cfg = json.loads(installed_cfg_path.read_text(encoding="utf-8"))
+        installed_cfg["legacy_mode"] = True
+        installed_cfg_path.write_text(json.dumps(installed_cfg), encoding="utf-8")
+        os.chmod(installed_cfg_path, 0o600)
         environment = _hook_environment(base_url, project_id, agent_id, token)
         environment["HOME"] = str(home)
         event = _permission_event(

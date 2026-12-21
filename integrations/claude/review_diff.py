@@ -18,7 +18,8 @@ from typing import Any
 
 
 REVIEW_PROMPT_TEMPLATE = """You are the independent Senior Code Reviewer (Claude Code) in the AixionLab Agile team.
-Review ONLY the actual git diff below produced by the Developer (Codex).
+Review the git diff AND the full changed-file context below produced by the Developer (Codex).
+Use the full file context to avoid false positives about fixtures/helpers that already exist outside the diff hunk.
 You MUST NOT execute edits or assume tests passed without evidence.
 
 Work Order: {work_order_id}
@@ -45,6 +46,9 @@ Respond with STRICT JSON ONLY (no markdown fences, no commentary outside JSON):
 
 GIT DIFF (SHA-256: {diff_sha256}):
 {diff_text}
+
+FULL CHANGED-FILE CONTEXT (at {head_ref}):
+{file_context}
 """
 
 
@@ -57,14 +61,17 @@ def _extract_json(text: str) -> dict[str, Any]:
         if lines and lines[-1].strip() == "```":
             lines = lines[:-1]
         cleaned = "\n".join(lines).strip()
-    try:
-        return json.loads(cleaned)
-    except json.JSONDecodeError:
-        start = cleaned.find("{")
-        end = cleaned.rfind("}")
-        if start != -1 and end > start:
-            return json.loads(cleaned[start : end + 1])
-        raise
+    # Scan for the JSON object containing "verdict" in case prose surrounds it.
+    decoder = json.JSONDecoder()
+    for idx, ch in enumerate(cleaned):
+        if ch == "{":
+            try:
+                obj, _ = decoder.raw_decode(cleaned, idx)
+                if isinstance(obj, dict) and "verdict" in obj:
+                    return obj
+            except json.JSONDecodeError:
+                continue
+    raise ValueError(f"Could not extract verdict JSON from reviewer output: {cleaned[:300]}")
 
 
 def run_claude_review(
@@ -90,6 +97,24 @@ def run_claude_review(
         raise ValueError(f"Empty git diff for {base_ref}..{head_ref}")
     diff_sha256 = hashlib.sha256(diff_text.encode("utf-8")).hexdigest()
 
+    names_proc = subprocess.run(
+        ["git", "-C", str(repo_path), "diff", "--name-only", f"{base_ref}..{head_ref}"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    changed_files = [line.strip() for line in names_proc.stdout.splitlines() if line.strip()]
+    context_parts: list[str] = []
+    for rel_path in changed_files[:8]:
+        show_proc = subprocess.run(
+            ["git", "-C", str(repo_path), "show", f"{head_ref}:{rel_path}"],
+            capture_output=True,
+            text=True,
+        )
+        if show_proc.returncode == 0:
+            context_parts.append(f"=== {rel_path} ===\n{show_proc.stdout[:6000]}")
+    file_context = "\n\n".join(context_parts) or "(no full file context available)"
+
     prompt = REVIEW_PROMPT_TEMPLATE.format(
         work_order_id=work_order_id,
         title=title,
@@ -97,6 +122,8 @@ def run_claude_review(
         acceptance_criteria="\n".join(f"- {c}" for c in acceptance_criteria),
         diff_sha256=diff_sha256,
         diff_text=diff_text[:40000],
+        head_ref=head_ref,
+        file_context=file_context,
     )
 
     started = time.monotonic()

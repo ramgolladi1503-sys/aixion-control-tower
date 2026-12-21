@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import importlib.util
+import json
+import os
 from pathlib import Path
 
 import pytest
@@ -18,6 +20,7 @@ SPEC.loader.exec_module(hook)
 )
 def test_documented_permission_request_schema_routes_phone_decision(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
     phone_status: str,
     expected: str,
 ) -> None:
@@ -40,11 +43,22 @@ def test_documented_permission_request_schema_routes_phone_decision(
             "description": "Create a disposable test directory",
         },
     }
+    config_path = tmp_path / "codex_hook_config.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://127.0.0.1:8001",
+                "agent_id": "agent-schema-contract",
+                "project_id": "project-schema-contract",
+                "workspace_path": str(workspace.resolve()),
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    os.chmod(config_path, 0o600)
     env = {
-        "AIXION_API_BASE_URL": "http://127.0.0.1:8001",
-        "AIXION_AGENT_ID": "agent-schema-contract",
-        "AIXION_PROJECT_ID": "project-schema-contract",
-        "AIXION_CODEX_WORKSPACE_PATH": str(workspace),
+        "AIXION_CODEX_CONFIG": str(config_path),
         "AIXION_AGENT_TOKEN": "test-token-schema-contract",
         "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
         "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "30",
