@@ -16,7 +16,7 @@
 | **Scope validation result** | `scope_governed`, `scope_contract_id`, `scope_contract_sha256` | `AgentTask` + `ApprovalRequest` | UI must distinguish: approval record exists, exact WO v2 hash verified, Scope Contract verified, host enforcement verified, and OS sandbox enforcement not yet verified. |
 | **Diff or command details** | `files[].diff`, `files[].new_content` | `ApprovalRequest` | Bounded (`MAX_ARGUMENTS_BYTES=48 KiB`), redacted for secret patterns prior to creation. |
 | **Approval status & expiration** | `status`, `expires_at`, `approved_payload_hash_version`, `review_fingerprint` | `ApprovalRequest` | `review_fingerprint` (`sha256:review-v1:...`) MUST be echoed on every approve/deny decision. |
-| **Decision endpoint & auth** | `POST /approvals/{approval_id}/decide` | Control Tower authenticated user session (Bearer token) | Body includes `{decision, reason, review_fingerprint}`. Returns HTTP `409` on stale/duplicate/conflicting decisions. |
+| **Decision endpoint & auth** | `POST /approvals/{approval_id}/approve`, `POST /approvals/{approval_id}/deny` | Control Tower authenticated user session (Bearer token) | Body includes `{reason, review_fingerprint}`. Returns HTTP `409` on stale/duplicate/conflicting decisions. |
 | **Resulting host execution status** | `GET /agents/tasks/{task_id}` (`status`) + `GET /agents/approvals/{approval_id}/decision` (`status`, `consumed`) | Control Tower backend | Host hook calls `POST /agents/approvals/{approval_id}/consume` atomically before emitting `allow`/`auto_approve`. |
 
 ## 2. Governed Task Dispatch Endpoint
