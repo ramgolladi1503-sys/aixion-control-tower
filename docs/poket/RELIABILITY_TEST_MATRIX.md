@@ -1,0 +1,18 @@
+# Poket Reliability Test Matrix
+
+**Date:** 2026-12-22  
+**Branch:** `feat/poket-android-hardening-v1` (base `cc4b9a1eaade0e78c016da529c00d958b7e79fd4`)
+
+| # | Scenario | Method | Result | Evidence |
+|---|---|---|---|---|
+| 1 | Approval & denial + duplicate & simultaneous Approve/Deny race | Live `uvicorn` + concurrent threads (`FI-03`) + baseline emulator tap (`cc4b9a1`) | **PASS** | `race_codes=[200, 409]`, `dup_code=409`. Emulator tap Approve `approval_1b9211739ded` (`allow`), Deny `approval_777bb9155253` (`deny`). |
+| 2 | Expiration while approval is open | Live governed Codex hook timeout (`6fdb4028`) | **PASS** | `approval_4b6511f23aac` (`c3217ec27e50607c`) returned `deny` (`Approval timed out; the request expired and the Codex request was denied`). |
+| 3 | App force-stop, background, and relaunch | `pm clear` + relaunch (`602cadd7`) + stale 401 auto-recovery (`6fdb4028`) | **PASS** | Auto-cleared stale 401, ran `POST /auth/dev-bootstrap 200 OK`, restored Command Center. |
+| 4 | Network loss / backend unreachable during hook | Live `SIGTERM` before hook (`FI-09`) | **PASS** | Hook returned `deny` (`Control Tower approval creation remained ambiguous`). |
+| 5 | Backend restart while approval pending | Live `SIGTERM` + restart on SQLite (`FI-07`) | **PASS** | `get=200, status=PENDING_REVIEW, recovery_s=1.04`, zero silent allow. |
+| 6 | Duplicate notifications / repeated hook requests | `test_agent_task_approval_bridge.py` + `FI-03` | **PASS** | Single-use decision enforced (`409` on replay). |
+| 7 | Invalid auth, scope, and review fingerprints | Live `FI-01`, `FI-02`, `FI-04`, `FI-05`, `FI-08` | **PASS** | `401/401/401`, `no_fp=409`, `bad_fp=409`, `forb/trav/bad_sha=deny`, `UNCLASSIFIED_TASK_DENIED`, `dup_key/missing_event=deny`. |
+| 8 | Concurrent approvals from multiple agents | Live 3-agent parallel creation (`FI-06`) | **PASS** | `count=3, unique=3`, distinct IDs persisted. |
+| 9 | Existing restart/provenance/scope unit suites | `pytest` across 8 test modules | **PARTIAL (47/54)** | 47 passed; 7 failed due to `DEF-001` (legacy fixtures predating `UNCLASSIFIED_TASK_DENIED` + `_configuration()` not forwarding `legacy_mode`). See `DEFECT_REGISTER.md`. |
+| 10 | Android unit tests + Forged Dark WCAG AA | `./gradlew testDebugUnitTest assembleDebug` (`cc4b9a1`) | **PASS** | **204 / 204** passed. |
+| 11 | 4-hour endurance soak | Scheduled / long-running | **NOT RUN** | Requires dedicated 4-hour unattended execution window. Not claimed complete. |
