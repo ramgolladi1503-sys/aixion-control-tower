@@ -26,6 +26,7 @@ if _REPOSITORY_ROOT not in sys.path:
 
 from integrations.aixion_deadline_http import request as deadline_request  # noqa: E402
 from integrations.codex import host_security  # noqa: E402
+from integrations.scope_contract_guard import check_scope_contract  # noqa: E402
 
 MAX_INPUT_BYTES = 128 * 1024
 MAX_ARGUMENTS_BYTES = 48 * 1024
@@ -988,6 +989,14 @@ def _run(
     project_id = config["project_id"]
     if not all((api_base, agent_id, project_id)):
         raise GateError("Set API base URL, agent credentials, and project")
+    scope_check = check_scope_contract(
+        tool_name=tool_name,
+        tool_args=args,
+        config=config,
+        environ=env,
+    )
+    if not scope_check.allowed:
+        return _decision("deny", f"ScopeContract denied ({scope_check.code}): {scope_check.reason}")
     token = _agent_token(env, config)
 
     arg_bytes = json.dumps(args, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -1189,6 +1198,14 @@ def _run(
                 return _decision("deny", "Approval claim response arrived after the host wait deadline")
             if claimed.get("consumed") is not True:
                 return _decision("deny", "Approval delivery was already claimed")
+            final_scope_check = check_scope_contract(
+                tool_name=tool_name,
+                tool_args=args,
+                config=config,
+                environ=env,
+            )
+            if not final_scope_check.allowed:
+                return _decision("deny", f"ScopeContract denied ({final_scope_check.code}): {final_scope_check.reason}")
             return _decision("auto_approve", "Approved from Aixion Control Tower")
         if status not in {"PENDING_REVIEW", "REQUESTED"}:
             return _decision("deny", f"Unrecognized approval state: {status}")

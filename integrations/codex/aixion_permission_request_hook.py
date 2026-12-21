@@ -28,6 +28,7 @@ if _REPOSITORY_ROOT not in sys.path:
 
 from integrations.aixion_deadline_http import request as deadline_request  # noqa: E402
 from integrations.codex import host_security  # noqa: E402
+from integrations.scope_contract_guard import check_scope_contract  # noqa: E402
 
 MAX_INPUT_BYTES = 128 * 1024
 MAX_ARGUMENTS_BYTES = 48 * 1024
@@ -867,6 +868,14 @@ def _run(
 
     config = _configuration(env)
     _validate_event_workspace(event, config)
+    scope_check = check_scope_contract(
+        tool_name=tool_name,
+        tool_args=args,
+        config=config,
+        environ=env,
+    )
+    if not scope_check.allowed:
+        return "deny", f"ScopeContract denied ({scope_check.code}): {scope_check.reason}"
     token = _agent_token(env, config)
     safe_tool = re.sub(r"[^A-Za-z0-9_.:-]", "_", tool_name)[:120]
     body = {
@@ -1072,6 +1081,14 @@ def _run(
                 return "deny", "Approval arrived after the Codex request deadline"
             if claimed.get("consumed") is not True:
                 return "deny", "Approval delivery was already claimed"
+            final_scope_check = check_scope_contract(
+                tool_name=tool_name,
+                tool_args=args,
+                config=config,
+                environ=env,
+            )
+            if not final_scope_check.allowed:
+                return "deny", f"ScopeContract denied ({final_scope_check.code}): {final_scope_check.reason}"
             return "allow", "Approved from Aixion Control Tower"
         if status not in {"PENDING_REVIEW", "REQUESTED"}:
             return "deny", f"Unrecognized Control Tower approval state: {status}"
