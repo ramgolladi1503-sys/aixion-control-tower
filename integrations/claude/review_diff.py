@@ -101,7 +101,19 @@ def run_claude_review(
 
     started = time.monotonic()
     proc = subprocess.run(
-        ["claude", "-p", "--no-session-persistence", "--output-format", "text"],
+        [
+            "claude",
+            "-p",
+            "--no-session-persistence",
+            "--strict-mcp-config",
+            "--disable-slash-commands",
+            "--settings",
+            '{"hooks":{}}',
+            "--tools",
+            "",
+            "--output-format",
+            "text",
+        ],
         input=prompt,
         capture_output=True,
         text=True,
