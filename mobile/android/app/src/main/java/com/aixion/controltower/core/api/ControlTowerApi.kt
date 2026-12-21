@@ -77,6 +77,9 @@ interface ControlTowerApi {
     @POST("auth/login")
     suspend fun login(@Body payload: LoginRequestDto): AuthResponseDto
 
+    @POST("auth/dev-bootstrap")
+    suspend fun devBootstrap(): AuthResponseDto
+
     @POST("auth/logout")
     suspend fun logout()
 

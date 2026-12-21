@@ -2,6 +2,7 @@ package com.aixion.controltower.data.repository
 
 import android.content.Context
 import android.util.Log
+import com.aixion.controltower.BuildConfig
 import com.aixion.controltower.core.api.ControlTowerApi
 import com.aixion.controltower.core.api.dto.AccountDeletionRequestDto
 import com.aixion.controltower.core.api.dto.AccountDeletionResponseDto
@@ -12,6 +13,7 @@ import com.aixion.controltower.core.api.dto.ResendVerificationRequestDto
 import com.aixion.controltower.core.api.dto.VerifyEmailRequestDto
 import com.aixion.controltower.core.api.dto.VerifyEmailResponseDto
 import com.aixion.controltower.core.auth.AuthSession
+import com.aixion.controltower.core.auth.DevSessionBootstrap
 import com.aixion.controltower.notifications.PushDeviceRegistrationRepository
 import com.aixion.controltower.notifications.PushRegistrationResult
 import kotlinx.coroutines.CancellationException
@@ -130,6 +132,27 @@ class AuthRepository(
     }
 
     fun hasSavedToken(): Boolean = AuthSession.getAccessToken(context).isNotBlank()
+
+    fun isDevBootstrapAllowed(): Boolean =
+        DevSessionBootstrap.isAllowed(BuildConfig.DEBUG, BuildConfig.AIXION_API_BASE_URL)
+
+    suspend fun bootstrapDevSession(): String {
+        check(isDevBootstrapAllowed()) {
+            "Development session bootstrap is restricted to debug builds on loopback backends."
+        }
+        val response = api.devBootstrap()
+        return establishAuthenticatedSession(
+            token = response.access_token,
+            saveToken = { AuthSession.saveAccessToken(context, it) },
+            validateSession = {
+                val user = api.me()
+                listOf(user.display_name, user.email, user.role)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" • ")
+            },
+            clearToken = { AuthSession.clear(context) }
+        )
+    }
 
     suspend fun logout(): Boolean {
         return logoutWithCleanup(

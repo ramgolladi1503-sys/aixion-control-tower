@@ -193,6 +193,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshSession() {
         if (!repository.hasSavedToken()) {
+            if (repository.isDevBootstrapAllowed()) {
+                attemptDevBootstrap("Starting local development session...")
+                return
+            }
             _state.value = _state.value.copy(
                 loading = false,
                 authenticated = false,
@@ -217,12 +221,48 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 syncPushRegistration()
             }.onFailure { error ->
                 repository.logout()
+                if (repository.isDevBootstrapAllowed()) {
+                    attemptDevBootstrap("Renewing expired local development session...")
+                    return@onFailure
+                }
                 _state.value = _state.value.copy(
                     loading = false,
                     authenticated = false,
                     sessionChecked = true,
                     userLabel = null,
                     message = AuthFailure.operatorMessage(error)
+                )
+            }
+        }
+    }
+
+    private fun attemptDevBootstrap(statusMessage: String) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(
+                loading = true,
+                authenticated = false,
+                sessionChecked = false,
+                message = statusMessage
+            )
+            runCatching {
+                repository.bootstrapDevSession()
+            }.onSuccess { label ->
+                _state.value = _state.value.copy(
+                    loading = false,
+                    authenticated = true,
+                    sessionChecked = true,
+                    emailVerified = true,
+                    userLabel = label,
+                    message = "Local development session active."
+                )
+                syncPushRegistration()
+            }.onFailure {
+                _state.value = _state.value.copy(
+                    loading = false,
+                    authenticated = false,
+                    sessionChecked = true,
+                    userLabel = null,
+                    message = "Sign in to continue."
                 )
             }
         }

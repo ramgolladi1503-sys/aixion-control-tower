@@ -461,13 +461,14 @@ def authenticate_user(email: str, password: str, *, postgres_repository=None) ->
     return user
 
 
-def create_session(user: User, *, postgres_repository=None) -> AuthResponse:
+def create_session(user: User, *, postgres_repository=None, ttl_hours: int | None = None) -> AuthResponse:
     _require_postgres_repository(postgres_repository, "Session creation")
     raw_token = secrets.token_urlsafe(48)
+    expiry = now_utc() + (timedelta(hours=ttl_hours) if ttl_hours is not None else timedelta(days=SESSION_DAYS))
     session = SessionToken(
         user_id=user.id,
         token_hash=_hash_token(raw_token),
-        expires_at=now_utc() + timedelta(days=SESSION_DAYS),
+        expires_at=expiry,
     )
     if postgres_repository is not None:
         try:

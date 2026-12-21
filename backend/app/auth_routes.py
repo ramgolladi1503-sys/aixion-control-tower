@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from datetime import datetime
+import os
+import secrets
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel, Field
@@ -306,6 +308,53 @@ def login(payload: LoginRequest, request: Request) -> AuthResponse:
         postgres_repository=postgres_repository,
     )
     return create_session(user, postgres_repository=postgres_repository)
+
+
+_DEV_BOOTSTRAP_EMAIL = "dev-emulator@example.com"
+_DEV_BOOTSTRAP_HOSTS = frozenset({"127.0.0.1", "::1", "testclient"})
+
+
+@router.post("/dev-bootstrap", response_model=AuthResponse)
+def dev_session_bootstrap(request: Request) -> AuthResponse:
+    """Explicit opt-in, loopback-only, non-production short-lived session bootstrap.
+
+    Disabled by default (HTTP 404). Never bypasses downstream authentication or authorization:
+    issues a normal revocable bearer session (2-hour TTL) for a disposable test owner account.
+    """
+    enabled = os.getenv("AIXION_DEV_SESSION_BOOTSTRAP", "").strip().lower() == "true"
+    settings = get_settings()
+    env_name = str(getattr(settings, "environment", "") or os.getenv("AIXION_ENV", "")).strip().lower()
+    if not enabled or env_name in {"production", "prod"}:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+
+    client_host = request.client.host if request.client else ""
+    if client_host not in _DEV_BOOTSTRAP_HOSTS:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Development session bootstrap is restricted to loopback clients.",
+        )
+
+    postgres_repository = postgres_auth_repository(request)
+    if postgres_repository is not None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Development session bootstrap is unavailable on PostgreSQL deployments.",
+        )
+
+    user = next((u for u in store.users.values() if u.email.lower() == _DEV_BOOTSTRAP_EMAIL), None)
+    if user is None:
+        user = new_user_record(
+            email=_DEV_BOOTSTRAP_EMAIL,
+            password=secrets.token_urlsafe(32),
+            display_name="Dev Emulator Owner",
+            role=UserRole.OWNER,
+            workspace_id="workspace_dev_emulator",
+        )
+        user.email_verified = True
+        store.users[user.id] = user
+        store.persist()
+
+    return create_session(user, postgres_repository=None, ttl_hours=2)
 
 
 @router.get("/me", response_model=AuthUser)
