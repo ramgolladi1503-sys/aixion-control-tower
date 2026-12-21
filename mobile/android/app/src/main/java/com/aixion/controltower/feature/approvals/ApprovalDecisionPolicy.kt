@@ -33,6 +33,9 @@ internal object ApprovalDecisionPolicy {
             ) {
                 return "The connector installation, session, or invocation identity is missing."
             }
+            if (approval.reviewFingerprint.isNullOrBlank()) {
+                return "The reviewed action fingerprint is missing. Reload and review the request before deciding."
+            }
         }
         return null
     }

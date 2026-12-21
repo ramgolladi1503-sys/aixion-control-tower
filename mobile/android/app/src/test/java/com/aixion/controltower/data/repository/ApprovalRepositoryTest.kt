@@ -133,6 +133,41 @@ class ApprovalRepositoryTest {
     }
 
     @Test
+    fun decidePassesReviewFingerprintToApiPayload() = runTest {
+        val captured = mutableListOf<DecisionRequestDto>()
+        val api = object : BaseFakeControlTowerApi() {
+            override suspend fun decideApproval(
+                approvalId: String,
+                payload: DecisionRequestDto
+            ): ApprovalRequestDto {
+                captured += payload
+                return ApprovalRequestDto(
+                    id = approvalId,
+                    project_id = "project-1",
+                    title = "Tool call",
+                    summary = "Summary",
+                    target_branch = "main",
+                    status = "APPROVED",
+                    risk = com.aixion.controltower.core.api.dto.RiskAssessmentDto(level = "LOW"),
+                    review_fingerprint = payload.review_fingerprint
+                )
+            }
+        }
+
+        val result = ApprovalRepository(api).decide(
+            approvalId = "approval-1",
+            decision = "approve",
+            reason = "reviewed",
+            projectName = "Control Tower",
+            reviewFingerprint = "sha256:abc123"
+        )
+
+        assertEquals("sha256:abc123", captured.single().review_fingerprint)
+        assertEquals("sha256:abc123", result.reviewFingerprint)
+        assertEquals("Control Tower", result.projectName)
+    }
+
+    @Test
     fun resolveMCPApprovalThrowsWhenBackendResolveFails() = runTest {
         val repository = ApprovalRepository(FailingApprovalApi())
 

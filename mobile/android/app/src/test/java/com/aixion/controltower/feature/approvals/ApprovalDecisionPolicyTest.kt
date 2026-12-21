@@ -38,6 +38,18 @@ class ApprovalDecisionPolicyTest {
     }
 
     @Test
+    fun externalRequestRequiresReviewFingerprint() {
+        assertEquals(
+            "The reviewed action fingerprint is missing. Reload and review the request before deciding.",
+            ApprovalDecisionPolicy.blockReason(approval().copy(reviewFingerprint = null), now)
+        )
+        assertEquals(
+            "The reviewed action fingerprint is missing. Reload and review the request before deciding.",
+            ApprovalDecisionPolicy.blockReason(approval().copy(reviewFingerprint = "   "), now)
+        )
+    }
+
+    @Test
     fun missingMalformedAndElapsedExpiryFailClosed() {
         assertEquals(
             "This request has no valid expiry. Refresh it before deciding.",
@@ -74,6 +86,7 @@ class ApprovalDecisionPolicyTest {
         sourceSessionId = "session-test",
         sourceInvocationId = "invocation-test",
         expiresAt = "2026-10-21T12:05:00Z",
-        verifiedSource = true
+        verifiedSource = true,
+        reviewFingerprint = "sha256:test-fingerprint"
     )
 }
