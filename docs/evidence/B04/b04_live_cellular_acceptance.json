@@ -1,0 +1,59 @@
+{
+  "milestone": "B04",
+  "acceptance_scope": "foreground_remote_cellular_via_cloudflare_tunnel",
+  "timestamp_utc": "2026-12-22T21:43:00Z",
+  "branch": "integ/b04-v4-remote",
+  "endpoint": {
+    "public_https": "https://aixioncontroltower.aixionlab.com",
+    "tunnel_name": "poket-mac",
+    "tunnel_id_prefix": "a53871af",
+    "registrar": "Spaceship",
+    "dns_provider": "Cloudflare Free",
+    "inbound_router_ports": 0,
+    "adb_reverse_rules": 0,
+    "firebase_required_for_foreground": false
+  },
+  "network_proof": {
+    "isp_cgnat_confirmed": true,
+    "isp_asn": "AS55836",
+    "pixel_connection": "cellular_only_wifi_off_usb_unplugged",
+    "pixel_client_ipv6_redacted": "2402:8100:2a2e:2bdc::/64",
+    "mac_backend_bind": "127.0.0.1:8000",
+    "auth_enabled": true,
+    "trust_enforcement": true,
+    "dev_session_bootstrap": false
+  },
+  "tests": {
+    "test_a_antigravity_approve": {
+      "provider": "Antigravity",
+      "approval_id": "approval_84b254df2e15",
+      "pixel_decision": "APPROVED",
+      "backend_decision_http": 200,
+      "agent_consume_http": 200,
+      "duplicate_replay_http": 409,
+      "marker_path": "/tmp/b04_cellular_agy_approve.txt",
+      "marker_exists": true,
+      "verdict": "PASS"
+    },
+    "test_b_codex_deny": {
+      "provider": "Codex",
+      "approval_id": "approval_e871a697b5a9",
+      "pixel_decision": "DENIED",
+      "backend_decision_http": 200,
+      "agent_decision_poll_http": 200,
+      "duplicate_replay_http": 409,
+      "marker_path": "/tmp/b04_cellular_codex_deny.txt",
+      "marker_exists": false,
+      "codex_pty_outcome": "The escalated touch /tmp/b04_cellular_codex_deny.txt was denied by the Control Tower. It did not run.",
+      "verdict": "PASS"
+    }
+  },
+  "known_limitations_and_followups": [
+    "Foreground cellular approval verified live; background/lock-screen FCM push requires Firebase google-services.json and service-account credentials.",
+    "AuthViewModel.kt currently displays 'Session expired' on POST /auth/login HTTP 401 instead of 'Incorrect email or password'.",
+    "Local Mac hook configs pointed to http://127.0.0.1:8000 during DNS propagation while the Pixel connected solely over cellular to https://aixioncontroltower.aixionlab.com.",
+    "Codex -s workspace-write executes plain /tmp writes without emitting PermissionRequest unless sandbox_permissions='require_escalated' is requested.",
+    "docs/build-scope.json remains at active: B04 (no auto-promotion to B05)."
+  ],
+  "overall_verdict": "PASS_FOREGROUND_CELLULAR"
+}
