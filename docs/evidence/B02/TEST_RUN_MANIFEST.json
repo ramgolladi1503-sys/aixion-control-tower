@@ -1,0 +1,14 @@
+{
+  "gate": "B02",
+  "commit": "36ee3d2ab866302f5bf0e70fc8d7fd63a3f9a725",
+  "environment": "macOS arm64, Google Pixel 10 Pro Fold (Android 17 / API 37, serial redacted), USB adb reverse tcp:8000 tcp:8000, codex-cli 0.167.0, agy 1.5.30, Python 3.12.16 venv, disposable SQLite on 127.0.0.1:8000",
+  "commands": "Evidence authority: docs/evidence/B02/B02_ACCEPTANCE_REPORT.md. Live physical-phone Approve->Deny->Approve rounds for Codex PermissionRequest and Antigravity PreToolUse; pytest on test_antigravity_host_security.py, test_antigravity_hook_cli.py, test_agent_task_scope_binding.py, and test_scope_contract_guard.py.",
+  "expected": "Both Codex and Antigravity natively intercept tool calls, present exact approvals on Pixel 10 Pro Fold, execute on Approve, block on Deny, reject duplicate replay (HTTP 409), and pass all hook and scope-security tests with strict fail-closed behavior.",
+  "observed": "Codex: Round 0 EXPIRED (320.5s, marker false), Round 1 APPROVED (approval_77483032569f, marker true, replay 409), Round 2 DENIED (approval_3d280812558a, marker false, replay 409), Round 3 APPROVED (approval_cc3fae34a167, marker true, replay 409), 46/46 duplicate replays rejected HTTP 409. Antigravity: Round 1 APPROVED (approval_4474088c0801, 20.7s, marker true, replay 409), Round 2 DENIED (approval_8f87c3a996b6, 30.8s, marker false, replay 409), Round 3 APPROVED (approval_39a07059d953, 35.5s, marker true, replay 409). Stabilization suite: 156 passed, 2 skipped, 0 failed (4.38s).",
+  "counts": "Codex 3/3 live rounds PASS (+1 timeout expiry control PASS); Antigravity 3/3 live rounds PASS (+1 fail-closed probe PASS); 156 passed, 2 skipped, 0 failed in Antigravity + scope-security suites; 0 unauthorized writes; 0 duplicate executions",
+  "failures": "None in live acceptance or stabilization tests. Preserved limitations: (1) Codex disposable sandbox required --dangerously-bypass-hook-trust; (2) FCM push notifications (including lock-screen delivery) remain unverified because the disposable local USB backend has no AIXION_FCM_PROJECT_ID configured and no local polling notification fallback exists; (3) global ~/.codex and ~/.gemini configs untouched.",
+  "implementer": "Antigravity",
+  "reviewer": "Independent B02 QA Reviewer (ACCEPT) and Founder (accepted 2026-12-22)",
+  "result": "pass",
+  "redacted": true
+}
