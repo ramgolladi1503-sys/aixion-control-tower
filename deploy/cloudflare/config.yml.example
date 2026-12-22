@@ -1,0 +1,18 @@
+# Cloudflare Tunnel config template for Poket (permanent hostname: aixioncontroltower.aixionlab.com)
+# Do NOT commit your real tunnel UUID or credentials JSON file to Git.
+# Copy to ~/.cloudflared/config.yml after running `cloudflared tunnel login` and `cloudflared tunnel create poket-mac`.
+
+tunnel: REPLACE_WITH_TUNNEL_UUID
+credentials-file: /Users/YOUR_USERNAME/.cloudflared/REPLACE_WITH_TUNNEL_UUID.json
+
+ingress:
+  # Only route the single permanent Control Tower hostname to the loopback-bound, AUTH-ENABLED backend.
+  # Never point this tunnel at a backend running with AIXION_DEV_SESSION_BOOTSTRAP=true or AIXION_AUTH_ENABLED=false.
+  - hostname: aixioncontroltower.aixionlab.com
+    service: http://127.0.0.1:8000
+    originRequest:
+      connectTimeout: 10s
+      noHappyEyeballs: false
+
+  # Fail-closed catch-all for any unmatched hostname
+  - service: http_status:404
