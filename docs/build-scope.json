@@ -9,7 +9,8 @@
   "allowed_roots": [
     "backend/",
     "integrations/",
-    "mobile/android/"
+    "mobile/android/",
+    "desktop/companion/"
   ],
   "allowed_files": []
 }
