@@ -141,7 +141,7 @@ private fun NativeAgentAccessPanel(onOpenAgentAccess: (String) -> Unit) {
     var showCodexGuide by remember { mutableStateOf(false) }
 
     TowerPanel(elevated = true) {
-        StatusBadge(label = "Verified live · B02/B03 (USB/local)", color = palette.positive, uppercase = false)
+        StatusBadge(label = "Verified live · B04 cellular + FCM (pairing pending)", color = palette.positive, uppercase = false)
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Text(
             "Antigravity (agy 1.5.30)",
@@ -189,7 +189,7 @@ private fun NativeAgentAccessPanel(onOpenAgentAccess: (String) -> Unit) {
     }
 
     TowerPanel {
-        StatusBadge(label = "Verified live · B02/B03 (USB/local)", color = palette.positive, uppercase = false)
+        StatusBadge(label = "Verified live · B04 cellular + FCM (pairing pending)", color = palette.positive, uppercase = false)
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Text(
             "Codex CLI (0.167.0)",
