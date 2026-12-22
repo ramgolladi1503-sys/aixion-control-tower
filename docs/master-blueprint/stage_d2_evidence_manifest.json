@@ -1,0 +1,70 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.5-stage-d2",
+  "branch": "feat/poket-delivery-slice-v1",
+  "baseline_commit": "246386050b77592c1013d39bd036cea026c04f35",
+  "exit_gate_verdict": "PASS_STAGE_D",
+  "live_github_evidence": {
+    "sandbox_repo": "ramgolladi1503-sys/poket-sandbox-test",
+    "github_app_name": "poket-sandbox-dev-20261223",
+    "installation_id": 196309567,
+    "pr_number": 1,
+    "stale_commit_sha": "6ddf206f46e04c4317f72e8609efd77d0e6743e6",
+    "current_commit_sha": "7d55a10fea728399e987ad98e2ac4bfe47057188",
+    "webhook_deliveries": [
+      {"id": "39457ca0-fe63-11f1-8a15-58812d1bb837", "event": "push", "received_at": "2026-12-22T23:55:54.972071+00:00"},
+      {"id": "39a366c6-fe63-11f1-981c-3a34e6b09eb2", "event": "pull_request", "received_at": "2026-12-22T23:55:56.487078+00:00"},
+      {"id": "3c26c44c-fe63-11f1-8e05-0f67ac228a05", "event": "check_run", "received_at": "2026-12-22T23:56:01.901227+00:00"},
+      {"id": "3eba6402-fe63-11f1-8fd9-2b322cb88fb7", "event": "check_run", "received_at": "2026-12-22T23:56:06.138279+00:00"},
+      {"id": "3ebc6df6-fe63-11f1-8187-b07003ae7ac8", "event": "check_run", "received_at": "2026-12-22T23:56:06.191890+00:00"},
+      {"id": "40558490-fe63-11f1-9eb1-fee79dc085e3", "event": "check_run", "received_at": "2026-12-22T23:56:09.667067+00:00"}
+    ],
+    "persisted_pr_refs": {
+      "1": {
+        "number": 1,
+        "state": "open",
+        "head_sha": "7d55a10fea728399e987ad98e2ac4bfe47057188",
+        "merged": false,
+        "updated_at": "2026-12-22T23:55:54+00:00"
+      }
+    },
+    "persisted_check_runs": {
+      "check": {
+        "id": 158149536430,
+        "name": "check",
+        "status": "completed",
+        "conclusion": "failure",
+        "head_sha": "7d55a10fea728399e987ad98e2ac4bfe47057188",
+        "completed_at": "2026-12-22T23:56:05+00:00"
+      },
+      "CodeRabbit": {
+        "id": 158149576355,
+        "name": "CodeRabbit",
+        "status": "completed",
+        "conclusion": "neutral",
+        "head_sha": "7d55a10fea728399e987ad98e2ac4bfe47057188",
+        "completed_at": "2026-12-22T23:56:02+00:00"
+      }
+    }
+  },
+  "lifecycle_gate_checks": {
+    "fail_ci_blocks_qa": true,
+    "stale_sha_rejected": true,
+    "exact_sha_done": true,
+    "done_is_not_released": true
+  },
+  "limitations_and_remaining_risks": [
+    "PK-05/06/07 PostgreSQL multi-worker adapter still pending before cloud rollout.",
+    "sandbox-ci check failed because the disposable repo workflow test remains intentionally failing; passing CI was verified in unit/integration tests and exact-SHA lifecycle transition proof.",
+    "No single-provider story has yet executed end-to-end via a live agent consuming a persisted context packet (PK-08 remains PLANNED).",
+    "Sandbox resources preserved pending separate owner teardown authorization."
+  ],
+  "safeguards_verified": {
+    "auto_merge": false,
+    "production_deployment": false,
+    "live_b04_touched": false,
+    "dns_changed": false,
+    "build_scope_changed": false,
+    "secrets_committed": false
+  }
+}
