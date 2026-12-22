@@ -1,0 +1,40 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.3",
+  "branch": "feat/poket-delivery-slice-v1",
+  "baseline_commit": "8f12992d89be52809546509c1bb9b61c48c89b9d",
+  "acceptance_verdict": "BLOCKED",
+  "blocking_reasons": [
+    "Owner authorization required before registering sandbox GitHub App or creating disposable test repository.",
+    "No GITHUB_APP_* or GITHUB_WEBHOOK_* credentials configured.",
+    "backend/app/delivery/ is not yet mounted as HTTP routes in backend/app/main.py.",
+    "Persistence adapters (SQLite/PostgreSQL) for delivery records are not yet implemented."
+  ],
+  "pytest_reverification": {
+    "command": "pytest -q tests/test_delivery_slice.py tests/test_agent_pairing_routes.py tests/test_notifications.py tests/test_b04_remote_simulation.py tests/test_approval_expiry_repository_scope.py tests/test_store_persistence_authority.py",
+    "passed": 67,
+    "failed": 0,
+    "warnings": 1,
+    "warning_detail": "StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead."
+  },
+  "live_github_evidence": {
+    "sandbox_repo": null,
+    "github_app_id": null,
+    "pr_number": null,
+    "webhook_delivery_ids": [],
+    "actions_runs": [],
+    "sha_bound_human_decision": null
+  },
+  "capability_status_delta": {
+    "PK-05": "IMPLEMENTED_UNVERIFIED",
+    "PK-06": "IMPLEMENTED_UNVERIFIED",
+    "PK-07": "IMPLEMENTED_UNVERIFIED"
+  },
+  "safeguards_verified": {
+    "auto_merge": false,
+    "production_deployment": false,
+    "dns_changed": false,
+    "build_scope_changed": false,
+    "secrets_committed": false
+  }
+}
