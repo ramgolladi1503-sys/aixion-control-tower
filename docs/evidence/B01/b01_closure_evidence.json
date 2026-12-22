@@ -1,0 +1,48 @@
+{
+  "codex_version": "codex-cli 0.167.0",
+  "condition_1_restart": {
+    "approval_id": "approval_a42fb9eb78cf",
+    "pre_restart_status": "BLOCKED",
+    "post_restart_status": "BLOCKED",
+    "pre_restart_fingerprint": "sha256:review-v1:da2ffcd0e1b37108e7d11d5de61a1c3c885ad1b449407ccc2fe9c079d97118c9",
+    "post_restart_fingerprint": "sha256:review-v1:da2ffcd0e1b37108e7d11d5de61a1c3c885ad1b449407ccc2fe9c079d97118c9",
+    "status_preserved": true,
+    "fingerprint_preserved": true,
+    "recovery_s": 1.03
+  },
+  "condition_2_3_nonlegacy_out_of_scope": {
+    "case": "cond2_nonlegacy_out_of_scope",
+    "legacy_mode": false,
+    "bypass_hook_trust": true,
+    "hook_fired": true,
+    "marker": "/tmp/poket_b01_closure/markers/c2_out_of_scope.txt",
+    "approval_id": "approval_8a77f2c9d647",
+    "source_session_id": "codex:v1:session:489b72cd3002985be270c7da6515c1c60694473722db6d7c56541340ec3c82f2",
+    "source_invocation_id": "codex:v1:9e52c64a1d9a11ab83c969f4fbb2c777c457649c562811f963f771017ffd7701",
+    "review_fingerprint": "sha256:review-v1:c57c6a9b8eb214829229e0a93118701ca2d22493ed81ac88e077c91789fa863c",
+    "bad_fingerprint_http": 409,
+    "decision_http": 200,
+    "decision_status": "APPROVED",
+    "duplicate_decision_http": 409,
+    "marker_exists_after": true,
+    "elapsed_s": 28.03
+  },
+  "condition_4_no_trust_bypass": {
+    "case": "cond4_no_trust_bypass",
+    "legacy_mode": false,
+    "bypass_hook_trust": false,
+    "hook_fired": false,
+    "marker": "/tmp/poket_b01_closure/markers/c4_no_bypass.txt",
+    "marker_exists_after": false,
+    "elapsed_s": 25.37
+  },
+  "condition_5_exec_devnull": {
+    "rc": 0,
+    "stderr": "Reading additional input from stdin...",
+    "command_executed_in_jsonl": true,
+    "marker_exists": false,
+    "stdin_stall_message_present": true
+  },
+  "raw_hook_events_logged": true,
+  "raw_hook_event_count": 1
+}
