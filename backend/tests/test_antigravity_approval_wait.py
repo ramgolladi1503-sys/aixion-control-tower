@@ -643,7 +643,9 @@ def test_credential_revoked_after_authentication_cannot_claim_delivery(monkeypat
     )
 
 
-def test_hook_denies_when_consume_commits_but_response_is_lost_and_retry_replays_claim() -> None:
+def test_hook_denies_when_consume_commits_but_response_is_lost_and_retry_replays_claim(
+    tmp_path: Path,
+) -> None:
     project, agent_id, token = _setup_agent(actions=[
         "CREATE_APPROVAL",
         "READ_APPROVAL_DECISION",
@@ -705,12 +707,23 @@ def test_hook_denies_when_consume_commits_but_response_is_lost_and_retry_replays
         "stepIdx": 7,
         "toolCall": {"name": "run_command", "args": {"CommandLine": "echo gated"}},
     }
+    cfg_path = tmp_path / "antigravity.json"
+    cfg_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://localhost:8000",
+                "agent_id": agent_id,
+                "project_id": project.id,
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    cfg_path.chmod(0o600)
     hook_environment = {
-        "AIXION_API_BASE_URL": "http://localhost:8000",
-        "AIXION_AGENT_ID": agent_id,
+        "AIXION_AGENT_CONFIG": str(cfg_path),
         "AIXION_AGENT_TOKEN": token,
         "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
-        "AIXION_PROJECT_ID": project.id,
         "AIXION_APPROVAL_TIMEOUT_SECONDS": "5",
     }
 
@@ -1056,7 +1069,9 @@ def test_agent_poll_expires_request_after_server_deadline() -> None:
     assert store.approval_requests[approval_id].status == "EXPIRED"
 
 
-def test_antigravity_hook_denies_when_real_api_poll_expires_request(monkeypatch) -> None:
+def test_antigravity_hook_denies_when_real_api_poll_expires_request(
+    monkeypatch, tmp_path: Path
+) -> None:
     project, agent_id, token = _setup_agent()
     calls: list[str] = []
     approval_ids: list[str] = []
@@ -1088,6 +1103,19 @@ def test_antigravity_hook_denies_when_real_api_poll_expires_request(monkeypatch)
             store.persist()
         return result
 
+    cfg_path = tmp_path / "antigravity_expiry.json"
+    cfg_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://127.0.0.1:8000",
+                "agent_id": agent_id,
+                "project_id": project.id,
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    cfg_path.chmod(0o600)
     monkeypatch.setattr(antigravity_hook, "_request", request)
     result = antigravity_hook.run(
         {
@@ -1096,11 +1124,9 @@ def test_antigravity_hook_denies_when_real_api_poll_expires_request(monkeypatch)
             "toolCall": {"name": "run_command", "args": {"CommandLine": "echo safe"}},
         },
         {
-            "AIXION_API_BASE_URL": "http://127.0.0.1:8000",
-            "AIXION_AGENT_ID": agent_id,
+            "AIXION_AGENT_CONFIG": str(cfg_path),
             "AIXION_AGENT_TOKEN": token,
             "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
-            "AIXION_PROJECT_ID": project.id,
         },
     )
 
@@ -1320,14 +1346,25 @@ def test_in_flight_antigravity_hook_recovers_after_api_process_restart(tmp_path)
             agent_id = registered.json()["agent"]["id"]
             agent_token = registered.json()["agent_token"]
 
+        cfg_path = tmp_path / "antigravity_restart.json"
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "api_base_url": proxy_url,
+                    "agent_id": agent_id,
+                    "project_id": project_id,
+                    "legacy_mode": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        cfg_path.chmod(0o600)
         hook_environment = os.environ.copy()
         hook_environment.update(
             {
-                "AIXION_API_BASE_URL": proxy_url,
-                "AIXION_AGENT_ID": agent_id,
+                "AIXION_AGENT_CONFIG": str(cfg_path),
                 "AIXION_AGENT_TOKEN": agent_token,
                 "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
-                "AIXION_PROJECT_ID": project_id,
                 "AIXION_APPROVAL_TIMEOUT_SECONDS": "45",
             }
         )
