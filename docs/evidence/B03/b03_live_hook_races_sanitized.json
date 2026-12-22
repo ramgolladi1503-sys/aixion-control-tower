@@ -1,0 +1,83 @@
+[
+  {
+    "case": "phone_approves_first_desktop_loses",
+    "provider": "ANTIGRAVITY",
+    "approval_id": "approval_22976810a291",
+    "winner": "phone",
+    "winner_status": "APPROVED",
+    "loser_http_status": 409,
+    "refreshed_status": "APPROVED",
+    "hook_exit": 0,
+    "hook_output": {
+      "decision": "auto_approve",
+      "reason": "Approved from Aixion Control Tower"
+    }
+  },
+  {
+    "case": "desktop_denies_first_phone_loses",
+    "provider": "ANTIGRAVITY",
+    "approval_id": "approval_b6441ee55fa1",
+    "winner": "desktop",
+    "winner_status": "DENIED",
+    "loser_http_status": 409,
+    "refreshed_status": "DENIED",
+    "hook_exit": 0,
+    "hook_output": {
+      "decision": "deny",
+      "reason": "Control Tower decision: DENIED"
+    }
+  },
+  {
+    "case": "sigterm_before_decision",
+    "provider": "ANTIGRAVITY",
+    "approval_id": "approval_e63a6cab1b0d",
+    "hook_exit": -15,
+    "hook_stdout_empty_no_silent_allow": true,
+    "server_status_after_kill": "PENDING_REVIEW"
+  },
+  {
+    "case": "phone_approves_first_desktop_loses",
+    "provider": "CODEX",
+    "approval_id": "approval_836906e36422",
+    "winner": "phone",
+    "winner_status": "APPROVED",
+    "loser_http_status": 409,
+    "refreshed_status": "APPROVED",
+    "hook_exit": 0,
+    "hook_output": {
+      "hookSpecificOutput": {
+        "hookEventName": "PermissionRequest",
+        "decision": {
+          "behavior": "allow"
+        }
+      }
+    }
+  },
+  {
+    "case": "desktop_denies_first_phone_loses",
+    "provider": "CODEX",
+    "approval_id": "approval_21a9ad4c5d8b",
+    "winner": "desktop",
+    "winner_status": "DENIED",
+    "loser_http_status": 409,
+    "refreshed_status": "DENIED",
+    "hook_exit": 0,
+    "hook_output": {
+      "hookSpecificOutput": {
+        "hookEventName": "PermissionRequest",
+        "decision": {
+          "behavior": "deny",
+          "message": "Control Tower decision: DENIED"
+        }
+      }
+    }
+  },
+  {
+    "case": "sigterm_before_decision",
+    "provider": "CODEX",
+    "approval_id": "approval_eb1e0b09d25b",
+    "hook_exit": -15,
+    "hook_stdout_empty_no_silent_allow": true,
+    "server_status_after_kill": "PENDING_REVIEW"
+  }
+]
