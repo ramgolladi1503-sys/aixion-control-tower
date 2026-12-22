@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.aixion.poket-backend</string>
+  <key>WorkingDirectory</key>
+  <string>/PATH/TO/aixion-control-tower/backend</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/PATH/TO/venv/bin/uvicorn</string>
+    <string>app.main:app</string>
+    <string>--host</string>
+    <string>127.0.0.1</string>
+    <string>--port</string>
+    <string>8000</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>AIXION_ENV</key>
+    <string>production</string>
+    <key>AIXION_AUTH_ENABLED</key>
+    <string>true</string>
+    <key>AIXION_TRUST_ENFORCEMENT</key>
+    <string>true</string>
+    <key>AIXION_DEV_SESSION_BOOTSTRAP</key>
+    <string>false</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/USER/.aixion-local/poket-backend.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/USER/.aixion-local/poket-backend.err.log</string>
+</dict>
+</plist>

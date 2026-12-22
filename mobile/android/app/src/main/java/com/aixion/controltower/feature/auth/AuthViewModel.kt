@@ -88,7 +88,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     authenticated = false,
                     sessionChecked = true,
                     userLabel = null,
-                    message = "Login failed: ${AuthFailure.operatorMessage(error)}"
+                    message = AuthFailure.loginMessage(error)
                 )
             }
         }
@@ -230,7 +230,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     authenticated = false,
                     sessionChecked = true,
                     userLabel = null,
-                    message = AuthFailure.operatorMessage(error)
+                    message = AuthFailure.sessionMessage(error)
                 )
             }
         }
