@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import atexit
 import importlib.util
 import hashlib
 import io
 import json
+import os
 import socket
 import struct
+import tempfile
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -154,11 +157,28 @@ def _approval_from_request(body: dict, *, status: str = "PENDING_REVIEW") -> dic
     }
 
 
+_TEST_CONFIG_DIR = tempfile.TemporaryDirectory(prefix="aixion-agy-hook-test-")
+atexit.register(_TEST_CONFIG_DIR.cleanup)
+_TEST_CONFIG_PATH = Path(_TEST_CONFIG_DIR.name) / "antigravity.json"
+_TEST_CONFIG_PATH.write_text(
+    json.dumps(
+        {
+            "api_base_url": "http://127.0.0.1:8001",
+            "agent_id": "agent-123",
+            "project_id": "project-456",
+            "legacy_mode": True,
+        }
+    ),
+    encoding="utf-8",
+)
+os.chmod(_TEST_CONFIG_PATH, 0o600)
+
+
 def _test_environment() -> dict[str, str]:
+    # Governance fields (including explicit legacy_mode=true) are honored only
+    # from an owner-only private config file, never from environment variables.
     return {
-        "AIXION_API_BASE_URL": "http://127.0.0.1:8001",
-        "AIXION_AGENT_ID": "agent-123",
-        "AIXION_PROJECT_ID": "project-456",
+        "AIXION_AGENT_CONFIG": str(_TEST_CONFIG_PATH),
         "AIXION_AGENT_TOKEN": "test-token",
         "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
         "AIXION_APPROVAL_TIMEOUT_SECONDS": "30",
@@ -1261,6 +1281,7 @@ def test_run_reconnects_after_ambiguous_decision_read_then_consumes_once(
 )
 def test_loopback_decision_socket_close_retries_poll_and_never_retries_consume(
     monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
     consume_response: str,
     expected_decision: str,
 ) -> None:
@@ -1359,8 +1380,21 @@ def test_loopback_decision_socket_close_retries_poll_and_never_retries_consume(
     server.daemon_threads = True
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
+    config_path = tmp_path / "antigravity.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": f"http://127.0.0.1:{server.server_port}",
+                "agent_id": "agent-123",
+                "project_id": "project-456",
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    config_path.chmod(0o600)
     environment = _test_environment()
-    environment["AIXION_API_BASE_URL"] = f"http://127.0.0.1:{server.server_port}"
+    environment["AIXION_AGENT_CONFIG"] = str(config_path)
     try:
         result = hook.run(_hook_payload(), environment)
     finally:
@@ -2149,3 +2183,107 @@ def test_run_exhausted_reconnect_wait_expires_and_never_consumes(
     assert clock.now == 103
     assert calls.count("POST expire") == 1
     assert "POST consume" not in calls
+
+
+def test_private_config_passes_through_legacy_mode_and_scope_contract_fields(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "antigravity.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://127.0.0.1:8001",
+                "agent_id": "agent-governed",
+                "project_id": "project-governed",
+                "legacy_mode": False,
+                "scope_governed": True,
+                "scope_contract_path": "  /tmp/scope-contract.json  ",
+                "scope_contract_sha256": "  " + "a" * 64 + "  ",
+                "task_id": "  task-123  ",
+            }
+        ),
+        encoding="utf-8",
+    )
+    config_path.chmod(0o600)
+
+    cfg = hook._configuration({"AIXION_AGENT_CONFIG": str(config_path)}, _hook_payload())
+
+    assert cfg["legacy_mode"] is False
+    assert cfg["scope_governed"] is True
+    assert cfg["scope_contract_path"] == "/tmp/scope-contract.json"
+    assert cfg["scope_contract_sha256"] == "a" * 64
+    assert cfg["task_id"] == "task-123"
+
+
+def test_inherited_env_cannot_enable_legacy_mode_without_private_config(
+    tmp_path: Path,
+) -> None:
+    env = {
+        "AIXION_AGENT_CONFIG": str(tmp_path / "missing.json"),
+        "AIXION_API_BASE_URL": "http://127.0.0.1:8001",
+        "AIXION_AGENT_ID": "agent-env",
+        "AIXION_PROJECT_ID": "project-env",
+        "AIXION_AGENT_TOKEN": "test-token",
+        "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
+        "AIXION_LEGACY_MODE": "true",
+        "legacy_mode": "true",
+    }
+
+    result = hook.run(_hook_payload(), env)
+
+    assert result["decision"] == "deny"
+    assert "UNCLASSIFIED_TASK_DENIED" in result["reason"]
+
+
+def test_private_config_ignores_non_bool_legacy_mode(tmp_path: Path) -> None:
+    config_path = tmp_path / "antigravity.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://127.0.0.1:8001",
+                "agent_id": "agent-123",
+                "project_id": "project-456",
+                "legacy_mode": "true",
+            }
+        ),
+        encoding="utf-8",
+    )
+    config_path.chmod(0o600)
+    env = {
+        "AIXION_AGENT_CONFIG": str(config_path),
+        "AIXION_AGENT_TOKEN": "test-token",
+        "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
+    }
+
+    cfg = hook._configuration(env, _hook_payload())
+    assert "legacy_mode" not in cfg
+
+    result = hook.run(_hook_payload(), env)
+    assert result["decision"] == "deny"
+    assert "UNCLASSIFIED_TASK_DENIED" in result["reason"]
+
+
+def test_private_config_rejects_missing_scope_contract_and_legacy_mode(
+    tmp_path: Path,
+) -> None:
+    config_path = tmp_path / "antigravity.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://127.0.0.1:8001",
+                "agent_id": "agent-123",
+                "project_id": "project-456",
+            }
+        ),
+        encoding="utf-8",
+    )
+    config_path.chmod(0o600)
+    env = {
+        "AIXION_AGENT_CONFIG": str(config_path),
+        "AIXION_AGENT_TOKEN": "test-token",
+        "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
+    }
+
+    result = hook.run(_hook_payload(), env)
+    assert result["decision"] == "deny"
+    assert "UNCLASSIFIED_TASK_DENIED" in result["reason"]

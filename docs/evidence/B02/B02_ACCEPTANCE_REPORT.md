@@ -38,9 +38,22 @@
 - **Raw `agy 1.5.30` `PreToolUse` events logged:** `4` (`docs/evidence/B02/b02_agy_raw_hooks_sanitized.jsonl`).
 - **Sanitized evidence:** `docs/evidence/B02/b02_agy_final_evidence_sanitized.json`.
 
+## B02 Final Stabilization — Antigravity Hook Tests & Independent Review
+
+- **Before stabilization:** `61 failed, 70 passed, 2 skipped` (`5.55s`) — **100%** of failures were pre-approval `UNCLASSIFIED_TASK_DENIED` denials caused by outdated env-only fixtures in `integrations/antigravity/test_antigravity_hook_cli.py` (`_test_environment()` lacked an owner-only `0600` private config file with `legacy_mode: true`, and `test_loopback_decision_socket_close_retries_poll_and_never_retries_consume` attempted to override `AIXION_API_BASE_URL` via env). Zero production regressions found.
+- **Fixes applied (test-only; strict fail-closed production code unchanged):**
+  - Updated `_test_environment()` to supply a `0600` private temp config file with `"legacy_mode": true`.
+  - Updated `test_loopback_decision_socket_close_retries_poll_and_never_retries_consume` to use a per-test `0600` config pointing at the ephemeral loopback test server.
+  - Added 4 regression tests: `test_private_config_passes_through_legacy_mode_and_scope_contract_fields`, `test_inherited_env_cannot_enable_legacy_mode_without_private_config`, `test_private_config_ignores_non_bool_legacy_mode`, and `test_private_config_rejects_missing_scope_contract_and_legacy_mode`.
+- **After stabilization:**
+  - Antigravity hook suites (`test_antigravity_host_security.py` + `test_antigravity_hook_cli.py`): **`135 passed, 2 skipped, 0 failed`** (`4.42s`).
+  - Scope-security suites (`test_agent_task_scope_binding.py` + `test_scope_contract_guard.py`): **`21 passed, 0 failed`** (`0.17s`).
+  - **Combined:** **`156 passed, 2 skipped, 0 failed`**.
+- **Independent QA & Security Review:** Subagent `Independent B02 QA Reviewer` inspected both diffs, independently re-ran all 4 test files (**`156 passed, 2 skipped in 4.38s`**), verified private-config-only pass-through and unchanged assertions, and issued verdict **`ACCEPT`**.
+
 ## Known Limitations Observed
 - **No lock-screen push notifications during local USB test:** `POST_NOTIFICATIONS` is granted on `com.aixion.controltower.debug` and `ControlTowerMessagingService` (`FirebaseMessagingService`) is implemented, but the disposable local USB backend has no `AIXION_FCM_PROJECT_ID` / Firebase service account configured, so no FCM pushes are sent. There is no local polling notification fallback when FCM is unconfigured.
-- **Pre-existing Antigravity unit test fixture gap:** `integrations/antigravity/test_antigravity_hook_cli.py` uses an env-only `_test_environment()` fixture without `legacy_mode: true` in a private config file, causing 61/133 tests to fail closed with `UNCLASSIFIED_TASK_DENIED` (same fail-closed transition seen before the Codex fixture update). Left untouched in this bounded B02 acceptance commit.
+- **Informational (downstream non-legacy env fallbacks):** While `_configuration()` strictly honors all 5 governance fields only from the owner-only private config file, downstream code still reads non-legacy `env` fallbacks (`AIXION_TASK_ID`, `AIXION_SCOPE_CONTRACT_PATH`, `AIXION_SCOPE_CONTRACT_SHA256`, `AIXION_SCOPE_GOVERNED`). These cannot enable `legacy_mode` and only fail closed or tighten checks.
 
 ## Security Verification
 - **Raw `codex-cli 0.167.0` `PermissionRequest` events logged:** `4` (`/tmp/poket_b02_usb/b02_codex_raw_hooks.jsonl`).
