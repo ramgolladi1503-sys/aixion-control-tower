@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Build an UNSIGNED, UNNOTARIZED development macOS .pkg for Poket Bridge.
+# This script NEVER modifies ~/.codex, ~/.gemini, or system directories.
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BRIDGE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+
+VERSION="0.1.0-dev-unsigned"
+IDENTIFIER="com.aixion.poketbridge.dev"
+PKG_NAME="PoketBridge-${VERSION}.pkg"
+DIST_DIR="/tmp/poket_bridge_dist"
+STAGE_ROOT="$(mktemp -d -t poket_bridge_pkg_stage.XXXXXX)"
+PAYLOAD_DIR="${STAGE_ROOT}/usr/local/poket-bridge"
+
+cleanup() {
+  rm -rf "${STAGE_ROOT}"
+}
+trap cleanup EXIT
+
+mkdir -p "${DIST_DIR}" "${PAYLOAD_DIR}/web"
+
+cp "${BRIDGE_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/poket_bridge.py"
+cp "${BRIDGE_DIR}/__init__.py" "${PAYLOAD_DIR}/__init__.py"
+cp "${BRIDGE_DIR}/install.sh" "${PAYLOAD_DIR}/install.sh"
+cp "${BRIDGE_DIR}/web/index.html" "${PAYLOAD_DIR}/web/index.html"
+chmod 755 "${PAYLOAD_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/install.sh"
+
+cat > "${PAYLOAD_DIR}/VERSION" <<EOF
+${VERSION}
+EOF
+
+cat > "${PAYLOAD_DIR}/README.txt" <<EOF
+Poket Bridge ${VERSION}
+UNSIGNED DEVELOPMENT BUILD — NOT FOR PRODUCTION
+
+This package is NOT Developer ID signed and NOT Apple notarized.
+Payload installs solely to /usr/local/poket-bridge/.
+It does NOT modify ~/.codex, ~/.gemini, or global agent configs.
+EOF
+
+OUT_PKG="${DIST_DIR}/${PKG_NAME}"
+rm -f "${OUT_PKG}"
+
+COPYFILE_DISABLE=1 /usr/bin/pkgbuild \
+  --root "${STAGE_ROOT}" \
+  --identifier "${IDENTIFIER}" \
+  --version "0.1.0" \
+  --install-location "/" \
+  "${OUT_PKG}"
+
+(
+  cd "${DIST_DIR}"
+  /usr/bin/shasum -a 256 "${PKG_NAME}" > "SHA256SUMS.txt"
+)
+
+PKG_SHA256="$(awk '{print $1}' "${DIST_DIR}/SHA256SUMS.txt")"
+PKG_SIZE_BYTES="$(stat -f%z "${OUT_PKG}")"
+BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+
+cat > "${DIST_DIR}/release-manifest.json" <<EOF
+{
+  "name": "PoketBridge",
+  "version": "${VERSION}",
+  "identifier": "${IDENTIFIER}",
+  "artifact": "${PKG_NAME}",
+  "install_location": "/usr/local/poket-bridge",
+  "sha256": "${PKG_SHA256}",
+  "size_bytes": ${PKG_SIZE_BYTES},
+  "built_at": "${BUILT_AT}",
+  "signed": false,
+  "notarized": false,
+  "channel": "dev-unsigned",
+  "production_ready": false,
+  "notice": "UNSIGNED DEVELOPMENT BUILD — NOT FOR PRODUCTION"
+}
+EOF
+
+echo "Built: ${OUT_PKG}"
+echo "SHA-256: ${PKG_SHA256}"
+echo "Checksums: ${DIST_DIR}/SHA256SUMS.txt"
+echo "Manifest: ${DIST_DIR}/release-manifest.json"
