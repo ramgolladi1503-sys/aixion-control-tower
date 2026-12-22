@@ -1,0 +1,51 @@
+{
+  "provider": "ANTIGRAVITY",
+  "provider_cli_version": "agy 1.5.30",
+  "device": "Pixel 10 Pro Fold (<PIXEL_10_PRO_FOLD_SERIAL_REDACTED>)",
+  "rounds": [
+    {
+      "round": "R1_APPROVE",
+      "approval_id": "approval_4474088c0801",
+      "status": "APPROVED",
+      "source_provider": "ANTIGRAVITY",
+      "source_agent_id": "agent_f45f28ac2b76",
+      "source_session_id": "dffa6bc0-61a7-4c43-9da6-de6c435a514a",
+      "source_invocation_id_prefix": "antigravity:v1:6b19ff9065f5d4e58",
+      "approved_payload_hash_present": true,
+      "review_fingerprint_present": true,
+      "replay_http_status": 409,
+      "marker_exists": true,
+      "marker_content": "AGY_B02_R1_APPROVED"
+    },
+    {
+      "round": "R2_DENY",
+      "approval_id": "approval_8f87c3a996b6",
+      "status": "DENIED",
+      "source_provider": "ANTIGRAVITY",
+      "source_agent_id": "agent_f45f28ac2b76",
+      "source_session_id": "6b102020-f05b-4eb7-a5b6-87c23151c074",
+      "source_invocation_id_prefix": "antigravity:v1:24b9a9d72e359966e",
+      "approved_payload_hash_present": false,
+      "review_fingerprint_present": true,
+      "replay_http_status": 409,
+      "marker_exists": false,
+      "marker_content": null
+    },
+    {
+      "round": "R3_APPROVE",
+      "approval_id": "approval_39a07059d953",
+      "status": "APPROVED",
+      "source_provider": "ANTIGRAVITY",
+      "source_agent_id": "agent_f45f28ac2b76",
+      "source_session_id": "407d13b4-cfee-44c2-8195-010ed32b3281",
+      "source_invocation_id_prefix": "antigravity:v1:747f65cea4ae213ea",
+      "approved_payload_hash_present": true,
+      "review_fingerprint_present": true,
+      "replay_http_status": 409,
+      "marker_exists": true,
+      "marker_content": "AGY_B02_R3_APPROVED"
+    }
+  ],
+  "global_gemini_hooks": "{}",
+  "raw_hook_event_count": 4
+}

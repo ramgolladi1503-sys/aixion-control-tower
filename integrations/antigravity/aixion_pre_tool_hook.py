@@ -756,7 +756,7 @@ def _matches_request_identity(
     )
 
 
-def _configuration(env: dict[str, str], payload: dict[str, Any]) -> dict[str, str]:
+def _configuration(env: dict[str, str], payload: dict[str, Any]) -> dict[str, Any]:
     config: dict[str, Any] = {}
     config_path = env.get("AIXION_AGENT_CONFIG", DEFAULT_CONFIG_PATH)
     has_config_file = os.path.lexists(config_path)
@@ -809,7 +809,19 @@ def _configuration(env: dict[str, str], payload: dict[str, Any]) -> dict[str, st
                 "com.aixion.controltower.agent",
             ),
         }
-    return {key: str(value).strip() for key, value in values.items()}
+    result: dict[str, Any] = {key: str(value).strip() for key, value in values.items()}
+    # Optional governance fields are honored only from the owner-only private
+    # config file so inherited environment variables cannot enable legacy_mode.
+    if has_config_file:
+        if isinstance(config.get("legacy_mode"), bool):
+            result["legacy_mode"] = config["legacy_mode"]
+        if isinstance(config.get("scope_governed"), bool):
+            result["scope_governed"] = config["scope_governed"]
+        for opt_key in ("scope_contract_path", "scope_contract_sha256", "task_id"):
+            opt_val = config.get(opt_key)
+            if isinstance(opt_val, str) and opt_val.strip():
+                result[opt_key] = opt_val.strip()
+    return result
 
 
 def _validated_api_base(value: str) -> str:
