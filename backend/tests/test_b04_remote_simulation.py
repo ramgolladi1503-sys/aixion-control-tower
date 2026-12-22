@@ -53,6 +53,7 @@ def _start_uvicorn(db_path: Path, port: int) -> subprocess.Popen:
     env.update(
         {
             "AIXION_ENV": "test",
+            "AIXION_AUTH_ENABLED": "true",
             "AIXION_STORE_BACKEND": "sqlite",
             "AIXION_SQLITE_PATH": str(db_path),
             "AIXION_DATABASE_URL": "",
