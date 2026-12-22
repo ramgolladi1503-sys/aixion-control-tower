@@ -1,0 +1,41 @@
+# Managed HTTPS hosting blueprint for Poket Control Tower (B04 — api.aixionlab.com)
+# Do NOT deploy publicly or attach live DNS without explicit founder authorization.
+databases:
+  - name: poket-control-tower-db
+    plan: basic-256mb
+    databaseName: aixion_control_tower
+    user: aixion
+
+services:
+  - type: web
+    name: poket-control-tower-api
+    runtime: docker
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    domains:
+      - api.aixionlab.com
+    envVars:
+      - key: AIXION_PROFILE
+        value: production
+      - key: AIXION_ENV
+        value: production
+      - key: AIXION_AUTH_ENABLED
+        value: "true"
+      - key: AIXION_TRUST_ENFORCEMENT
+        value: "true"
+      - key: AIXION_DEV_SESSION_BOOTSTRAP
+        value: "false"
+      - key: AIXION_PUSH_DISPATCH_ENABLED
+        value: "true"
+      - key: AIXION_DATABASE_URL
+        fromDatabase:
+          name: poket-control-tower-db
+          property: connectionString
+      - key: AIXION_FCM_PROJECT_ID
+        sync: false
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        sync: false
+      - key: AIXION_CORS_ORIGINS
+        value: "https://api.aixionlab.com"
