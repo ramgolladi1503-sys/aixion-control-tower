@@ -1,0 +1,31 @@
+{
+  "device": "Google Pixel 10 Pro Fold (<PIXEL_10_PRO_FOLD_SERIAL_REDACTED>, Android 17 / API 37)",
+  "codex_version": "codex-cli 0.167.0",
+  "agy_version": "1.5.30",
+  "markers": {
+    "r1_approve": true,
+    "r2_deny": false,
+    "r3_approve": true
+  },
+  "raw_hook_lines": 4,
+  "duplicate_replay_409_count": 46,
+  "duplicate_replay_total_checked": 46,
+  "b02_codex_rounds": {
+    "approval_77483032569f": {
+      "status": "APPROVED",
+      "fingerprint": "sha256:review-v1:7abf7e5a0d10a0cbf103a4235ca64a2b392d8e673b5918eb2b9fd08d7a77d45c",
+      "duplicate_http": 409
+    },
+    "approval_3d280812558a": {
+      "status": "DENIED",
+      "fingerprint": "sha256:review-v1:c55b197e49baf3ca72ddd28347ae35e3aec47b67933f439f5331857e338401bb",
+      "duplicate_http": 409
+    },
+    "approval_cc3fae34a167": {
+      "status": "APPROVED",
+      "fingerprint": "sha256:review-v1:553477649623531310f427c6af1b15b7cecc8f82d313b16c4645d758988d9cfa",
+      "duplicate_http": 409
+    }
+  },
+  "redacted": true
+}
