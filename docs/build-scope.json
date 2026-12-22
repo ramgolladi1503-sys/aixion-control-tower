@@ -1,12 +1,14 @@
 {
   "version": 1,
-  "active": "B01",
+  "active": "B02",
   "accepted": {
-    "B00": "docs/evidence/B00/integration-001.json"
+    "B00": "docs/evidence/B00/integration-001.json",
+    "B01": "docs/evidence/B01/TEST_RUN_MANIFEST.json"
   },
   "allowed_roots": [
     "backend/",
-    "integrations/"
+    "integrations/",
+    "mobile/android/"
   ],
   "allowed_files": []
 }
