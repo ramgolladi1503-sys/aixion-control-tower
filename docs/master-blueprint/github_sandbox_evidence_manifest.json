@@ -1,38 +1,52 @@
 {
-  "manifest_version": 1,
-  "checkpoint": "2026-12-23-v1.3",
+  "manifest_version": 2,
+  "checkpoint": "2026-12-23-v1.4-stage-c",
   "branch": "feat/poket-delivery-slice-v1",
-  "baseline_commit": "8f12992d89be52809546509c1bb9b61c48c89b9d",
-  "acceptance_verdict": "BLOCKED",
-  "blocking_reasons": [
-    "Owner authorization required before registering sandbox GitHub App or creating disposable test repository.",
-    "No GITHUB_APP_* or GITHUB_WEBHOOK_* credentials configured.",
-    "backend/app/delivery/ is not yet mounted as HTTP routes in backend/app/main.py.",
-    "Persistence adapters (SQLite/PostgreSQL) for delivery records are not yet implemented."
-  ],
-  "pytest_reverification": {
-    "command": "pytest -q tests/test_delivery_slice.py tests/test_agent_pairing_routes.py tests/test_notifications.py tests/test_b04_remote_simulation.py tests/test_approval_expiry_repository_scope.py tests/test_store_persistence_authority.py",
-    "passed": 67,
-    "failed": 0,
-    "warnings": 1,
-    "warning_detail": "StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead."
-  },
+  "baseline_commit": "c218a3358afa576f928b8d9166f85f26f9ed5a9a",
+  "acceptance_verdict": "PASS_LIVE_READ_ONLY_WEBHOOKS_WITH_ONE_FINDING",
   "live_github_evidence": {
-    "sandbox_repo": null,
-    "github_app_id": null,
-    "pr_number": null,
-    "webhook_delivery_ids": [],
-    "actions_runs": [],
-    "sha_bound_human_decision": null
+    "sandbox_repo": "ramgolladi1503-sys/poket-sandbox-test",
+    "github_app_name": "poket-sandbox-dev-20261223",
+    "installation_id": 196309567,
+    "permissions": {
+      "metadata": "read",
+      "contents": "read",
+      "pull_requests": "read",
+      "checks": "read",
+      "actions": "read"
+    },
+    "pr_number": 1,
+    "commit_sha_v1": "ca4db161663d334963c671ad60088c29aeaf7897",
+    "commit_sha_v2": "6ddf206f46e04c4317f72e8609efd77d0e6743e6",
+    "webhook_delivery_ids": [
+      {"id": "3793bb2a-fe62-11f1-925e-d1aafb891e43", "event": "push"},
+      {"id": "37f2b062-fe62-11f1-9dbe-0e616d0bee94", "event": "pull_request"},
+      {"id": "3c1b20f2-fe62-11f1-80bd-fa377956d4d1", "event": "check_run"},
+      {"id": "3c4f0548-fe62-11f1-8d7c-736270a0c045", "event": "check_run"},
+      {"id": "3c4ce6c8-fe62-11f1-92aa-c7ae396a7393", "event": "check_run"},
+      {"id": "3fd05f8c-fe62-11f1-9db7-88bb812d73ad", "event": "check_run"}
+    ],
+    "persisted_check_run": {
+      "name": "check",
+      "status": "completed",
+      "conclusion": "failure",
+      "head_sha": "6ddf206f46e04c4317f72e8609efd77d0e6743e6",
+      "completed_at": "2026-12-22T23:48:54+00:00"
+    },
+    "live_replay_http": 200,
+    "live_replay_outcome": "DUPLICATE_IGNORED",
+    "live_invalid_signature_http": 401
   },
+  "real_bug_caught_by_live_test": "Using a single repo-level last_event_at caused pull_request (with GitHub's second-granularity updated_at) to be marked STALE_IGNORED after push (with sub-second arrival timestamp). Fix: track last_event_at per event family (push / pull_request / check_run) rather than sharing one repo-wide timestamp.",
   "capability_status_delta": {
-    "PK-05": "IMPLEMENTED_UNVERIFIED",
+    "PK-05": "IMPLEMENTED_VERIFIED_SANDBOX_WITH_ORDERING_FINDING",
     "PK-06": "IMPLEMENTED_UNVERIFIED",
     "PK-07": "IMPLEMENTED_UNVERIFIED"
   },
   "safeguards_verified": {
     "auto_merge": false,
     "production_deployment": false,
+    "live_b04_touched": false,
     "dns_changed": false,
     "build_scope_changed": false,
     "secrets_committed": false

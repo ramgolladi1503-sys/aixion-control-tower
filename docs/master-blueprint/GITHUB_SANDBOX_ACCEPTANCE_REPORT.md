@@ -56,3 +56,20 @@ Before registering or installing anything, please review the exact permissions a
    - Wire `POST /webhooks/github` + SQLite/PostgreSQL persistence for `delivery/` on `feat/poket-delivery-slice-v1`, **and**
    - Create **1 private disposable repo** (`poket-sandbox-test`) + **1 sandbox GitHub App** with the read-only permissions table above.
 2. **Do not claim live PK-05 acceptance** until a real PR, signed webhook, replay `DUPLICATE_IGNORED`, stale `STALE_IGNORED`, Actions pass/fail, removed-repo `403`, revoked-installation `409`, and SHA-bound human decision are captured with sanitized evidence.
+
+---
+
+## 5. Stage C — Live Sandbox Acceptance Evidence (2026-12-23 IST)
+
+- **Owner authorization received** for `ramgolladi1503-sys/poket-sandbox-test` + `poket-sandbox-dev-20261223` (installation `196309567`, read-only permissions).
+- **Isolated staging server:** `127.0.0.1:8001` behind isolated `cloudflared --config /dev/null --url http://127.0.0.1:8001` (`EXTERNAL_HEALTH_HTTP: 200`). Live B04 (`127.0.0.1:8000`) remained untouched (`{"status":"ok","service":"aixion-control-tower"}`).
+- **PR #1:** `https://github.com/ramgolladi1503-sys/poket-sandbox-test/pull/1` (`ca4db16` → `6ddf206f46e04c4317f72e8609efd77d0e6743e6`).
+- **6 genuine signed GitHub webhook deliveries received & verified (raw-bytes HMAC-SHA256):**
+  - `push` (`3793bb2a-fe62-11f1-925e-d1aafb891e43`)
+  - `pull_request` (`37f2b062-fe62-11f1-9dbe-0e616d0bee94`)
+  - `check_run` × 4 (`3c1b20f2...`, `3c4f0548...`, `3c4ce6c8...`, `3fd05f8c...`) → persisted `conclusion: failure` for `6ddf206f46e04c4317f72e8609efd77d0e6743e6`
+- **Live security checks:**
+  - Replay of real delivery ID `3793bb2a-fe62-11f1-925e-d1aafb891e43` → **`HTTP 200 DUPLICATE_IGNORED`**
+  - Invalid HMAC signature → **`HTTP 401 {"detail":"Invalid webhook signature"}`**
+- **Real bug caught by live testing:** Sharing one repo-wide `last_event_at` caused `pull_request` (GitHub second-granularity `updated_at`) to be skipped as `STALE_IGNORED` after `push` (sub-second arrival timestamp). **Next fix:** track `last_event_at` per event family (`push`, `pull_request`, `check_run`).
+- **Verdict:** **`PASS_LIVE_READ_ONLY_WEBHOOKS_WITH_ONE_FINDING`** (PK-05 remains pending the per-event-family ordering fix + PostgreSQL adapter; PK-06/07 remain `IMPLEMENTED_UNVERIFIED`).
