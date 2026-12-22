@@ -99,7 +99,12 @@ fun ApprovalCard(
                 uppercase = false
             )
             SourceBadge(approval = approval)
-            StatusBadge(label = "${approval.files.size} files", color = palette.inkMuted, fontSize = 14.sp, uppercase = false)
+            StatusBadge(
+                label = formatApprovalFileCount(approval.files.size),
+                color = palette.inkMuted,
+                fontSize = 14.sp,
+                uppercase = false
+            )
         }
         if (onClick != null) {
             Spacer(modifier = Modifier.height(TowerSpacing.sm))
@@ -117,6 +122,9 @@ fun ApprovalCard(
 }
 
 private const val EXPIRY_UNAVAILABLE = "Expiry unavailable"
+
+internal fun formatApprovalFileCount(count: Int): String =
+    if (count == 1) "1 file" else "$count files"
 
 internal fun formatApprovalExpiry(expiresAt: String?): String {
     if (expiresAt.isNullOrBlank()) return EXPIRY_UNAVAILABLE

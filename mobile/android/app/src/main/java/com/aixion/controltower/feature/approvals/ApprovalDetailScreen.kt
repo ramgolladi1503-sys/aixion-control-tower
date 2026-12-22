@@ -1,31 +1,35 @@
 package com.aixion.controltower.feature.approvals
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,12 +39,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -52,6 +56,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aixion.controltower.core.model.ApprovalStatus
+import com.aixion.controltower.core.model.ApprovalSummary
+import com.aixion.controltower.core.model.RiskLevel
+import com.aixion.controltower.core.ui.components.DiffBlock
+import com.aixion.controltower.core.ui.components.RiskBadge
+import com.aixion.controltower.core.ui.components.StatusBadge
+import com.aixion.controltower.core.ui.components.TowerPanel
+import com.aixion.controltower.core.ui.components.TowerSectionHeader
+import com.aixion.controltower.core.ui.theme.LocalTowerPalette
+import com.aixion.controltower.core.ui.theme.TowerRadius
+import com.aixion.controltower.core.ui.theme.TowerSpacing
+import com.aixion.controltower.core.ui.theme.towerScreenHorizontalPadding
 import kotlinx.coroutines.delay
 import java.time.Duration
 import java.time.Instant
@@ -59,19 +75,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import com.aixion.controltower.core.model.ApprovalStatus
-import com.aixion.controltower.core.model.ApprovalSummary
-import com.aixion.controltower.core.model.RiskLevel
-import com.aixion.controltower.core.ui.components.DiffBlock
-import com.aixion.controltower.core.ui.components.RiskBadge
-import com.aixion.controltower.core.ui.components.SourceBadge
-import com.aixion.controltower.core.ui.components.StatusBadge
-import com.aixion.controltower.core.ui.components.TowerHeroPanel
-import com.aixion.controltower.core.ui.components.TowerPanel
-import com.aixion.controltower.core.ui.components.TowerSectionHeader
-import com.aixion.controltower.core.ui.theme.LocalTowerPalette
-import com.aixion.controltower.core.ui.theme.TowerSpacing
-import com.aixion.controltower.core.ui.theme.towerScreenHorizontalPadding
 
 @Composable
 fun ApprovalDetailScreen(
@@ -168,7 +171,7 @@ private fun GovernanceTierRow(label: String, verified: Boolean) {
             text = if (verified) "VERIFIED" else "PENDING",
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.SemiBold,
-            color = if (verified) palette.brand else palette.inkMuted
+            color = if (verified) palette.positive else palette.inkMuted
         )
     }
 }
@@ -198,23 +201,51 @@ internal fun ApprovalDetailEmptyContent(
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(TowerSpacing.sm))
-                    Text("The app is fetching this approval from the authenticated backend.", color = palette.inkMuted, fontSize = 14.sp)
+                    Text(
+                        "The app is fetching this approval from the authenticated backend.",
+                        color = palette.inkMuted,
+                        fontSize = 14.sp
+                    )
                 }
                 message != null -> {
-                    Text("Approval unavailable", color = palette.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Approval unavailable",
+                        color = palette.ink,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Spacer(modifier = Modifier.height(TowerSpacing.sm))
-                    Text(message, modifier = Modifier.testTag("approval-detail-open-error"), color = palette.inkMuted, fontSize = 14.sp)
+                    Text(
+                        message,
+                        modifier = Modifier.testTag("approval-detail-open-error"),
+                        color = palette.inkMuted,
+                        fontSize = 14.sp
+                    )
                     onRetry?.let { retry ->
                         Spacer(modifier = Modifier.height(TowerSpacing.md))
-                        OutlinedButton(onClick = retry, modifier = Modifier.fillMaxWidth()) {
-                            Text("Retry approval load")
+                        OutlinedButton(
+                            onClick = retry,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                        ) {
+                            Text("Retry approval load", color = palette.brand)
                         }
                     }
                 }
                 else -> {
-                    Text("No approval selected", color = palette.ink, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "No approval selected",
+                        color = palette.ink,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Spacer(modifier = Modifier.height(TowerSpacing.sm))
-                    Text("Open the inbox and select a request to review.", color = palette.inkMuted, fontSize = 14.sp)
+                    Text(
+                        "Open the inbox and select a request to review.",
+                        color = palette.inkMuted,
+                        fontSize = 14.sp
+                    )
                 }
             }
         }
@@ -251,15 +282,14 @@ fun ApprovalDetailContent(
     val decisionBlockReason = ApprovalDecisionPolicy.blockReason(approval, decisionClock)
     val hasUnsupportedData = approval.status == ApprovalStatus.UNKNOWN || approval.risk == RiskLevel.UNKNOWN
     val isBlocked = approval.status == ApprovalStatus.BLOCKED || approval.risk == RiskLevel.BLOCKED
+    val isPending = approval.status in setOf(ApprovalStatus.REQUESTED, ApprovalStatus.PENDING_REVIEW)
     val canDecide = !decisionInFlight && !decisionNeedsReconciliation &&
-        approval.status in setOf(ApprovalStatus.REQUESTED, ApprovalStatus.PENDING_REVIEW) &&
-        !isBlocked && !hasUnsupportedData && decisionBlockReason == null
+        isPending && !isBlocked && !hasUnsupportedData && decisionBlockReason == null
     val hasRequiredActions = approval.requiredActions.isNotEmpty()
     val hasExactToolRequest = approval.hasExactToolRequestPayload()
-    // Acknowledgement applies to the entire reviewed snapshot, including provider and
-    // invocation identity. If the backend rebinds an approval to another invocation,
-    // the reviewer must inspect the request context again before approving.
-    var exactToolRequestReviewed by remember(approval) {
+    // Review acknowledgment is strictly bound to approval.id + reviewFingerprint.
+    // Whenever either changes, the reviewer must explicitly re-acknowledge.
+    var reviewedCurrentFingerprint by remember(approval.id, approval.reviewFingerprint) {
         mutableStateOf(false)
     }
     val requiresFullDiffReview = requiresExplicitRiskConfirmation(approval.risk) &&
@@ -267,127 +297,104 @@ fun ApprovalDetailContent(
     var fullDiffOpened by rememberSaveable(approval.id, approval.files, approval.risk, approval.status) {
         mutableStateOf(false)
     }
-    var fullDiffReviewed by rememberSaveable(approval.id, approval.files, approval.risk, approval.status) {
+    var fullDiffReviewed by remember(approval.id, approval.reviewFingerprint) {
         mutableStateOf(false)
     }
     val canApprove = canDecide && !hasRequiredActions &&
-        (!hasExactToolRequest || exactToolRequestReviewed) &&
+        (!hasExactToolRequest || reviewedCurrentFingerprint) &&
         (!requiresFullDiffReview || (fullDiffOpened && fullDiffReviewed))
     val requiresRiskConfirmation = requiresExplicitRiskConfirmation(approval.risk)
     var showRiskConfirmation by remember(approval.id) { mutableStateOf(false) }
     var showTechnicalDetails by remember(approval.id) { mutableStateOf(false) }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val compactHeight = maxHeight < 500.dp
-        val compactDecisionPanelMaxHeight = maxHeight * 0.72f
-        Column(
+    val horizontalPadding = towerScreenHorizontalPadding()
+
+    // Poket V4 layout blueprint:
+    // CompactApprovalHeader + LazyColumn(weight(1f)) + non-overlapping ReviewAndDecisionFooter.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(palette.canvas)
+    ) {
+        CompactApprovalHeader(
+            approval = approval,
+            now = decisionClock,
+            hasUnsupportedData = hasUnsupportedData,
             modifier = Modifier
-                .fillMaxSize()
-                .background(palette.canvas)
+                .fillMaxWidth()
+                .testTag("approval-detail-hero")
+        )
+
+        LazyColumn(
+            modifier = Modifier
+                .testTag("approval-detail-list")
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding),
+            contentPadding = PaddingValues(top = TowerSpacing.md, bottom = TowerSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
         ) {
-            LazyColumn(
-                modifier = Modifier
-                    .testTag("approval-detail-list")
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.lg),
-                verticalArrangement = Arrangement.spacedBy(TowerSpacing.lg)
-            ) {
+            if (lastActionMessage != null && lastActionApprovalId == approval.id) {
+                item { DetailPanel(title = "Last Action", body = lastActionMessage) }
+            }
+
+            if (hasUnsupportedData) {
                 item {
-                    ApprovalHeroPanel(
+                    WarningPanel(
+                        title = "Unsupported approval data",
+                        body = "The backend returned a status or risk value this app does not recognize. Decisions are disabled until the app and backend versions are compatible."
+                    )
+                }
+            } else if (isBlocked) {
+                item {
+                    WarningPanel(
+                        title = "Approval blocked",
+                        body = "This request violates a hard safety rule. It cannot be approved from mobile."
+                    )
+                }
+            } else if (decisionBlockReason != null) {
+                item {
+                    WarningPanel(
+                        title = "Decision blocked",
+                        body = decisionBlockReason
+                    )
+                }
+            } else if (!isPending && !decisionNeedsReconciliation && !decisionInFlight) {
+                item {
+                    ReadOnlyStatusPanel(status = approval.status)
+                }
+            }
+
+            if (hasRequiredActions) {
+                item { RequiredActionsPanel(actions = approval.requiredActions) }
+            }
+
+            if (hasExactToolRequest) {
+                item { ExactToolRequestHeader() }
+                items(approval.files) { file -> DiffBlock(file = file) }
+                item {
+                    ExactToolDecisionContext(
                         approval = approval,
-                        canApprove = canApprove,
-                        canDecide = canDecide,
-                        isBlocked = isBlocked,
-                        hasUnsupportedData = hasUnsupportedData,
-                        hasRequiredActions = hasRequiredActions,
-                        modifier = Modifier.testTag("approval-detail-hero"),
-                        showDecisionContext = !hasExactToolRequest
+                        modifier = Modifier.testTag("approval-exact-tool-decision-context")
                     )
                 }
-
-                if (hasExactToolRequest) {
-                    item {
-                        ExactToolDecisionContext(
-                            approval = approval,
-                            modifier = Modifier.testTag("approval-exact-tool-decision-context")
-                        )
-                    }
-                    item { ExactToolRequestHeader() }
-                    items(approval.files) { file -> DiffBlock(file = file) }
-                    item {
-                        ExactToolRequestReviewAcknowledgement(
-                            checked = exactToolRequestReviewed,
-                            onCheckedChange = { exactToolRequestReviewed = it }
-                        )
-                    }
-                }
-
-                if (lastActionMessage != null && lastActionApprovalId == approval.id) {
-                    item { DetailPanel(title = "Last Action", body = lastActionMessage) }
-                }
-
-                if (hasUnsupportedData) {
-                    item {
-                        WarningPanel(
-                            title = "Unsupported approval data",
-                            body = "The backend returned a status or risk value this app does not recognize. Decisions are disabled until the app and backend versions are compatible."
-                        )
-                    }
-                } else if (isBlocked) {
-                    item {
-                        WarningPanel(
-                            title = "Approval blocked",
-                            body = "This request violates a hard safety rule. It cannot be approved from mobile."
-                        )
-                    }
-                } else if (decisionBlockReason != null) {
-                    item {
-                        WarningPanel(
-                            title = "Decision blocked",
-                            body = decisionBlockReason
-                        )
-                    }
-                } else if (!canDecide && !decisionNeedsReconciliation && !decisionInFlight) {
-                    item {
-                        WarningPanel(
-                            title = "Decision closed",
-                            body = "This approval is ${approval.status.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }}. Decisions are available only while it is pending."
-                        )
-                    }
-                }
-
-                if (hasRequiredActions) {
-                    item { RequiredActionsPanel(actions = approval.requiredActions) }
-                }
-
-                item {
-                    TowerSectionHeader(
-                        title = "Safety Context",
-                        subtitle = "Review source, branch, test plan, and rollback before making a decision."
-                    )
-                }
-
-                item {
-                    TechnicalDetailsDisclosure(
-                        approval = approval,
-                        expanded = showTechnicalDetails,
-                        onToggle = { showTechnicalDetails = !showTechnicalDetails }
-                    )
-                }
+            } else {
                 item {
                     DetailPanel(
-                        title = "Risk Rationale",
-                        body = approval.riskReasons.ifEmpty {
-                            listOf("No risk rationale was supplied by the backend.")
-                        }.joinToString("\n")
+                        title = "Summary",
+                        body = approval.summary.ifBlank { "No summary supplied by the backend." }
                     )
                 }
-                item { DetailPanel(title = "Test Plan", body = approval.testPlan.ifEmpty { listOf("No tests listed") }.joinToString("\n")) }
-                item { DetailPanel(title = "Rollback Plan", body = approval.rollbackPlan.ifBlank { "No rollback plan provided" }) }
-
                 item {
-                    Button(
+                    TowerSectionHeader(
+                        title = "File Changes",
+                        subtitle = "Long lines scroll horizontally. Open the full diff before approving risky changes.",
+                        modifier = Modifier.testTag("approval-file-changes")
+                    )
+                }
+                items(approval.files) { file -> DiffBlock(file = file) }
+                item {
+                    OutlinedButton(
                         onClick = {
                             if (requiresFullDiffReview) {
                                 fullDiffOpened = true
@@ -395,88 +402,85 @@ fun ApprovalDetailContent(
                             }
                             onOpenDiff()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = palette.brand, contentColor = palette.canvas),
-                        modifier = Modifier.fillMaxWidth().testTag("approval-full-diff-review")
-                    ) { Text("Review Full Diff") }
-                }
-
-                if (!hasExactToolRequest) {
-                    item {
-                        TowerSectionHeader(
-                            title = "File Changes",
-                            subtitle = "Inline preview only. Open the full diff before approving risky changes.",
-                            modifier = Modifier.testTag("approval-file-changes")
-                        )
-                    }
-
-                    items(approval.files) { file -> DiffBlock(file = file) }
-                }
-
-                item {
-                    GovernanceVerificationPanel(approval = approval)
-                }
-
-                if (requiresFullDiffReview) {
-                    item {
-                        FullDiffReviewAcknowledgement(
-                            opened = fullDiffOpened,
-                            checked = fullDiffReviewed,
-                            onCheckedChange = { fullDiffReviewed = it }
-                        )
+                        border = BorderStroke(1.dp, palette.brand),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("approval-full-diff-review")
+                    ) {
+                        Text("Review Full Diff", color = palette.brand, fontWeight = FontWeight.SemiBold)
                     }
                 }
-
             }
 
-            if (canDecide || decisionInFlight || decisionNeedsReconciliation) {
-                DecisionPanel(
-                    canApprove = canApprove,
-                    exactToolRequestNeedsReview = hasExactToolRequest && !exactToolRequestReviewed,
-                    fullDiffReviewNeedsReview = requiresFullDiffReview && (!fullDiffOpened || !fullDiffReviewed),
-                    fullDiffOpened = fullDiffOpened,
-                    canDecide = canDecide,
-                    providerLabel = approval.sourceLabel,
-                    approvalTitle = approval.title,
-                    riskLabel = approval.risk.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() },
-                    isBlocked = isBlocked,
-                    hasUnsupportedData = hasUnsupportedData,
-                    decisionInFlight = decisionInFlight,
-                    decisionNeedsReconciliation = decisionNeedsReconciliation,
-                    onReconcileDecision = onReconcileDecision,
-                    compactHeight = compactHeight,
-                    expiresAt = approval.expiresAt,
-                    now = decisionClock,
-                    onApprove = {
-                        if (requiresRiskConfirmation) {
-                            showRiskConfirmation = true
-                        } else {
-                            onApprove()
-                        }
-                    },
-                    onReject = onReject,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // Keep the persistent decision gate usable when large system text
-                        // meets a short landscape/split-screen viewport. Without a bounded
-                        // scroll region, its wrapped provider/risk/status copy can push the
-                        // actual decision controls below the screen.
-                        .then(
-                            if (compactHeight) {
-                                Modifier
-                                    .heightIn(max = compactDecisionPanelMaxHeight)
-                                    .verticalScroll(rememberScrollState())
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.sm)
+            item {
+                DetailPanel(
+                    title = "Risk Rationale",
+                    body = approval.riskReasons.ifEmpty {
+                        listOf("No risk rationale was supplied by the backend.")
+                    }.joinToString("\n")
                 )
             }
+            item {
+                DetailPanel(
+                    title = "Test Plan",
+                    body = approval.testPlan.ifEmpty { listOf("No tests listed") }.joinToString("\n")
+                )
+            }
+            item {
+                DetailPanel(
+                    title = "Rollback Plan",
+                    body = approval.rollbackPlan.ifBlank { "No rollback plan provided" }
+                )
+            }
+            item {
+                GovernanceVerificationPanel(approval = approval)
+            }
+            // Technical details collapsed by default so critical info sits above the fold.
+            item {
+                TechnicalDetailsDisclosure(
+                    approval = approval,
+                    expanded = showTechnicalDetails,
+                    onToggle = { showTechnicalDetails = !showTechnicalDetails }
+                )
+            }
+        }
+
+        // Non-overlapping footer strictly inside Column, shown ONLY while pending/reconciling/submitting.
+        // Terminal states (APPROVED, DENIED, REJECTED, EXPIRED, etc.) are strictly read-only.
+        if (canDecide || decisionInFlight || decisionNeedsReconciliation) {
+            ReviewAndDecisionFooter(
+                approval = approval,
+                canApprove = canApprove,
+                canDecide = canDecide,
+                hasExactToolRequest = hasExactToolRequest,
+                exactToolChecked = reviewedCurrentFingerprint,
+                onExactToolCheckedChange = { reviewedCurrentFingerprint = it },
+                requiresFullDiffReview = requiresFullDiffReview,
+                fullDiffOpened = fullDiffOpened,
+                fullDiffChecked = fullDiffReviewed,
+                onFullDiffCheckedChange = { fullDiffReviewed = it },
+                decisionInFlight = decisionInFlight,
+                decisionNeedsReconciliation = decisionNeedsReconciliation,
+                onReconcileDecision = onReconcileDecision,
+                onApprove = {
+                    if (requiresRiskConfirmation) {
+                        showRiskConfirmation = true
+                    } else {
+                        onApprove()
+                    }
+                },
+                onDeny = onReject,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 
     if (showRiskConfirmation) {
         AlertDialog(
+            containerColor = palette.surfaceRaised,
+            titleContentColor = palette.ink,
+            textContentColor = palette.ink,
             onDismissRequest = { showRiskConfirmation = false },
             title = { Text("Confirm high-risk approval") },
             text = {
@@ -486,7 +490,10 @@ fun ApprovalDetailContent(
                         .heightIn(max = 360.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Text("Action: ${approval.title}\n${approval.summary}", style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Action: ${approval.title}\n${approval.summary}",
+                        style = MaterialTheme.typography.bodyLarge
+                    )
                     if (hasExactToolRequest) {
                         Spacer(modifier = Modifier.height(TowerSpacing.md))
                         Text("Exact requested tool action", fontWeight = FontWeight.SemiBold)
@@ -518,16 +525,326 @@ fun ApprovalDetailContent(
                         onApprove()
                     },
                     enabled = canApprove && !decisionInFlight,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.brand,
+                        contentColor = palette.onBrand
+                    ),
                     modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text("Approve this request") }
+                ) { Text("Approve this request", fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
                 OutlinedButton(
                     onClick = { showRiskConfirmation = false },
                     modifier = Modifier.heightIn(min = 48.dp)
-                ) { Text("Go back") }
+                ) { Text("Go back", color = palette.ink) }
             }
         )
+    }
+}
+
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun CompactApprovalHeader(
+    approval: ApprovalSummary,
+    now: Instant,
+    hasUnsupportedData: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalTowerPalette.current
+    val horizontalPadding = towerScreenHorizontalPadding()
+    val statusLabel = authoritativeStatusLabel(approval.status, hasUnsupportedData)
+    val statusColor = when {
+        hasUnsupportedData -> palette.danger
+        approval.status == ApprovalStatus.APPROVED -> palette.positive
+        approval.status == ApprovalStatus.BLOCKED ||
+            approval.status == ApprovalStatus.REJECTED ||
+            approval.status == ApprovalStatus.FAILED ||
+            approval.status == ApprovalStatus.TESTS_FAILED -> palette.danger
+        approval.status in setOf(ApprovalStatus.REQUESTED, ApprovalStatus.PENDING_REVIEW) -> palette.caution
+        else -> palette.inkMuted
+    }
+    val expiryCountdown = formatApprovalExpiryCountdown(approval.expiresAt, now)
+    val expiringSoon = ApprovalDecisionPolicy.expiryInstant(approval.expiresAt)?.let {
+        Duration.between(now, it).seconds in 1..300
+    } == true
+
+    Column(
+        modifier = modifier
+            .background(palette.surface)
+            .padding(horizontal = horizontalPadding, vertical = TowerSpacing.md),
+        verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
+    ) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(TowerSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
+        ) {
+            StatusBadge(
+                label = statusLabel,
+                color = statusColor,
+                fontSize = 12.sp,
+                uppercase = false
+            )
+            RiskBadge(approval.risk, readable = true)
+            Text(
+                text = expiryCountdown,
+                color = if (expiringSoon) palette.caution else palette.inkMuted,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                modifier = Modifier
+                    .align(Alignment.CenterVertically)
+                    .testTag("approval-decision-expiry-countdown")
+            )
+        }
+        Text(
+            text = approval.title,
+            color = palette.ink,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 24.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            text = buildString {
+                append(approval.sourceLabel)
+                append(" · ")
+                append(approval.projectName.ifBlank { "No project" })
+                if (approval.verifiedSource) append(" · Verified")
+            },
+            color = palette.inkMuted,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("approval-decision-context")
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(palette.line)
+        )
+    }
+}
+
+private fun authoritativeStatusLabel(status: ApprovalStatus, hasUnsupportedData: Boolean): String {
+    if (hasUnsupportedData || status == ApprovalStatus.UNKNOWN) return "Unsupported data"
+    return status.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }
+}
+
+@Composable
+private fun ReadOnlyStatusPanel(status: ApprovalStatus) {
+    val palette = LocalTowerPalette.current
+    val statusText = authoritativeStatusLabel(status, hasUnsupportedData = false)
+    val accentColor = when (status) {
+        ApprovalStatus.APPROVED -> palette.positive
+        ApprovalStatus.REJECTED, ApprovalStatus.FAILED, ApprovalStatus.TESTS_FAILED, ApprovalStatus.BLOCKED -> palette.danger
+        else -> palette.inkMuted
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(accentColor.copy(alpha = 0.10f), RoundedCornerShape(TowerRadius.md))
+            .border(1.dp, accentColor.copy(alpha = 0.35f), RoundedCornerShape(TowerRadius.md))
+            .padding(TowerSpacing.md)
+    ) {
+        Text(
+            text = "Read-only · $statusText",
+            color = accentColor,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
+        Text(
+            text = "Backend status is $statusText. Decision controls are hidden for closed requests.",
+            color = palette.ink,
+            fontSize = 14.sp,
+            lineHeight = 20.sp
+        )
+    }
+}
+
+@Composable
+private fun ReviewAndDecisionFooter(
+    approval: ApprovalSummary,
+    canApprove: Boolean,
+    canDecide: Boolean,
+    hasExactToolRequest: Boolean,
+    exactToolChecked: Boolean,
+    onExactToolCheckedChange: (Boolean) -> Unit,
+    requiresFullDiffReview: Boolean,
+    fullDiffOpened: Boolean,
+    fullDiffChecked: Boolean,
+    onFullDiffCheckedChange: (Boolean) -> Unit,
+    decisionInFlight: Boolean,
+    decisionNeedsReconciliation: Boolean,
+    onReconcileDecision: () -> Unit,
+    onApprove: () -> Unit,
+    onDeny: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalTowerPalette.current
+    val horizontalPadding = towerScreenHorizontalPadding()
+    val riskLabel = approval.risk.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }
+
+    Column(
+        modifier = modifier
+            .background(palette.surface)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(palette.line)
+        )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = horizontalPadding, vertical = TowerSpacing.sm),
+            verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
+        ) {
+            if (decisionNeedsReconciliation) {
+                Text(
+                    text = "Previous decision response was lost. Check server status before retrying.",
+                    color = palette.caution,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier
+                        .testTag("approval-decision-status")
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                OutlinedButton(
+                    onClick = onReconcileDecision,
+                    enabled = !decisionInFlight,
+                    border = BorderStroke(1.dp, palette.brand),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text("Check server status", color = palette.brand, fontWeight = FontWeight.SemiBold)
+                }
+            } else if (decisionInFlight) {
+                Text(
+                    text = "Sending decision and waiting for authoritative backend status…",
+                    color = palette.caution,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier
+                        .testTag("approval-decision-status")
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            } else if (canDecide) {
+                if (hasExactToolRequest) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("approval-exact-tool-review-acknowledgement")
+                            .toggleable(
+                                value = exactToolChecked,
+                                role = Role.Checkbox,
+                                onValueChange = onExactToolCheckedChange
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = exactToolChecked,
+                            onCheckedChange = null,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = palette.brand,
+                                checkmarkColor = palette.onBrand,
+                                uncheckedColor = palette.inkMuted
+                            ),
+                            modifier = Modifier.testTag("approval-exact-tool-reviewed")
+                        )
+                        Text(
+                            text = "I reviewed the exact tool request and arguments above.",
+                            color = palette.ink,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                } else if (requiresFullDiffReview) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("approval-full-diff-review-acknowledgement")
+                            .toggleable(
+                                value = fullDiffChecked,
+                                enabled = fullDiffOpened,
+                                role = Role.Checkbox,
+                                onValueChange = onFullDiffCheckedChange
+                            ),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Checkbox(
+                            checked = fullDiffChecked,
+                            onCheckedChange = null,
+                            enabled = fullDiffOpened,
+                            colors = CheckboxDefaults.colors(
+                                checkedColor = palette.brand,
+                                checkmarkColor = palette.onBrand,
+                                uncheckedColor = palette.inkMuted
+                            ),
+                            modifier = Modifier.testTag("approval-full-diff-reviewed")
+                        )
+                        Text(
+                            text = if (fullDiffOpened) {
+                                "I reviewed the full file diff above."
+                            } else {
+                                "Open the full diff before acknowledging review."
+                            },
+                            color = if (fullDiffOpened) palette.ink else palette.inkMuted,
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(TowerSpacing.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedButton(
+                        onClick = onDeny,
+                        enabled = canDecide && !decisionInFlight,
+                        border = BorderStroke(1.dp, palette.danger.copy(alpha = 0.7f)),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .semantics {
+                                contentDescription = "Deny ${approval.title}. Risk level: $riskLabel."
+                            }
+                    ) {
+                        Text("Deny", color = palette.danger, fontWeight = FontWeight.SemiBold)
+                    }
+                    Button(
+                        onClick = onApprove,
+                        enabled = canApprove && !decisionInFlight,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.brand,
+                            contentColor = palette.onBrand,
+                            disabledContainerColor = palette.surfaceSubtle,
+                            disabledContentColor = palette.inkDisabled
+                        ),
+                        modifier = Modifier
+                            .weight(1.3f)
+                            .heightIn(min = 48.dp)
+                            .semantics {
+                                contentDescription = "Approve ${approval.title}. Risk level: $riskLabel."
+                            }
+                    ) {
+                        Text("Approve", fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -543,16 +860,16 @@ private fun ExactToolRequestHeader() {
         Text(
             text = "Exact requested tool action",
             color = palette.ink,
-            fontSize = 18.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            lineHeight = 24.sp,
+            lineHeight = 22.sp,
             modifier = Modifier.testTag("approval-exact-tool-request-header")
         )
         Text(
-            text = "Review the tool name and arguments below before deciding.",
+            text = "Inspect the exact tool name and arguments below. Long lines scroll horizontally.",
             color = palette.inkMuted,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
+            fontSize = 13.sp,
+            lineHeight = 18.sp
         )
     }
 }
@@ -564,110 +881,34 @@ private fun ExactToolDecisionContext(
 ) {
     val palette = LocalTowerPalette.current
     val riskReasons = approval.riskReasons.map(String::trim).filter(String::isNotEmpty)
-    TowerPanel(modifier = modifier, elevated = true) {
-        Text("Decision context", color = palette.ink, style = MaterialTheme.typography.titleMedium)
+    TowerPanel(modifier = modifier, elevated = false) {
+        Text("Policy & context", color = palette.ink, style = MaterialTheme.typography.titleSmall)
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
         DecisionContextLine(
             "Provider",
             "${approval.sourceLabel} · ${if (approval.verifiedSource) "Verified source" else "Source not verified"}"
         )
         DecisionContextLine("Project", approval.projectName.ifBlank { "Not provided" })
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(TowerSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Risk", color = palette.inkMuted, style = MaterialTheme.typography.bodyMedium)
-            RiskBadge(approval.risk, readable = true)
-        }
         DecisionContextLine("Target", approval.targetBranch.ifBlank { "Not provided" })
+        DecisionContextLine("Expires", formatLocalizedApprovalExpiry(approval.expiresAt))
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
         Text(
             text = "Risk rationale",
             color = palette.inkMuted,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             fontWeight = FontWeight.Medium
         )
         if (riskReasons.isEmpty()) {
             Text(
                 text = "No risk rationale was supplied by the backend.",
                 color = palette.ink,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodySmall
             )
         } else {
             riskReasons.forEach { reason ->
-                Text(reason, color = palette.ink, style = MaterialTheme.typography.bodyMedium)
+                Text(reason, color = palette.ink, style = MaterialTheme.typography.bodySmall)
             }
         }
-        DecisionContextLine("Expires", formatLocalizedApprovalExpiry(approval.expiresAt))
-        approval.sourceInvocationId?.takeIf { it.isNotBlank() }?.let { invocationId ->
-            DecisionContextLine("Invocation", invocationId)
-        }
-    }
-}
-
-@Composable
-private fun ExactToolRequestReviewAcknowledgement(
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val palette = LocalTowerPalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("approval-exact-tool-review-acknowledgement")
-            .toggleable(
-                value = checked,
-                role = Role.Checkbox,
-                onValueChange = onCheckedChange
-            )
-            .padding(vertical = TowerSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = null,
-            modifier = Modifier.testTag("approval-exact-tool-reviewed")
-        )
-        Text(
-            text = "I reviewed the exact tool name and arguments above.",
-            color = palette.ink,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
-        )
-    }
-}
-
-@Composable
-private fun FullDiffReviewAcknowledgement(
-    opened: Boolean,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    val palette = LocalTowerPalette.current
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("approval-full-diff-review-acknowledgement")
-            .toggleable(
-                value = checked,
-                enabled = opened,
-                role = Role.Checkbox,
-                onValueChange = onCheckedChange
-            )
-            .padding(vertical = TowerSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Checkbox(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = opened,
-            modifier = Modifier.testTag("approval-full-diff-reviewed")
-        )
-        Text(
-            text = if (opened) "I reviewed the full file diff above." else "Open the full diff before acknowledging review.",
-            color = palette.ink,
-            fontSize = 14.sp,
-            lineHeight = 20.sp
-        )
     }
 }
 
@@ -689,139 +930,46 @@ private fun TechnicalDetailsDisclosure(
     onToggle: () -> Unit
 ) {
     val palette = LocalTowerPalette.current
-    TowerPanel(elevated = true) {
-        TextButton(onClick = onToggle, modifier = Modifier.fillMaxWidth()) {
-            Text(if (expanded) "Hide technical details" else "Show technical details")
+    TowerPanel(elevated = false) {
+        TextButton(
+            onClick = onToggle,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Text(
+                text = if (expanded) "Hide technical details" else "Show technical details (ID & fingerprint)",
+                color = palette.brand,
+                fontWeight = FontWeight.Medium
+            )
         }
         if (expanded) {
-            Text("Request and connector identifiers", color = palette.ink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            Text(
+                "Request and connector identifiers",
+                color = palette.ink,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
             Text(
                 buildList {
                     add("Approval ID: ${approval.id}")
+                    add("Review fingerprint: ${approval.reviewFingerprint?.ifBlank { null } ?: "Not provided"}")
+                    add("Source invocation ID: ${approval.sourceInvocationId ?: "Not provided"}")
                     add("Project: ${approval.projectName}")
                     if (approval.projectId.isNotBlank()) add("Project ID: ${approval.projectId}")
                     add("Agent: ${approval.agentName}")
                     add("Provider: ${approval.sourceProvider}")
                     add("Source agent ID: ${approval.sourceAgentId ?: "Not provided"}")
                     add("Session ID: ${approval.sourceSessionId ?: "Not provided"}")
-                    add("Source invocation ID: ${approval.sourceInvocationId ?: "Not provided"}")
                     add("Expires at: ${formatLocalizedApprovalExpiry(approval.expiresAt)}")
                     add("Source verified: ${if (approval.verifiedSource) "Yes" else "No"}")
                 }.joinToString("\n"),
                 color = palette.inkMuted,
-                fontSize = 14.sp,
-                lineHeight = 20.sp
-            )
-        }
-    }
-}
-
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-private fun ApprovalHeroPanel(
-    approval: ApprovalSummary,
-    canApprove: Boolean,
-    canDecide: Boolean,
-    isBlocked: Boolean,
-    hasUnsupportedData: Boolean,
-    hasRequiredActions: Boolean,
-    modifier: Modifier = Modifier,
-    showDecisionContext: Boolean = true
-) {
-    val palette = LocalTowerPalette.current
-    TowerHeroPanel(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                StatusBadge(
-                    label = when {
-                        hasUnsupportedData -> "Unsupported data"
-                        isBlocked -> "Blocked"
-                        !canDecide -> "Closed"
-                        canApprove -> "Ready for decision"
-                        hasRequiredActions -> "Safety gate"
-                        else -> "Review required"
-                    },
-                    color = when {
-                        isBlocked || hasUnsupportedData -> palette.danger
-                        canApprove -> palette.positive
-                        else -> palette.caution
-                    },
-                    fontSize = 14.sp,
-                    uppercase = false
-                )
-                if (showDecisionContext) {
-                    RiskBadge(approval.risk, readable = true)
-                }
-            }
-            Spacer(modifier = Modifier.height(TowerSpacing.md))
-            Text(
-                text = approval.title,
-                color = palette.ink,
-                fontSize = 25.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 30.sp
-            )
-            Spacer(modifier = Modifier.height(TowerSpacing.sm))
-            Text(text = approval.summary, color = palette.inkMuted, style = MaterialTheme.typography.bodyLarge)
-        }
-
-        if (showDecisionContext) {
-            Spacer(modifier = Modifier.height(TowerSpacing.sm))
-            DecisionContextBody(
-                label = "Risk rationale",
-                value = approval.riskReasons.ifEmpty { listOf("No risk rationale was supplied.") }.joinToString("\n")
-            )
-            Spacer(modifier = Modifier.height(TowerSpacing.md))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(palette.canvas.copy(alpha = 0.42f), RoundedCornerShape(16.dp))
-                    .padding(TowerSpacing.md),
-                verticalArrangement = Arrangement.spacedBy(TowerSpacing.sm)
-            ) {
-                Text("Decision context", color = palette.ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-                DecisionContextLine("Project", approval.projectName.ifBlank { "Not provided" })
-                DecisionContextLine("Target", approval.targetBranch.ifBlank { "Not provided" })
-                DecisionContextLine("Provider", "${approval.sourceLabel} · ${if (approval.verifiedSource) "Verified source" else "Source not verified"}")
-                DecisionContextLine("Invocation", approval.sourceInvocationId?.ifBlank { null } ?: "Not provided")
-                DecisionContextLine("Expires", formatLocalizedApprovalExpiry(approval.expiresAt))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ExactToolSourceContext(approval: ApprovalSummary) {
-    val palette = LocalTowerPalette.current
-    val provider = approval.sourceAgentName?.takeIf { it.isNotBlank() }
-        ?: when (approval.sourceProvider.trim().uppercase()) {
-            "ANTIGRAVITY" -> "Antigravity"
-            "CODEX" -> "Codex"
-            "MCP" -> "MCP"
-            "MANUAL" -> "Manual"
-            else -> approval.sourceProvider.ifBlank { "Not provided" }
-        }
-    val project = approval.projectName.ifBlank { "Not provided" }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("approval-exact-tool-context"),
-        verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
-    ) {
-        Text(
-            text = "Provider: $provider · Project: $project",
-            color = palette.inkMuted,
-            style = MaterialTheme.typography.bodyMedium
-        )
-        approval.sourceInvocationId?.takeIf { it.isNotBlank() }?.let { invocationId ->
-            Text(
-                text = "Invocation: $invocationId",
-                color = palette.inkMuted,
-                style = MaterialTheme.typography.bodyMedium
+                fontSize = 12.sp,
+                fontFamily = FontFamily.Monospace,
+                lineHeight = 18.sp
             )
         }
     }
@@ -863,15 +1011,15 @@ private fun DecisionContextLine(label: String, value: String) {
                 Text(
                     label,
                     color = palette.inkMuted,
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    lineHeight = 20.sp
+                    lineHeight = 18.sp
                 )
                 Text(
                     value,
                     color = palette.ink,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
                 )
             }
         } else {
@@ -883,16 +1031,16 @@ private fun DecisionContextLine(label: String, value: String) {
                 Text(
                     label,
                     color = palette.inkMuted,
-                    fontSize = 14.sp,
+                    fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    lineHeight = 20.sp,
-                    modifier = Modifier.width(96.dp)
+                    lineHeight = 18.sp,
+                    modifier = Modifier.width(88.dp)
                 )
                 Text(
                     value,
                     color = palette.ink,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -904,33 +1052,18 @@ internal fun shouldStackDecisionContext(maxWidth: androidx.compose.ui.unit.Dp, f
     maxWidth < 360.dp || fontScale >= 1.5f
 
 @Composable
-private fun DecisionContextBody(label: String, value: String) {
-    val palette = LocalTowerPalette.current
-    Column(verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)) {
-        Text(
-            label,
-            color = palette.inkMuted,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.Medium,
-            lineHeight = 20.sp
-        )
-        Text(value, color = palette.ink, style = MaterialTheme.typography.bodyLarge)
-    }
-}
-
-@Composable
 private fun DetailPanel(title: String, body: String, modifier: Modifier = Modifier) {
     val palette = LocalTowerPalette.current
-    TowerPanel(modifier = modifier, elevated = true) {
+    TowerPanel(modifier = modifier, elevated = false) {
         Text(
-                title,
+            title,
             color = palette.inkMuted,
-            fontSize = 14.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
-            letterSpacing = 1.2.sp
+            letterSpacing = 0.8.sp
         )
-        Spacer(modifier = Modifier.height(TowerSpacing.sm))
-        Text(body, color = palette.ink, style = MaterialTheme.typography.bodyLarge)
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
+        Text(body, color = palette.ink, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
@@ -940,13 +1073,13 @@ private fun WarningPanel(title: String, body: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(palette.danger.copy(alpha = 0.12f), RoundedCornerShape(24.dp))
-            .border(1.dp, palette.danger.copy(alpha = 0.32f), RoundedCornerShape(24.dp))
-            .padding(16.dp)
+            .background(palette.danger.copy(alpha = 0.12f), RoundedCornerShape(TowerRadius.md))
+            .border(1.dp, palette.danger.copy(alpha = 0.35f), RoundedCornerShape(TowerRadius.md))
+            .padding(TowerSpacing.md)
     ) {
-        Text(title, color = palette.danger, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(modifier = Modifier.height(TowerSpacing.sm))
-        Text(body, color = palette.ink, style = MaterialTheme.typography.bodyLarge)
+        Text(title, color = palette.danger, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
+        Text(body, color = palette.ink, fontSize = 14.sp, lineHeight = 20.sp)
     }
 }
 
@@ -956,123 +1089,14 @@ private fun RequiredActionsPanel(actions: List<String>) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(palette.danger.copy(alpha = 0.10f), RoundedCornerShape(24.dp))
-            .border(1.dp, palette.danger.copy(alpha = 0.28f), RoundedCornerShape(24.dp))
-            .padding(16.dp)
+            .background(palette.danger.copy(alpha = 0.10f), RoundedCornerShape(TowerRadius.md))
+            .border(1.dp, palette.danger.copy(alpha = 0.30f), RoundedCornerShape(TowerRadius.md))
+            .padding(TowerSpacing.md)
     ) {
-        Text("Required Before Approval", color = palette.danger, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Spacer(modifier = Modifier.height(TowerSpacing.sm))
-        actions.forEach { action -> Text("• $action", color = palette.ink, style = MaterialTheme.typography.bodyLarge) }
-    }
-}
-
-@Composable
-private fun DecisionPanel(
-    canApprove: Boolean,
-    exactToolRequestNeedsReview: Boolean,
-    fullDiffReviewNeedsReview: Boolean,
-    fullDiffOpened: Boolean,
-    canDecide: Boolean,
-    providerLabel: String,
-    approvalTitle: String,
-    riskLabel: String,
-    isBlocked: Boolean,
-    hasUnsupportedData: Boolean,
-    decisionInFlight: Boolean,
-    decisionNeedsReconciliation: Boolean,
-    onReconcileDecision: () -> Unit,
-    compactHeight: Boolean,
-    expiresAt: String?,
-    now: Instant,
-    onApprove: () -> Unit,
-    onReject: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val palette = LocalTowerPalette.current
-    TowerPanel(modifier = modifier, elevated = true) {
-        Text(
-            text = "Decision Gate",
-            color = palette.ink,
-            fontSize = 18.sp,
-            fontWeight = FontWeight.SemiBold
-        )
-        Spacer(modifier = Modifier.height(TowerSpacing.sm))
-        Text(
-            text = "$providerLabel · $approvalTitle · Risk: $riskLabel",
-            color = palette.ink,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("approval-decision-context")
-        )
+        Text("Required Before Approval", color = palette.danger, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.height(TowerSpacing.xs))
-        Text(
-            text = formatApprovalExpiryCountdown(expiresAt, now),
-            color = if (ApprovalDecisionPolicy.expiryInstant(expiresAt)?.let {
-                    Duration.between(now, it).seconds <= 300
-                } == true) palette.caution else palette.inkMuted,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("approval-decision-expiry-countdown")
-        )
-        Spacer(modifier = Modifier.height(TowerSpacing.sm))
-        Text(
-            text = when {
-                hasUnsupportedData -> "This request contains an unrecognized status or risk value. Decisions are disabled."
-                decisionNeedsReconciliation -> "The previous decision may have reached the server, but its response was lost. Check server status before trying again."
-                decisionInFlight -> "Sending the decision and waiting for the server."
-                isBlocked -> "This request is blocked by policy. No decision can be recorded from mobile."
-                !canDecide -> "This request is no longer waiting for a decision."
-                fullDiffReviewNeedsReview && !fullDiffOpened -> "Open the full file diff, then acknowledge that you reviewed it before approving."
-                fullDiffReviewNeedsReview -> "Acknowledge that you reviewed the full file diff before approving."
-                exactToolRequestNeedsReview -> "Review the exact tool name and arguments above, then acknowledge before approving."
-                canApprove -> "Approval is available. Confirm only after reviewing diff, tests, and rollback."
-                else -> "Approval is disabled until safety requirements are satisfied."
-            },
-            modifier = Modifier
-                .testTag("approval-decision-status")
-                .semantics { liveRegion = LiveRegionMode.Polite },
-            color = if (canApprove) palette.inkMuted else palette.caution,
-            style = if (compactHeight) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge,
-        )
-        Spacer(modifier = Modifier.height(if (compactHeight) TowerSpacing.sm else TowerSpacing.lg))
-        if (decisionNeedsReconciliation) {
-            Spacer(modifier = Modifier.height(TowerSpacing.sm))
-            OutlinedButton(
-                onClick = onReconcileDecision,
-                enabled = !decisionInFlight,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Check server status") }
-        }
-        if (canDecide) {
-            Spacer(modifier = Modifier.height(if (compactHeight) TowerSpacing.sm else TowerSpacing.md))
-            Column(
-                verticalArrangement = Arrangement.spacedBy(TowerSpacing.sm),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                OutlinedButton(
-                    onClick = onReject,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription = "Reject $approvalTitle. Risk level: $riskLabel."
-                        },
-                    enabled = canDecide
-                ) { Text("Reject", color = palette.danger) }
-                Button(
-                    onClick = onApprove,
-                    enabled = canApprove,
-                    colors = ButtonDefaults.buttonColors(containerColor = palette.brand, contentColor = palette.onBrand),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription = "Approve $approvalTitle. Risk level: $riskLabel."
-                        }
-                ) { Text("Approve request") }
-            }
+        actions.forEach { action ->
+            Text("• $action", color = palette.ink, fontSize = 14.sp, lineHeight = 20.sp)
         }
     }
 }

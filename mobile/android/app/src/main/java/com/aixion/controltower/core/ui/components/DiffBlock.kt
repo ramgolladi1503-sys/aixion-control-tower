@@ -2,11 +2,13 @@ package com.aixion.controltower.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -39,23 +41,24 @@ fun DiffBlock(file: FileChangeSummary, modifier: Modifier = Modifier) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(palette.surfaceRaised, RoundedCornerShape(TowerRadius.md))
-                    .border(1.dp, palette.line.copy(alpha = 0.62f), RoundedCornerShape(TowerRadius.md))
+                    .background(palette.canvas, RoundedCornerShape(TowerRadius.sm))
+                    .border(1.dp, palette.line, RoundedCornerShape(TowerRadius.sm))
+                    .horizontalScroll(rememberScrollState())
                     .padding(TowerSpacing.md)
             ) {
                 file.diff.lines().forEach { line ->
                     val color = when {
                         line.startsWith("+") -> palette.positive
                         line.startsWith("-") -> palette.danger
-                        else -> palette.inkMuted
+                        else -> palette.ink
                     }
                     Text(
                         text = line,
                         color = color,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         fontFamily = FontFamily.Monospace,
-                        lineHeight = 21.sp,
-                        softWrap = true
+                        lineHeight = 20.sp,
+                        softWrap = false
                     )
                 }
             }
