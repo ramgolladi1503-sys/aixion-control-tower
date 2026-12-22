@@ -1,0 +1,58 @@
+{
+  "device": "Pixel 10 Pro Fold (serial redacted)",
+  "desktop_companion": "http://127.0.0.1:8787 -> http://127.0.0.1:8000",
+  "codex_version": "codex-cli 0.167.0",
+  "antigravity_version": "agy 1.5.30",
+  "races": [
+    {
+      "race": "1_ANTIGRAVITY_phone_approve_wins",
+      "approval_id": "approval_c12801c9800a",
+      "winner": "phone_pixel_tap",
+      "winner_status": "APPROVED",
+      "desktop_conflicting_deny_http": 409,
+      "desktop_refreshed_status": "APPROVED",
+      "marker_exists": true,
+      "marker_content": "B03_RACE1_AGY_PHONE_APPROVED"
+    },
+    {
+      "race": "2_ANTIGRAVITY_desktop_deny_wins",
+      "approval_id": "approval_dbbdc939095c",
+      "winner": "desktop_companion",
+      "winner_status": "DENIED",
+      "delayed_conflicting_approve_http": 409,
+      "refreshed_status": "DENIED",
+      "marker_exists": false
+    },
+    {
+      "race": "3_CODEX_phone_approve_wins",
+      "approval_id": "approval_9c73a2cd3df9",
+      "winner": "phone_pixel_tap",
+      "winner_status": "APPROVED",
+      "desktop_conflicting_deny_http": 409,
+      "desktop_refreshed_status": "APPROVED",
+      "marker_exists": true
+    },
+    {
+      "race": "4_CODEX_desktop_deny_wins",
+      "approval_id": "approval_0bdfe740f4b8",
+      "winner": "desktop_companion",
+      "winner_status": "DENIED",
+      "delayed_conflicting_approve_http": 409,
+      "refreshed_status": "DENIED",
+      "marker_exists": false
+    }
+  ],
+  "bonus_expiry_controls": [
+    {
+      "approval_id": "approval_79e9a19bf7e1",
+      "status": "EXPIRED",
+      "marker_exists": false
+    },
+    {
+      "approval_id": "approval_db0dbaf1dbb4",
+      "status": "EXPIRED",
+      "marker_exists": false
+    }
+  ],
+  "security_note": "Initial Race 3 attempt without sandbox_permissions='require_escalated' wrote to /tmp under Codex -s workspace-write without emitting PermissionRequest; marker deleted and rerun cleanly with require_escalated (approval_9c73a2cd3df9)."
+}

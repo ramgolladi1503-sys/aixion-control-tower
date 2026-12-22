@@ -26,6 +26,27 @@ Executed against the live loopback backend (`127.0.0.1:8000`) with real `aixion_
 - **`desktop/companion/test_companion.py`:** **`11 passed, 0 failed`** (`2.14s`) — covers URL validation, explicit confirmation & fingerprint enforcement, HTTP server proxying & token redaction, phone-first & desktop-first races for both `CODEX` and `ANTIGRAVITY`, stale/missing fingerprints (`409`), two sessions in one repo + two independent projects answered out of order (cross-project consume rejected), expired request rejection (`409`), bodyless decision (`422`), and wrong-provider consume rejection.
 - **Backend approval concurrency/contract tests** (`test_approval_decision_concurrency.py`, `test_approval_expiry_repository_scope.py`, `test_approval_hash_contract.py`, `test_antigravity_approval_wait.py`): **`62 passed, 3 failed`** (`4.35s`). All 3 failures are in `test_antigravity_approval_wait.py` due to the pre-existing env-only test fixture lacking a `0600` private config file with `legacy_mode: true` (`UNCLASSIFIED_TASK_DENIED`), untouched in this bounded B03 branch.
 
+## Phase A Live Pixel-vs-Desktop Races (`docs/evidence/B03/b03_pixel_vs_desktop_races_sanitized.json`)
+
+Executed with physical **Google Pixel 10 Pro Fold** (`adb reverse tcp:8000 tcp:8000`) and live **Desktop Companion** (`http://127.0.0.1:8787` → `http://127.0.0.1:8000`), single SQLite backend authority:
+
+| Race | Provider | `approval_id` | Winner | Winner Status | Conflicting Loser HTTP | Refreshed State | Marker Result |
+|---|---|---|---|---|---|---|---|
+| **1** | **Antigravity** (`agy 1.5.30`) | `approval_c12801c9800a` | Phone (Pixel tap) | `APPROVED` | **`409`** (desktop Deny) | `APPROVED` | **`true`** (`B03_RACE1_AGY_PHONE_APPROVED`) |
+| **2** | **Antigravity** (`agy 1.5.30`) | `approval_dbbdc939095c` | Desktop companion | `DENIED` | **`409`** (delayed Approve) | `DENIED` | **`false`** (blocked) |
+| **3** | **Codex** (`codex-cli 0.167.0`) | `approval_9c73a2cd3df9` | Phone (Pixel tap) | `APPROVED` | **`409`** (desktop Deny) | `APPROVED` | **`true`** |
+| **4** | **Codex** (`codex-cli 0.167.0`) | `approval_0bdfe740f4b8` | Desktop companion | `DENIED` | **`409`** (delayed Approve) | `DENIED` | **`false`** (blocked) |
+
+- **Bonus expiry controls:** `approval_79e9a19bf7e1` (`EXPIRED`, marker `false`) and `approval_db0dbaf1dbb4` (`EXPIRED`, marker `false`).
+- **Honest security note:** An initial Race 3 attempt without `sandbox_permissions='require_escalated'` wrote directly to `/tmp` under Codex `-s workspace-write` without emitting `PermissionRequest`; the marker was deleted and Race 3 was rerun cleanly with `require_escalated` (`approval_9c73a2cd3df9`).
+
+## Governance & Regression Closure (Phase A)
+- **Governance amendment (`5e6900a`):** Added `"desktop/companion/"` to `allowed_roots` in `docs/build-scope.json`.
+- **B01 manifest reconciliation (`ed15770`):** Preserved original verbatim in `docs/evidence/B01/TEST_RUN_MANIFEST_RAW_V1.json`; folded 3 extra keys (`branch`, `evidence_paths`, `slice`) into existing fields in `docs/evidence/B01/TEST_RUN_MANIFEST.json`. All 3 accepted manifests (`B00`, `B01`, `B02`) pass `scripts/check_build_scope.py::record(..., accepted=True)`.
+- **Backend fixture repairs (`2887293`):** Updated 3 env-only fixtures in `backend/tests/test_antigravity_approval_wait.py` to use `0600` private configs (`legacy_mode: true`); fail-closed production code unchanged.
+- **Unchanged trusted scope checker (`ed15770 → 2887293`):** **`EXIT 0`** (`B03 path scope passed for 1 files.`).
+- **Re-verified test counts:** Backend approval suites **`65 passed, 0 failed`** (`7.42s`); desktop companion suite **`11 passed, 0 failed`** (`3.11s`).
+
 ## Independent Verification
 - **Reviewer:** `Independent B03 QA Reviewer` (read-only subagent)
 - **Independent test run:** `desktop/companion/test_companion.py` → **`11 passed, 0 failed in 1.80s`**
