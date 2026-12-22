@@ -40,3 +40,5 @@ mobile/android/*.jks
 mobile/android/*.keystore
 mobile/android/app/*.jks
 mobile/android/app/*.keystore
+mobile/android/app/google-services.json
+firebase-service-account*.json
