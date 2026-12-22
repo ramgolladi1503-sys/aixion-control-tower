@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-22  
 **Branch:** `feat/poket-b01-native-codex-proof`  
-**Recommendation:** **`PASS` (pending independent human reviewer sign-off before promoting `docs/build-scope.json` to `B02`)**
+**Recommendation:** **`CONDITIONAL` (per independent Claude Code review in `INDEPENDENT_REVIEW.md` — do NOT promote `docs/build-scope.json` to `B02` until conditions 1–6 are resolved)**
 
 ## Summary
 - **Precondition:** 3-hour soak **`PASS_3H_OBSERVED`** (`11,307.0s`, `38/38`, `0` crashes/ANRs/failures). Original 4h target explicitly noted as shortened by founder authorization.
