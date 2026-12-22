@@ -26,6 +26,8 @@ AuthDependency = Depends(require_user)
 FCM_SEND_URL = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 FCM_TIMEOUT_SECONDS = 15.0
+FCM_DEFAULT_TTL_SECONDS = 600
+FCM_MAX_TTL_SECONDS = 2_419_200
 PUSH_TITLE = "Aixion Control Tower"
 PUSH_BODY = "A request is waiting for your review. Open the app to view details."
 
@@ -313,7 +315,14 @@ def _fcm_access_token() -> str:
     return credentials.token
 
 
-def _send_fcm_to_token(token: str, title: str, body: str, data: dict[str, str]) -> str | None:
+def _send_fcm_to_token(
+    token: str,
+    title: str,
+    body: str,
+    data: dict[str, str],
+    *,
+    ttl_seconds: int | None = None,
+) -> str | None:
     project_id = get_settings().fcm_project_id
     if not project_id:
         return "SKIPPED_FCM_PROJECT_ID_NOT_CONFIGURED"
@@ -324,10 +333,15 @@ def _send_fcm_to_token(token: str, title: str, body: str, data: dict[str, str]) 
         # Credential/provider exception details can expose local paths or identity data.
         return "FCM_CREDENTIALS_UNAVAILABLE"
 
+    effective_ttl = (
+        FCM_DEFAULT_TTL_SECONDS
+        if ttl_seconds is None
+        else max(1, min(int(ttl_seconds), FCM_MAX_TTL_SECONDS))
+    )
     payload: dict[str, Any] = {
         "message": {
             "token": token,
-            "android": {"priority": "HIGH"},
+            "android": {"priority": "HIGH", "ttl": f"{effective_ttl}s"},
             # Use a data-only message so delivered foreground/background pushes are
             # handled by the app service, which attaches the exact approval deep link.
             # FCM notification messages can be displayed directly by Android without

@@ -122,6 +122,7 @@ def test_push_uses_oauth_v1_and_generic_lock_screen_content(monkeypatch: Any) ->
     payload = captured["json"]["message"]
     assert payload["token"] == "device-token"
     assert payload["android"]["priority"] == "HIGH"
+    assert payload["android"]["ttl"] == "600s"
     assert "notification" not in payload
     assert "Confidential project and task name" not in str(payload)
     assert "Sensitive approval summary" not in str(payload)

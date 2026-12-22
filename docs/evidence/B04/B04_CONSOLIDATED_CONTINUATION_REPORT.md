@@ -79,3 +79,31 @@ They passed raw env vars instead of a `0600` private `--config` JSON with `"lega
 
 - Design authority: [DEVICE_PAIRING_DESIGN.md](DEVICE_PAIRING_DESIGN.md) (`POST /agents/pairing-codes`, `POST /agents/pairing-codes/redeem`, Keychain storage, `POST /agents/{agent_id}/token/revoke`).
 - Backend grep confirmed **no pairing routes implemented yet** in `backend/app/` — remains a cleanly scoped next feature slice after B04 closure.
+
+## 7. FCM HTTP v1 Audit & Hardening (2026-12-23)
+
+### Explicit Verdict Status
+- `PASS_FOREGROUND_CELLULAR`: **PASS** (Antigravity `approval_84b254df2e15` Approve + Codex `approval_e871a697b5a9` Deny over real cellular)
+- `PASS_AGENT_RESUME_DENY`: **PASS** (marker A created, marker B absent, PTY denied, replay `409`)
+- `PASS_BACKEND_RECOVERY`: **PASS** (real PostgreSQL restart suite `81/81 passed`, `poket-mac` 4/4 QUIC edges, `GET /health 200`)
+- `PASS_FCM_BACKGROUND`: **PARTIAL_BLOCKED** (code & tests verified; missing external `google-services.json` + FCM service-account credentials)
+- `PASS_FCM_LOCKSCREEN`: **PARTIAL_BLOCKED** (code sets `VISIBILITY_PRIVATE` + generic text; live Pixel lock-screen push pending Firebase credentials)
+- **Customer Pairing (`DEVICE_PAIRING_DESIGN.md`):** **NOT_VERIFIED / NOT_IMPLEMENTED** (design only; secondary to live FCM acceptance)
+
+### FCM Implementation Gap Matrix
+
+| Component | Status | Notes |
+|---|---|---|
+| `backend/app/notifications.py` (`_send_fcm_to_token`) | **VERIFIED** | FCM HTTP v1 OAuth 2.0 ADC, `data`-only payload, generic lock-screen text, `UNREGISTERED` token cleanup, **bounded `android.ttl` (default `600s`, clamped `1..2419200s`) added** |
+| `backend/app/postgres_notification_dispatcher.py` | **VERIFIED** | Claim leases + heartbeat renewal, bounded retry backoff (`81/81` PG suite green) |
+| `google-auth` in backend venv | **VERIFIED** | `google-auth 2.63.7` installed |
+| `ControlTowerMessagingService.kt` | **VERIFIED** | `onNewToken` encrypted, `onMessageReceived` ignores non-approval pushes, generic preview, `IMPORTANCE_HIGH`, `VISIBILITY_PRIVATE`, deep link to `Route.ApprovalDetail` |
+| `PushDeviceRegistrationRepository.kt` | **VERIFIED** | Graceful `FIREBASE_NOT_CONFIGURED` fallback; user-bound registration; logout unregister |
+| `mobile/android/app/build.gradle.kts` | **EXISTS** | Applies `com.google.gms.google-services` when `AIXION_FIREBASE_CONFIG_ENABLED=true` and `google-services.json` exists |
+| Exact Android `applicationId`s | **VERIFIED** | Release: `com.aixion.controltower` · Debug: `com.aixion.controltower.debug` |
+| `mobile/android/app/google-services.json` | **MISSING (external)** | Required for live FCM APK build (keep gitignored) |
+| `AIXION_FCM_PROJECT_ID` / `GOOGLE_APPLICATION_CREDENTIALS` | **MISSING (external)** | Required for live backend FCM HTTP v1 send (never commit) |
+
+### Regression Executed After `android.ttl` Addition
+- `pytest tests/test_notifications.py tests/test_b04_remote_simulation.py tests/test_approval_expiry_repository_scope.py tests/test_store_persistence_authority.py` → **`61 passed, 1 warning in 3.69s`**.
+- `docs/build-scope.json` remains at `active: "B04"`; no merge to `main`.
