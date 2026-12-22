@@ -243,19 +243,35 @@ def test_lifespan_owned_postgres_approval_survives_api_restart_and_resumes_once(
     try:
         first = _start_server(dsn=dsn, schema=schema, reviewer=reviewer)
         servers.append(first)
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            suffix=".json",
+            delete=False,
+            encoding="utf-8",
+        ) as cfg_file:
+            os.chmod(cfg_file.name, 0o600)
+            json.dump(
+                {
+                    "api_base_url": first[2],
+                    "agent_id": agent.id,
+                    "project_id": project.id,
+                    "legacy_mode": True,
+                },
+                cfg_file,
+            )
+            hook_config_path = cfg_file.name
         child_env = os.environ.copy()
         child_env.update(
             {
-                "AIXION_API_BASE_URL": first[2],
-                "AIXION_AGENT_ID": agent.id,
                 "AIXION_AGENT_TOKEN": token,
                 "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
-                "AIXION_PROJECT_ID": project.id,
                 "AIXION_APPROVAL_TIMEOUT_SECONDS": "120",
             }
         )
         hook = subprocess.Popen(
-            [sys.executable, str(ANTIGRAVITY_HOOK)],
+            [sys.executable, str(ANTIGRAVITY_HOOK), "--config", hook_config_path],
             cwd=Path(__file__).parents[2],
             env=child_env,
             stdin=subprocess.PIPE,

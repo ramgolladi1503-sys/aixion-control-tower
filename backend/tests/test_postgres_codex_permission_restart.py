@@ -294,8 +294,28 @@ def _hook_environment(
 
 
 def _launch_hook(event: dict[str, Any], environment: dict[str, str]) -> subprocess.Popen[str]:
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(
+        mode="w",
+        suffix=".json",
+        delete=False,
+        encoding="utf-8",
+    ) as cfg_file:
+        os.chmod(cfg_file.name, 0o600)
+        json.dump(
+            {
+                "api_base_url": environment["AIXION_API_BASE_URL"],
+                "agent_id": environment["AIXION_AGENT_ID"],
+                "project_id": environment["AIXION_PROJECT_ID"],
+                "workspace_path": environment["AIXION_CODEX_WORKSPACE_PATH"],
+                "legacy_mode": True,
+            },
+            cfg_file,
+        )
+        cfg_path = cfg_file.name
     process = subprocess.Popen(
-        [sys.executable, str(HOOK_PATH)],
+        [sys.executable, str(HOOK_PATH), "--config", cfg_path],
         cwd=REPOSITORY_ROOT,
         env=environment,
         stdin=subprocess.PIPE,
