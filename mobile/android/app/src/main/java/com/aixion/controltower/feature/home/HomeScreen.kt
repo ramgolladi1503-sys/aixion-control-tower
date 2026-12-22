@@ -63,7 +63,9 @@ fun HomeScreen(
     viewModel: HomeViewModel = viewModel(),
     onApprovalSelected: (ApprovalSummary) -> Unit = {},
     onOpenConnect: () -> Unit = {},
-    onOpenApprovals: () -> Unit = {}
+    onOpenApprovals: () -> Unit = {},
+    onOpenProjects: () -> Unit = {},
+    onOpenActivity: () -> Unit = {}
 ) {
     val palette = LocalTowerPalette.current
     val state by viewModel.state.collectAsState()
@@ -96,6 +98,30 @@ fun HomeScreen(
                 state = state,
                 onRetry = viewModel::refresh
             )
+        }
+
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(TowerSpacing.sm)
+            ) {
+                OutlinedButton(
+                    onClick = onOpenProjects,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text("Projects", color = palette.ink, fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(
+                    onClick = onOpenActivity,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                ) {
+                    Text("Activity", color = palette.ink, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
 
         state.errorMessage?.let { message ->
