@@ -3,6 +3,7 @@ package com.aixion.controltower.feature.approvals
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -487,35 +488,90 @@ fun ApprovalDetailContent(
                 Column(
                     modifier = Modifier
                         .testTag("approval-high-risk-confirmation")
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState())
+                        .heightIn(max = 380.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(TowerSpacing.sm)
                 ) {
                     Text(
-                        "Action: ${approval.title}\n${approval.summary}",
-                        style = MaterialTheme.typography.bodyLarge
+                        "1. What is being authorized",
+                        color = palette.inkMuted,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
                     )
+                    Text(
+                        approval.title,
+                        color = palette.ink,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    if (approval.summary.isNotBlank()) {
+                        Text(
+                            approval.summary,
+                            color = palette.inkMuted,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                    Text(
+                        "2. Affected project & risk",
+                        color = palette.inkMuted,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Text(
+                        "${approval.projectName} · ${approval.targetBranch.ifBlank { "Current workspace" }} · " +
+                            "${approval.risk.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }} risk",
+                        color = palette.ink,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    if (approval.riskReasons.isNotEmpty()) {
+                        Text(
+                            "3. What can change",
+                            color = palette.inkMuted,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            approval.riskReasons.joinToString("\n"),
+                            color = palette.ink,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
                     if (hasExactToolRequest) {
-                        Spacer(modifier = Modifier.height(TowerSpacing.md))
-                        Text("Exact requested tool action", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "4. Exact requested action",
+                            color = palette.inkMuted,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         approval.files.forEach { file ->
-                            Spacer(modifier = Modifier.height(TowerSpacing.xs))
-                            Text(
-                                file.path,
-                                modifier = Modifier.testTag("approval-confirmation-tool-path"),
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                file.diff,
-                                modifier = Modifier.testTag("approval-confirmation-tool-arguments"),
-                                fontFamily = FontFamily.Monospace
-                            )
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .background(palette.canvas, RoundedCornerShape(8.dp))
+                                    .border(1.dp, palette.line, RoundedCornerShape(8.dp))
+                                    .padding(TowerSpacing.sm),
+                                verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
+                            ) {
+                                Text(
+                                    file.path,
+                                    modifier = Modifier.testTag("approval-confirmation-tool-path"),
+                                    color = palette.brand,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Text(
+                                    file.diff,
+                                    modifier = Modifier
+                                        .testTag("approval-confirmation-tool-arguments")
+                                        .horizontalScroll(rememberScrollState()),
+                                    color = palette.ink,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontFamily = FontFamily.Monospace,
+                                    softWrap = false
+                                )
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(TowerSpacing.md))
-                    Text(
-                        "Target: ${approval.projectName} · ${approval.targetBranch.ifBlank { "Not provided" }}\n" +
-                            "Risk: ${approval.risk.name.lowercase().replace('_', ' ').replaceFirstChar { it.titlecase() }}"
-                    )
                 }
             },
             confirmButton = {
