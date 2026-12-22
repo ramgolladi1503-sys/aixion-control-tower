@@ -201,13 +201,35 @@ fun ControlTowerApp(
                             NavigationBarItem(
                                 selected = primaryRouteFor(currentRoute) == route,
                                 onClick = {
-                                    val returnedToInbox = shouldPopBackToInbox(currentRoute, route) &&
-                                        navController.popBackStack(Route.Inbox.value, inclusive = false)
-                                    if (!returnedToInbox) {
-                                        navController.navigate(route.value) {
-                                            launchSingleTop = true
-                                            popUpTo(Route.Home.value) { saveState = true }
-                                            restoreState = true
+                                    when {
+                                        route == Route.Home -> {
+                                            // Always return directly to the Home root without saving/restoring
+                                            // child detail routes (ApprovalDetail / Diff) on top of Home.
+                                            val popped = navController.popBackStack(Route.Home.value, inclusive = false)
+                                            if (!popped) {
+                                                navController.navigate(Route.Home.value) {
+                                                    launchSingleTop = true
+                                                    popUpTo(Route.Home.value) { inclusive = true; saveState = false }
+                                                    restoreState = false
+                                                }
+                                            }
+                                        }
+                                        shouldPopBackToInbox(currentRoute, route) -> {
+                                            val popped = navController.popBackStack(Route.Inbox.value, inclusive = false)
+                                            if (!popped) {
+                                                navController.navigate(Route.Inbox.value) {
+                                                    launchSingleTop = true
+                                                    popUpTo(Route.Home.value) { inclusive = false; saveState = false }
+                                                    restoreState = false
+                                                }
+                                            }
+                                        }
+                                        else -> {
+                                            navController.navigate(route.value) {
+                                                launchSingleTop = true
+                                                popUpTo(Route.Home.value) { inclusive = false; saveState = false }
+                                                restoreState = false
+                                            }
                                         }
                                     }
                                 },
@@ -268,10 +290,23 @@ fun ControlTowerApp(
                                 }
                             },
                             onOpenApprovals = {
-                                navController.navigate(Route.Inbox.value) {
+                                val popped = navController.popBackStack(Route.Inbox.value, inclusive = false)
+                                if (!popped) {
+                                    navController.navigate(Route.Inbox.value) {
+                                        launchSingleTop = true
+                                        popUpTo(Route.Home.value) { inclusive = false; saveState = false }
+                                        restoreState = false
+                                    }
+                                }
+                            },
+                            onOpenProjects = {
+                                navController.navigate(Route.Projects.value) {
                                     launchSingleTop = true
-                                    popUpTo(Route.Home.value) { saveState = true }
-                                    restoreState = true
+                                }
+                            },
+                            onOpenActivity = {
+                                navController.navigate(Route.Audit.value) {
+                                    launchSingleTop = true
                                 }
                             }
                         )
@@ -340,7 +375,17 @@ fun ControlTowerApp(
                         ApprovalDetailScreen(
                             viewModel = approvalsViewModel,
                             onOpenDiff = { navController.navigate(Route.Diff.value) },
-                            onDecisionSubmitted = { mcpQueueViewModel.refresh() }
+                            onDecisionSubmitted = {
+                                mcpQueueViewModel.refresh()
+                                val popped = navController.popBackStack(Route.Inbox.value, inclusive = false)
+                                if (!popped) {
+                                    navController.navigate(Route.Inbox.value) {
+                                        launchSingleTop = true
+                                        popUpTo(Route.Home.value) { inclusive = false; saveState = false }
+                                        restoreState = false
+                                    }
+                                }
+                            }
                         )
                     }
                 }

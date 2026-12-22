@@ -96,7 +96,10 @@ fun DiffViewerScreen(viewModel: ApprovalsViewModel = viewModel()) {
                 Spacer(modifier = Modifier.height(TowerSpacing.lg))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RiskBadge(approval.risk)
-                    StatusBadge("${approval.files.size} files", TowerAccent)
+                    StatusBadge(
+                        if (approval.files.size == 1) "1 file" else "${approval.files.size} files",
+                        TowerAccent
+                    )
                     StatusBadge("Review gate", RiskLow)
                 }
             }

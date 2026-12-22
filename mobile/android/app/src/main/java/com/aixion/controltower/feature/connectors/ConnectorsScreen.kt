@@ -16,6 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
@@ -132,45 +136,133 @@ private fun SetupStep(number: String, title: String, detail: String) {
 @Composable
 private fun NativeAgentAccessPanel(onOpenAgentAccess: (String) -> Unit) {
     val palette = LocalTowerPalette.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var showAgyGuide by remember { mutableStateOf(true) }
+    var showCodexGuide by remember { mutableStateOf(false) }
+
     TowerPanel(elevated = true) {
-        StatusBadge(label = "Phone flow not verified", color = palette.caution, uppercase = false)
+        StatusBadge(label = "Verified live · B02/B03 (USB/local)", color = palette.positive, uppercase = false)
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Text(
-            "Antigravity",
+            "Antigravity (agy 1.5.30)",
             modifier = Modifier.semantics { heading() },
             color = palette.ink,
             style = MaterialTheme.typography.titleLarge
         )
-        Spacer(modifier = Modifier.height(TowerSpacing.sm))
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
         Text(
-            "Hook and connector setup is available, but returning a phone decision to the same Antigravity task has not been verified.",
+            "Intercepts tool calls via workspace-local .agents/hooks.json (PreToolUse) and pauses until you Approve or Deny here. No global config changes required.",
             color = palette.inkMuted,
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
+        OutlinedButton(
+            onClick = { showAgyGuide = !showAgyGuide },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (showAgyGuide) "Hide setup steps" else "Show guided setup steps")
+        }
+        if (showAgyGuide) {
+            Spacer(modifier = Modifier.height(TowerSpacing.sm))
+            GuideStepRow("1", "Connect Pixel over USB", "adb reverse tcp:8000 tcp:8000") {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString("adb reverse tcp:8000 tcp:8000"))
+            }
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            GuideStepRow("2", "Enroll Antigravity agent & workspace hook", "python3 integrations/antigravity/setup_workspace.py --help") {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString("python3 integrations/antigravity/setup_workspace.py --help"))
+            }
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            GuideStepRow("3", "Verify hook preflight", "python3 integrations/antigravity/aixion_pre_tool_hook.py --check") {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString("python3 integrations/antigravity/aixion_pre_tool_hook.py --check"))
+            }
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            Text(
+                "Note: Remote cellular push notifications require FCM (B04). Local USB tests require adb reverse active.",
+                color = palette.inkMuted,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Button(onClick = { onOpenAgentAccess("ANTIGRAVITY") }, modifier = Modifier.fillMaxWidth()) {
-            Text("Set up Antigravity")
+            Text("Manage Antigravity access")
         }
     }
 
     TowerPanel {
-        StatusBadge(label = "Phone flow not verified", color = palette.caution, uppercase = false)
+        StatusBadge(label = "Verified live · B02/B03 (USB/local)", color = palette.positive, uppercase = false)
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Text(
-            "Codex",
+            "Codex CLI (0.167.0)",
             modifier = Modifier.semantics { heading() },
             color = palette.ink,
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleLarge
         )
         Spacer(modifier = Modifier.height(TowerSpacing.xs))
         Text(
-            "Setup is available, but returning a phone decision to the same Codex task has not been verified.",
+            "Intercepts escalated PermissionRequest events from project-local .codex/hooks.json. Commands permitted directly inside -s workspace-write do not emit PermissionRequest.",
             color = palette.inkMuted,
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
-        OutlinedButton(onClick = { onOpenAgentAccess("CODEX") }, modifier = Modifier.fillMaxWidth()) {
-            Text("View Codex setup")
+        OutlinedButton(
+            onClick = { showCodexGuide = !showCodexGuide },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (showCodexGuide) "Hide setup steps" else "Show guided setup steps")
         }
+        if (showCodexGuide) {
+            Spacer(modifier = Modifier.height(TowerSpacing.sm))
+            GuideStepRow("1", "Connect Pixel over USB", "adb reverse tcp:8000 tcp:8000") {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString("adb reverse tcp:8000 tcp:8000"))
+            }
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            GuideStepRow("2", "Launch Codex with hooks enabled", "codex -s workspace-write -a on-request --enable hooks") {
+                clipboard.setText(androidx.compose.ui.text.AnnotatedString("codex -s workspace-write -a on-request --enable hooks"))
+            }
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            Text(
+                "Limitation: Poket governs only hook-emitted escalated requests; it is not a universal OS-level sandbox.",
+                color = palette.caution,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+        Spacer(modifier = Modifier.height(TowerSpacing.sm))
+        OutlinedButton(onClick = { onOpenAgentAccess("CODEX") }, modifier = Modifier.fillMaxWidth()) {
+            Text("Manage Codex access")
+        }
+    }
+}
+
+@Composable
+private fun GuideStepRow(
+    number: String,
+    title: String,
+    command: String,
+    onCopy: () -> Unit
+) {
+    val palette = LocalTowerPalette.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(palette.canvas, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+            .padding(TowerSpacing.sm),
+        verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("$number. $title", color = palette.ink, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+            OutlinedButton(onClick = onCopy) {
+                Text("Copy", style = MaterialTheme.typography.labelSmall)
+            }
+        }
+        Text(
+            command,
+            color = palette.brand,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+        )
     }
 }

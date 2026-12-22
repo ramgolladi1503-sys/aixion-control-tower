@@ -39,41 +39,56 @@ internal val LightTowerPalette = TowerPalette(
     info = Color(0xFF3B6178)
 )
 
-/** Forged Dark obsidian palette recovered from PR119-PR122 (commit 963017e). */
+/** Poket V4 / AixionLab-inspired design tokens. */
+object PoketV4Colors {
+    val background = Color(0xFF090F11)
+    val surface = Color(0xFF151D20)
+    val surfaceRaised = Color(0xFF1D272A)
+    val accent = Color(0xFFFF922B)
+    val accentPressed = Color(0xFFDF7418)
+    val textPrimary = Color(0xFFF5F1E9)
+    val textSecondary = Color(0xFFA3ADB0)
+    val border = Color(0xFF344044)
+    val success = Color(0xFF52B788)
+    val warning = Color(0xFFDDAA54)
+    val danger = Color(0xFFE46D6D)
+}
+
+/** Poket V4 dark obsidian/charcoal palette with warm orange accent. */
 internal val DarkTowerPalette = TowerPalette(
-    canvas = Color(0xFF050608),
-    surface = Color(0xFF111317),
-    surfaceRaised = Color(0xFF16181D),
-    surfaceSubtle = Color(0xFF1F2229),
-    ink = Color(0xFFF5F7FA),
-    inkMuted = Color(0xFF969DA9),
-    // Lightened from historical #626977 to satisfy WCAG AA 4.5:1 on #111317 surface.
-    inkDisabled = Color(0xFF8A92A0),
-    line = Color(0xFF3B3F4A),
-    brand = Color(0xFFF5F7FA),
-    onBrand = Color(0xFF050608),
-    positive = Color(0xFF84D5B4),
-    caution = Color(0xFFE3B258),
-    danger = Color(0xFFE87A7A),
-    info = Color(0xFFC58AF9)
+    canvas = PoketV4Colors.background,
+    surface = PoketV4Colors.surface,
+    surfaceRaised = PoketV4Colors.surfaceRaised,
+    surfaceSubtle = Color(0xFF232F33),
+    ink = PoketV4Colors.textPrimary,
+    inkMuted = PoketV4Colors.textSecondary,
+    // Keep disabled labels readable on #151D20/#1D272A surfaces.
+    inkDisabled = Color(0xFF7D8A8E),
+    line = PoketV4Colors.border,
+    brand = PoketV4Colors.accent,
+    onBrand = PoketV4Colors.background,
+    positive = PoketV4Colors.success,
+    caution = PoketV4Colors.warning,
+    danger = PoketV4Colors.danger,
+    info = PoketV4Colors.textSecondary
 )
 
 internal val LocalTowerPalette = staticCompositionLocalOf { DarkTowerPalette }
 
-/** Legacy tokens match the exact Forged Dark values from commit 963017e. */
-val TowerBackground = Color(0xFF050608)
-val TowerSurface = Color(0xFF111317)
-val TowerSurfaceRaised = Color(0xFF16181D)
-val TowerSurfaceStrong = Color(0xFF1F2229)
-val TowerBorder = Color(0xFF3B3F4A)
-val TowerBorderSoft = Color(0xFF252932)
-val TowerTextPrimary = Color(0xFFF5F7FA)
-val TowerTextMuted = Color(0xFF969DA9)
-val TowerTextSoft = Color(0xFF626977)
-val TowerAccent = Color(0xFFF5F7FA)
-val TowerAccentMuted = Color(0xFFC7CCD4)
-val RiskLow = Color(0xFF84D5B4)
-val RiskMedium = Color(0xFFE3B258)
-val RiskHigh = Color(0xFFE89A68)
-val RiskCritical = Color(0xFFE87A7A)
-val RiskBlocked = Color(0xFFC58AF9)
+/** Legacy tokens aligned to the Poket V4 palette. */
+val TowerBackground = PoketV4Colors.background
+val TowerSurface = PoketV4Colors.surface
+val TowerSurfaceRaised = PoketV4Colors.surfaceRaised
+val TowerSurfaceStrong = Color(0xFF232F33)
+val TowerBorder = PoketV4Colors.border
+val TowerBorderSoft = Color(0xFF273236)
+val TowerTextPrimary = PoketV4Colors.textPrimary
+val TowerTextMuted = PoketV4Colors.textSecondary
+val TowerTextSoft = Color(0xFF7D8A8E)
+val TowerAccent = PoketV4Colors.accent
+val TowerAccentMuted = PoketV4Colors.accentPressed
+val RiskLow = PoketV4Colors.success
+val RiskMedium = PoketV4Colors.warning
+val RiskHigh = PoketV4Colors.accent
+val RiskCritical = PoketV4Colors.danger
+val RiskBlocked = PoketV4Colors.danger

@@ -1,16 +1,22 @@
 # Poket Emulator Soak Report
 
-**Status:** **`RUNNING` — GENUINE 4-HOUR ELAPSED SOAK LAUNCHED (NOT YET COMPLETE)**  
-**Runner Script:** `scripts/run_emulator_soak.py`  
-**Live Log:** `/tmp/poket_hardening/soak_4h.jsonl`  
-**Final Summary Output:** `/tmp/poket_hardening/soak_4h_summary.json`  
-**Target Duration:** `14400` seconds (4 hours), `300` second cycle interval (`FI-01..FI-09` + emulator `pidof` / `dumpsys meminfo` / `FATAL EXCEPTION` / `ANR` + backend `/health`).
+**Outcome:** **`PASS_3H_OBSERVED`** *(Founder-authorized early stop at `>= 10,800s` to unblock B01)*  
+**Completed Original 14,400s (4h) Criterion:** **`false`** *(NOT a retrospective 4-hour pass)*  
+**Raw JSONL Evidence:** `/tmp/poket_hardening/soak_4h.jsonl` (38 complete rows preserved intact)  
+**Early-Stop Summary:** `/tmp/poket_hardening/soak_3h_early_stop_summary.json`
 
-> Per truthfulness rules, this report does **not** claim 4-hour soak completion until `soak_4h_summary.json` reports `"completed_full_duration": true` and `"status": "PASS"`.
+## Exact Observed Metrics
+- **Start (UTC):** `2026-12-21T19:00:28Z`
+- **End (UTC):** `2026-12-21T22:08:45Z`
+- **Actual Elapsed Duration:** **`11,307.0s`** (`3.141 hours`)
+- **Total Cycles:** **`38 / 38 PASS`** (`FI-01..FI-09` repeated every ~300s)
+- **Fault-Injection Failures:** **`0`**
+- **Backend Drops:** **`0`**
+- **App Down Events:** **`0`**
+- **Crashes (`FATAL EXCEPTION`):** **`0`**
+- **ANRs:** **`0`**
+- **Authorization Violations:** **`0`**
+- **Memory PSS Trend:** first `83,559 KB` (`81.6 MB`), min `83,559 KB`, max `94,354 KB`, last **`89,215 KB` (`87.1 MB`)** — flat, no leak detected.
 
-## Completed Pre-Soak Gate Evidence
-- **Security Regression (`SEC-01..SEC-07`):** **7 / 7 PASS** (env/tool spoof/malformed string `legacy_mode` denied, `0644` config rejected, non-loopback plain HTTP rejected, authorized scope allowed, out-of-exact-files denied).
-- **Android 15 Lifecycle (`LC-01..LC-05`):** **5 / 5 PASS**, `TOTAL_CRASHES=0`, `TOTAL_ANRS=0` (cold launch, background/foreground, force-stop/relaunch, landscape/portrait rotation, network drop/restore).
-- **Fault Injection (`FI-01..FI-09`):** **9 / 9 PASS** (`0` unauthorized executions, `0` duplicate decisions, `1.04s` `SIGTERM` restart recovery).
-- **Backend/Hook Regression (`DEF-001`):** **54 / 54 PASS**.
-- **Android Unit Tests (`cc4b9a1`):** **204 / 204 PASS**.
+## Scope-Change Disclosure
+Original target was `14,400s` (4 hours). Founder explicitly authorized shortening the observation window to `>= 10,800s` (3 hours) after `11,307.0s` elapsed with zero failures to unblock `B01-NATIVE-CODEX-PROOF`. This report records `PASS_3H_OBSERVED` only and does **not** claim 4-hour completion.
