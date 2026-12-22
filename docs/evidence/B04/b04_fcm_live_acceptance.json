@@ -1,0 +1,56 @@
+{
+  "milestone": "B04",
+  "acceptance_scope": "fcm_http_v1_background_and_lockscreen_cellular",
+  "timestamp_utc": "2026-12-22T22:26:33Z",
+  "branch": "integ/b04-v4-remote",
+  "firebase": {
+    "project_id": "poket-control-tower",
+    "project_number": "886186761513",
+    "plan": "spark_free",
+    "fcm_api_v1_enabled": true,
+    "android_debug_app_id": "com.aixion.controltower.debug",
+    "android_release_app_id": "com.aixion.controltower",
+    "apk_sha256": "ceb6015ab5cb02585bdcccdfec32a64e493dd35a83274d1153410c68043fded1"
+  },
+  "device": {
+    "model": "Pixel 10 Pro Fold",
+    "adb_reverse_rules": 0,
+    "post_notifications_granted": true,
+    "device_registered_id": "device_3272d94a2b2c",
+    "device_registration_http": 200
+  },
+  "live_fcm_end_to_end_test": {
+    "provider": "Antigravity",
+    "approval_id": "approval_899ae7b1802f",
+    "notification_id": "notification_e5cf6a295998",
+    "created_at_utc": "2026-12-22T22:26:01.288219Z",
+    "decided_at_utc": "2026-12-22T22:26:28.615312Z",
+    "end_to_end_roundtrip_seconds": 27.3,
+    "push_status": "SENT",
+    "push_error": null,
+    "push_attempts": 1,
+    "backend_decision_http": 200,
+    "agent_consume_http": 200,
+    "marker_path": "/tmp/b04_fcm_lockscreen_agy_2.txt",
+    "marker_exists": true,
+    "marker_content": "B04_FCM_LOCKSCREEN_APPROVED",
+    "agy_status": "SUCCESS",
+    "agy_exit_code": 0,
+    "verdict": "PASS"
+  },
+  "verdicts": {
+    "PASS_FOREGROUND_CELLULAR": "PASS",
+    "PASS_FCM_BACKGROUND": "PASS",
+    "PASS_FCM_LOCKSCREEN": "PASS",
+    "PASS_BACKEND_RECOVERY": "PASS",
+    "PASS_AGENT_RESUME_DENY": "PASS"
+  },
+  "login_ux_fix_verified_on_device": {
+    "session_expired_screenshot": "docs/evidence/B04/pixel_session_expired.png",
+    "invalid_credentials_verified_by_founder": true
+  },
+  "remaining_non_blocking_items": [
+    "Customer pairing endpoints (DEVICE_PAIRING_DESIGN.md) are not yet implemented.",
+    "docs/build-scope.json remains at active: B04 (no auto-promotion to B05; no merge to main)."
+  ]
+}

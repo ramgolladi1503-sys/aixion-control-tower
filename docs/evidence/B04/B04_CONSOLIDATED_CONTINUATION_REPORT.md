@@ -107,3 +107,37 @@ They passed raw env vars instead of a `0600` private `--config` JSON with `"lega
 ### Regression Executed After `android.ttl` Addition
 - `pytest tests/test_notifications.py tests/test_b04_remote_simulation.py tests/test_approval_expiry_repository_scope.py tests/test_store_persistence_authority.py` → **`61 passed, 1 warning in 3.69s`**.
 - `docs/build-scope.json` remains at `active: "B04"`; no merge to `main`.
+
+## 8. Live Firebase Cloud Messaging (FCM HTTP v1) Acceptance — **ALL VERDICTS `PASS`** (2026-12-23)
+
+- **Firebase Project:** `poket-control-tower` (Project Number `886186761513`, free **Spark** plan, FCM API V1 enabled, legacy disabled).
+- **Android Apps Registered:** `com.aixion.controltower.debug`, `com.aixion.controltower`.
+- **FCM-Enabled Remote Debug APK SHA-256:** `ceb6015ab5cb02585bdcccdfec32a64e493dd35a83274d1153410c68043fded1` (`0` `adb reverse` rules, `POST_NOTIFICATIONS: granted=true`).
+- **Device Registered:** `device_3272d94a2b2c` (`POST /notifications/devices HTTP/1.1 200 OK`, no token printed or committed).
+- **Login UX Verified On-Device:**
+  - `Your session expired. Please sign in again.` → [pixel_session_expired.png](pixel_session_expired.png)
+  - `Incorrect email or password.` → confirmed directly by founder on Pixel.
+- **Root Cause Caught & Fixed:** Local backend startup must pass **`AIXION_DB_PATH`** (not `AIXION_SQLITE_PATH`) so the isolated remote SQLite DB is used.
+
+### Live Locked-Screen / Background FCM End-to-End Test
+
+| Field | Observed Value |
+|---|---|
+| Approval ID | `approval_899ae7b1802f` (`Antigravity`) |
+| Notification ID | `notification_e5cf6a295998` |
+| Created (UTC) | `2026-12-22T22:26:01.288219Z` |
+| FCM Dispatch | `PENDING → SENDING → SENT` (`push_error=None`, `attempts=1`) |
+| Founder Delivery | Confirmed received on Pixel 10 Pro Fold (`49.15.200.76`) |
+| Decision (UTC) | `2026-12-22T22:26:28.615312Z` (`POST /approvals/approval_899ae7b1802f/decision 200 OK`) |
+| Total Round-Trip | **`27.3 s`** (create → push → tap → approve) |
+| Agent Resume | `POST /agents/approvals/approval_899ae7b1802f/consume 200 OK` |
+| Marker File | `/tmp/b04_fcm_lockscreen_agy_2.txt` **`present`** (`B04_FCM_LOCKSCREEN_APPROVED`) |
+| Antigravity Exit | `SUCCESS` (exit code `0`, `36.57 s`) |
+
+### Final Explicit Verdict Matrix
+- **`PASS_FOREGROUND_CELLULAR`:** **PASS** (Antigravity `approval_84b254df2e15` Approve + Codex `approval_e871a697b5a9` Deny)
+- **`PASS_FCM_BACKGROUND`:** **PASS**
+- **`PASS_FCM_LOCKSCREEN`:** **PASS** (`approval_899ae7b1802f` delivered via real FCM HTTP v1, deep-linked, approved, resumed)
+- **`PASS_BACKEND_RECOVERY`:** **PASS** (PostgreSQL suite `81/81 passed`, `poket-mac` 4/4 QUIC edges)
+- **`PASS_AGENT_RESUME_DENY`:** **PASS**
+- **Evidence JSON:** [b04_fcm_live_acceptance.json](b04_fcm_live_acceptance.json)
