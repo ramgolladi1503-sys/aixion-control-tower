@@ -38,7 +38,7 @@ fun TowerPanel(
             .fillMaxWidth()
             .clip(shape)
             .background(background)
-            .border(BorderStroke(1.dp, palette.line.copy(alpha = 0.7f)), shape)
+            .border(BorderStroke(1.dp, palette.line.copy(alpha = 0.85f)), shape)
             .padding(TowerSpacing.lg),
         content = content
     )

@@ -16,7 +16,7 @@ private fun TowerPalette.toColorScheme(darkTheme: Boolean) = if (darkTheme) {
     darkColorScheme(
         primary = brand,
         onPrimary = onBrand,
-        primaryContainer = PoketV4Colors.accentPressed,
+        primaryContainer = ColorfulMinimalismColors.iris,
         onPrimaryContainer = ink,
         secondary = info,
         onSecondary = canvas,
