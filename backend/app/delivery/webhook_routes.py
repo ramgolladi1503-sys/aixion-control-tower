@@ -176,27 +176,30 @@ def build_github_webhook_router(
                 detail="Repository is not authorized or has been removed",
             )
 
-        if binding["last_event_at"]:
-            prev_time = datetime.fromisoformat(binding["last_event_at"].replace("Z", "+00:00"))
-            if prev_time.tzinfo is None:
-                prev_time = prev_time.replace(tzinfo=timezone.utc)
-            if event_time < prev_time:
-                return {
-                    "delivery_id": delivery_id,
-                    "event_type": event_type,
-                    "outcome": "STALE_IGNORED",
-                    "repository": repo_name,
-                }
-
         pr_refs = dict(binding["pr_refs"])
         check_runs = dict(binding["check_runs"])
         last_commit_sha = binding["last_commit_sha"]
+        repo_last_event_at = binding["last_event_at"]
 
         if event_type == "pull_request":
             pr = payload.get("pull_request") or {}
             num = pr.get("number")
             head_sha = (pr.get("head") or {}).get("sha")
             if isinstance(num, int):
+                existing_pr = pr_refs.get(str(num))
+                if isinstance(existing_pr, dict) and existing_pr.get("updated_at"):
+                    prev_pr_time = datetime.fromisoformat(
+                        str(existing_pr["updated_at"]).replace("Z", "+00:00")
+                    )
+                    if prev_pr_time.tzinfo is None:
+                        prev_pr_time = prev_pr_time.replace(tzinfo=timezone.utc)
+                    if event_time < prev_pr_time:
+                        return {
+                            "delivery_id": delivery_id,
+                            "event_type": event_type,
+                            "outcome": "STALE_IGNORED",
+                            "repository": repo_name,
+                        }
                 pr_refs[str(num)] = {
                     "number": num,
                     "state": pr.get("state"),
@@ -210,9 +213,31 @@ def build_github_webhook_router(
             cr = payload.get("check_run") or {}
             name = str(cr.get("name") or "check")
             head_sha = cr.get("head_sha")
+            new_status = str(cr.get("status") or "")
+            existing_cr = check_runs.get(name)
+            if isinstance(existing_cr, dict) and existing_cr.get("completed_at"):
+                prev_cr_time = datetime.fromisoformat(
+                    str(existing_cr["completed_at"]).replace("Z", "+00:00")
+                )
+                if prev_cr_time.tzinfo is None:
+                    prev_cr_time = prev_cr_time.replace(tzinfo=timezone.utc)
+                prev_status = str(existing_cr.get("status") or "")
+                # Ignore strictly older check_run updates or regressions from completed -> in_progress
+                if event_time < prev_cr_time or (
+                    event_time == prev_cr_time
+                    and prev_status == "completed"
+                    and new_status != "completed"
+                ):
+                    return {
+                        "delivery_id": delivery_id,
+                        "event_type": event_type,
+                        "outcome": "STALE_IGNORED",
+                        "repository": repo_name,
+                    }
             check_runs[name] = {
+                "id": cr.get("id"),
                 "name": name,
-                "status": cr.get("status"),
+                "status": new_status,
                 "conclusion": cr.get("conclusion"),
                 "head_sha": head_sha,
                 "completed_at": event_time.isoformat(),
@@ -220,6 +245,18 @@ def build_github_webhook_router(
             if isinstance(head_sha, str) and head_sha:
                 last_commit_sha = head_sha
         elif event_type == "push":
+            if repo_last_event_at:
+                prev_push_time = datetime.fromisoformat(repo_last_event_at.replace("Z", "+00:00"))
+                if prev_push_time.tzinfo is None:
+                    prev_push_time = prev_push_time.replace(tzinfo=timezone.utc)
+                if event_time < prev_push_time:
+                    return {
+                        "delivery_id": delivery_id,
+                        "event_type": event_type,
+                        "outcome": "STALE_IGNORED",
+                        "repository": repo_name,
+                    }
+            repo_last_event_at = event_time.isoformat()
             after = payload.get("after")
             if isinstance(after, str) and after:
                 last_commit_sha = after
@@ -227,7 +264,7 @@ def build_github_webhook_router(
         repository.update_repo_state(
             installation_id=inst_id,
             repository_full_name=repo_name,
-            last_event_at=event_time.isoformat(),
+            last_event_at=repo_last_event_at or event_time.isoformat(),
             last_commit_sha=last_commit_sha,
             pr_refs=pr_refs,
             check_runs=check_runs,

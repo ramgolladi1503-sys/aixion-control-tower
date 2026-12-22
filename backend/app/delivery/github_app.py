@@ -277,22 +277,26 @@ class GitHubAppService:
         if not binding.active:
             raise GitHubAppError("Repository has been removed from this installation", status_code=403)
 
-        if binding.last_event_at is not None and event_time < binding.last_event_at:
-            self._processed_deliveries.add(delivery_id)
-            return GitHubWebhookResult(
-                delivery_id=delivery_id,
-                event_type=event_type,
-                outcome="STALE_IGNORED",
-                repository_full_name=repo_name,
-            )
-
-        binding.last_event_at = event_time
-
         if event_type == "pull_request":
             pr = payload.get("pull_request") or {}
             number = pr.get("number")
             head_sha = (pr.get("head") or {}).get("sha")
             if isinstance(number, int):
+                existing_pr = binding.pr_refs.get(number)
+                if existing_pr and existing_pr.get("updated_at"):
+                    prev_pr_time = datetime.fromisoformat(
+                        str(existing_pr["updated_at"]).replace("Z", "+00:00")
+                    )
+                    if prev_pr_time.tzinfo is None:
+                        prev_pr_time = prev_pr_time.replace(tzinfo=timezone.utc)
+                    if event_time < prev_pr_time:
+                        self._processed_deliveries.add(delivery_id)
+                        return GitHubWebhookResult(
+                            delivery_id=delivery_id,
+                            event_type=event_type,
+                            outcome="STALE_IGNORED",
+                            repository_full_name=repo_name,
+                        )
                 binding.pr_refs[number] = {
                     "number": number,
                     "state": pr.get("state"),
@@ -308,9 +312,30 @@ class GitHubAppService:
             cr = payload.get("check_run") or {}
             name = str(cr.get("name") or "check")
             head_sha = cr.get("head_sha")
+            new_status = str(cr.get("status") or "")
+            existing_cr = binding.check_runs.get(name)
+            if existing_cr and existing_cr.get("completed_at"):
+                prev_cr_time = datetime.fromisoformat(
+                    str(existing_cr["completed_at"]).replace("Z", "+00:00")
+                )
+                if prev_cr_time.tzinfo is None:
+                    prev_cr_time = prev_cr_time.replace(tzinfo=timezone.utc)
+                if event_time < prev_cr_time or (
+                    event_time == prev_cr_time
+                    and existing_cr.get("status") == "completed"
+                    and new_status != "completed"
+                ):
+                    self._processed_deliveries.add(delivery_id)
+                    return GitHubWebhookResult(
+                        delivery_id=delivery_id,
+                        event_type=event_type,
+                        outcome="STALE_IGNORED",
+                        repository_full_name=repo_name,
+                    )
             binding.check_runs[name] = {
+                "id": cr.get("id"),
                 "name": name,
-                "status": cr.get("status"),
+                "status": new_status,
                 "conclusion": cr.get("conclusion"),
                 "head_sha": head_sha,
                 "completed_at": event_time.isoformat(),
@@ -319,6 +344,15 @@ class GitHubAppService:
                 binding.last_commit_sha = head_sha
 
         elif event_type == "push":
+            if binding.last_event_at is not None and event_time < binding.last_event_at:
+                self._processed_deliveries.add(delivery_id)
+                return GitHubWebhookResult(
+                    delivery_id=delivery_id,
+                    event_type=event_type,
+                    outcome="STALE_IGNORED",
+                    repository_full_name=repo_name,
+                )
+            binding.last_event_at = event_time
             after = payload.get("after")
             if isinstance(after, str) and after:
                 binding.last_commit_sha = after
