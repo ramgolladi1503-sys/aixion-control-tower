@@ -141,3 +141,23 @@ They passed raw env vars instead of a `0600` private `--config` JSON with `"lega
 - **`PASS_BACKEND_RECOVERY`:** **PASS** (PostgreSQL suite `81/81 passed`, `poket-mac` 4/4 QUIC edges)
 - **`PASS_AGENT_RESUME_DENY`:** **PASS**
 - **Evidence JSON:** [b04_fcm_live_acceptance.json](b04_fcm_live_acceptance.json)
+
+## 9. Customer Pairing Backend Implementation (2026-12-23)
+
+Implemented strictly per [DEVICE_PAIRING_DESIGN.md](DEVICE_PAIRING_DESIGN.md):
+- **New router:** `backend/app/agent_pairing_routes.py` (mounted before `agent_router` in `backend/app/main.py`)
+  - `POST /agents/pairing-codes` — owner-authenticated, issues 128+-bit random single-use pairing code + `qr_payload`, persists only `SHA-256(code)` in dedicated `agent_pairing_codes` table (`TTL = 300 s`), logs `agent.pairing_code_created` (zero plaintext code).
+  - `POST /agents/pairing-codes/redeem` — owner-authenticated, constant-time `hmac.compare_digest` hash match, enforces workspace isolation (`403`), expiry (`409`), and single-use replay rejection (`409`); registers `ExternalAgent` scoped strictly to `[project_id]` + 5 approval actions; holds one-time token strictly in ephemeral in-memory handoff (`TTL = 120 s`), logs `agent.paired`.
+  - `GET /agents/pairing-codes/{pairing_id}/status` — owner + creator-scoped (`403`); pops ephemeral token on first read (`PAIRED` → `CLAIMED` with `agent_token: null` on subsequent reads).
+  - Reuses existing `POST /agents/{agent_id}/token/revoke` for immediate revocation (`401`).
+- **Tests:** `backend/tests/test_agent_pairing_routes.py` — **`3/3 passed`**:
+  - Happy path + one-time claim + replay `409` + zero plaintext persisted + revoke `401`.
+  - Expired code rejected `409`.
+  - Cross-workspace redeem and status inspection rejected `403`.
+- **Combined backend regression:** `pytest tests/test_agent_pairing_routes.py tests/test_notifications.py tests/test_b04_remote_simulation.py tests/test_approval_expiry_repository_scope.py tests/test_store_persistence_authority.py` → **`64 passed, 1 warning in 3.00s`**.
+
+### Remaining Release Blockers (Before Production Promotion)
+1. **Android Connect UI wiring** for QR scan / code entry calling `POST /agents/pairing-codes/redeem` and `POST /agents/{agent_id}/token/revoke`.
+2. **PostgreSQL adapter** for `agent_pairing_codes` (current implementation uses SQLite table `agent_pairing_codes`; add PostgreSQL migration/repository before multi-worker cloud rollout).
+3. **Unattended Mac LaunchAgent cutover** (`com.aixion.cloudflared.plist` + `com.aixion.poket-backend.plist.template`) and sleep/wake verification.
+4. **Governance promotion:** `docs/build-scope.json` remains at `active: "B04"`; no merge to `main`.
