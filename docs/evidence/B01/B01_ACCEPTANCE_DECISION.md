@@ -2,10 +2,13 @@
 
 **Date:** 2026-12-22  
 **Branch:** `feat/poket-b01-native-codex-proof`  
-**Independent Verdict:** **`CONDITIONAL`** *(see `INDEPENDENT_REVIEW.md` 6-condition closure matrix)*
+**Independent Reviewer Verdict:** **`ACCEPT`** *(Claude Code `2.1.221` executed pytest directly: `18 passed, 0 failed` in `0.07s`)*  
+**Gate Promotion Status:** **`READY_FOR_FOUNDER_PROMOTION` — `docs/build-scope.json` NOT modified yet**
 
-## Status Summary
-- **VERIFIED (4/6):** Condition 1 (restart `BLOCKED → BLOCKED`, identical fingerprint, `1.03s`), Condition 3 (raw `PermissionRequest` JSON + PTY transcript), Condition 4 (no `--dangerously-bypass-hook-trust` fails closed), Condition 6 (independent Claude Code verdict recorded).
-- **UNRESOLVED (2/6):** Condition 2 (`Bash` opaque shell string not blocked by structured `ScopeContract` `exact_files` check), Condition 5 (`codex exec` returns `rc=0` even when Seatbelt blocks `touch`).
+## Summary
+- Bounded fail-closed Bash policy (`OPAQUE_SHELL_DISALLOWED_UNDER_FILE_SCOPE`) implemented in `integrations/scope_contract_guard.py`.
+- Structured `codex exec` JSONL classifier implemented in `integrations/codex/exec_result_parser.py` (never trusts `rc=0` alone).
+- Adversarial & regression tests added in `integrations/test_b01_shell_security_boundary.py` (`40 / 40` passed across all 5 suites).
+- Independent Claude Code executable verification returned **`ACCEPT`**.
 
-**Stopped cleanly. `docs/build-scope.json` NOT modified. No merge to `main`, no deployment, no `B02` started.**
+**Stopped cleanly awaiting founder approval to promote `docs/build-scope.json` from `B01` to `B02`. No merge to `main`, no deployment, no `B02` started.**

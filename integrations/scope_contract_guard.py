@@ -490,6 +490,24 @@ def check_scope_contract(
                     reason=f"Shell command denied by deterministic scope policy ({code}).",
                     contract_sha256=recomputed_sha,
                 )
+        exact_files_cfg = list(raw.get("exact_files") or [])
+        allow_extra_cfg = bool(raw.get("allow_extra_files", False))
+        mode_cfg = str(raw.get("mode") or "").strip().upper()
+        allow_shell_cfg = raw.get("allow_shell_commands") is True
+        if not allow_shell_cfg and (
+            (exact_files_cfg and not allow_extra_cfg) or mode_cfg == "SCOPED_DOCS_WRITE"
+        ):
+            return ScopeGuardResult(
+                allowed=False,
+                governed=True,
+                code="OPAQUE_SHELL_DISALLOWED_UNDER_FILE_SCOPE",
+                reason=(
+                    f"Opaque shell command via '{tool_name}' cannot be proven contained to ScopeContract "
+                    "exact_files/mode; failing closed. Use structured file tools or explicitly grant "
+                    "allow_shell_commands=true with OS sandbox enforcement."
+                ),
+                contract_sha256=recomputed_sha,
+            )
 
     paths = _extract_paths(tool_args)
     if _is_mutating_tool(tool_name, paths):
