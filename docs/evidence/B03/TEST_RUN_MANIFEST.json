@@ -1,0 +1,14 @@
+{
+  "gate": "B03",
+  "commit": "b3b422065c54fdde5b11143dd6743a7e9cb89b9b",
+  "environment": "macOS arm64, Google Pixel 10 Pro Fold (Android 17 / API 37, serial redacted), USB adb reverse tcp:8000 tcp:8000, desktop companion http://127.0.0.1:8787 -> http://127.0.0.1:8000, codex-cli 0.167.0, agy 1.5.30, Python 3.12.16 venv, disposable SQLite",
+  "commands": "Evidence authority: docs/evidence/B03/B03_ACCEPTANCE_REPORT.md and docs/evidence/B03/b03_pixel_vs_desktop_races_sanitized.json. Independent QA: check_build_scope.py (ed15770->2887293); pytest backend approval suites (65 passed); pytest desktop/companion/test_companion.py (11 passed).",
+  "expected": "Minimal loopback desktop companion and Android share single backend decision authority; phone-first and desktop-first races commit exactly one decision and reject conflicting loser with HTTP 409; stale/missing fingerprints, expiry, and SIGTERM fail closed.",
+  "observed": "4/4 live Pixel-vs-desktop races PASS (Antigravity phone-first approval_c12801c9800a APPROVED/409/marker=true, desktop-first approval_dbbdc939095c DENIED/409/marker=false; Codex phone-first approval_9c73a2cd3df9 APPROVED/409/marker=true, desktop-first approval_0bdfe740f4b8 DENIED/409/marker=false). 2/2 bonus expiry controls EXPIRED with marker=false. 6/6 live hook subprocess race/SIGTERM proofs PASS. B01 raw v1 preserved byte-for-byte. check_build_scope.py EXIT 0.",
+  "counts": "Backend approval suites 65 passed, 0 failed; desktop companion suite 11 passed, 0 failed; 4/4 live Pixel-vs-desktop races PASS; 2/2 expiry controls PASS; 6/6 live hook race/SIGTERM proofs PASS; 0 silent allows",
+  "failures": "None in B03 acceptance. Preserved limitations: (1) Codex -s workspace-write allows direct /tmp writes without emitting PermissionRequest unless escalated; Poket is not a universal OS-level sandbox; (2) Codex disposable sandbox used --dangerously-bypass-hook-trust; (3) FCM/cellular remote delivery deferred to B04.",
+  "implementer": "Antigravity",
+  "reviewer": "Agent A independent QA (ACCEPT) and Founder (accepted 2026-12-23)",
+  "result": "pass",
+  "redacted": true
+}

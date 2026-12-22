@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "active": "B03",
+  "active": "B04",
   "accepted": {
     "B00": "docs/evidence/B00/integration-001.json",
     "B01": "docs/evidence/B01/TEST_RUN_MANIFEST.json",
-    "B02": "docs/evidence/B02/TEST_RUN_MANIFEST.json"
+    "B02": "docs/evidence/B02/TEST_RUN_MANIFEST.json",
+    "B03": "docs/evidence/B03/TEST_RUN_MANIFEST.json"
   },
   "allowed_roots": [
     "backend/",
