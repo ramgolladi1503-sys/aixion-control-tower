@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalAutofill
 import androidx.compose.ui.platform.LocalAutofillTree
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -64,7 +65,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aixion.controltower.core.api.dto.AuthUserDto
 import com.aixion.controltower.core.api.dto.InviteDto
 import com.aixion.controltower.core.api.dto.SessionDto
-import com.aixion.controltower.core.ui.components.ColorfulWaveBackdrop
 import com.aixion.controltower.core.ui.components.ForgedLogoMark
 import com.aixion.controltower.core.ui.components.StatusBadge
 import com.aixion.controltower.core.ui.components.TowerHeroPanel
@@ -78,7 +78,6 @@ fun AuthScreen(
     viewModel: AuthViewModel = viewModel(),
     onLogoutRequested: () -> Unit = viewModel::logout
 ) {
-    val palette = LocalTowerPalette.current
     val state by viewModel.state.collectAsState()
 
     if (state.authenticated) {
@@ -106,17 +105,12 @@ fun AuthScreen(
 
 @Composable
 internal fun AuthFormViewport(content: @Composable () -> Unit) {
-    val palette = LocalTowerPalette.current
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         val viewportHeight = maxHeight
-        ColorfulWaveBackdrop(
-            modifier = Modifier.fillMaxSize(),
-            intensity = 0.9f
-        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -260,33 +254,46 @@ internal fun AuthFormContent(
         if (verificationStarted) registrationExpanded = true
     }
 
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 640.dp)
-                    .testTag("auth-form-content"),
-                verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
-            ) {
-                Text(
-                    text = when {
-                        state.verificationRequired -> "Verify your email"
-                        state.emailVerified -> "Email verified"
-                        registrationExpanded -> "Create your account"
-                        else -> "Welcome back"
-                    },
-                    modifier = Modifier.semantics { heading() },
-                    color = palette.ink,
-                    style = MaterialTheme.typography.headlineMedium
-                )
-                Text(
-                    text = when {
-                        state.verificationRequired -> "Verify your email to finish creating your account."
-                        state.emailVerified -> "Log in to review and decide on pending approvals."
-                        registrationExpanded -> "Create an account once to use Control Tower."
-                        else -> "Log in to review and decide on pending approvals."
-                    },
-                    color = palette.inkMuted,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+            val density = LocalDensity.current
+            val configuration = LocalConfiguration.current
+            val screenHeightDp = configuration.screenHeightDp
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val compactBrand = screenHeightDp < 680 || density.fontScale >= 1.3f
+                val showHero = maxWidth >= 340.dp && screenHeightDp >= 640 && density.fontScale < 1.3f
+                val showFeatureCues = !registrationExpanded && !verificationStarted && screenHeightDp >= 740 && density.fontScale < 1.3f
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 640.dp)
+                        .align(Alignment.Center)
+                        .testTag("auth-form-content"),
+                    verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
+                ) {
+                    PoketLoginBrandHeader(compact = compactBrand)
+                    if (showHero && !registrationExpanded && !verificationStarted) {
+                        PoketApprovalHero()
+                    }
+                    Text(
+                        text = when {
+                            state.verificationRequired -> "Verify your email"
+                            state.emailVerified -> "Email verified"
+                            registrationExpanded -> "Create your account"
+                            else -> "Welcome back"
+                        },
+                        modifier = Modifier.semantics { heading() },
+                        color = palette.ink,
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                    Text(
+                        text = when {
+                            state.verificationRequired -> "Verify your email to finish creating your account."
+                            state.emailVerified -> "Log in to review and decide on pending approvals."
+                            registrationExpanded -> "Create an account once to use Control Tower."
+                            else -> "Log in to review and decide on pending approvals."
+                        },
+                        color = palette.inkMuted,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
 
         TowerPanel(elevated = true) {
             AutofillField(
@@ -446,6 +453,10 @@ internal fun AuthFormContent(
                 }
             }
         }
+        if (showFeatureCues) {
+            PoketFeatureCuesRow()
+        }
+    }
     }
 }
 

@@ -1,0 +1,25 @@
+{
+  "milestone": "A3_LOGIN_BRANDING",
+  "blueprint_version": "v1.34",
+  "date_utc": "2026-12-23",
+  "branch": "feat/poket-a3-stage2-integration-v1",
+  "base_commit": "7b08b92ccb519536e24ac324d2794e193f3ed05a",
+  "status": "PASS_LOGIN_BRANDING_INTEGRATED",
+  "closes_entire_a3": false,
+  "concept_mark_requires_owner_confirmation_before_global_replace": true,
+  "apricot_orange_removed_per_founder_comment": true,
+  "android": {
+    "unit_tests": "221 passed, 0 failures, 0 errors, 0 skipped",
+    "apk_sha256": "1738e962710d362297c701223b06ff9c5ab22d207b590556b9a0da4aadfe5e45",
+    "firebase_config_enabled": true
+  },
+  "screenshots": {
+    "pixel_a3_branded_login.png": "PASS (1080x2364, folded)",
+    "pixel_a3_branded_login_error.png": "PASS (1080x2364, masked password, real unreachable error)",
+    "keyboard_screenshot": "PASS visually verified autofill + focus, immediately deleted for Gboard email privacy"
+  },
+  "not_run": [
+    "Unfolded branded login capture (device stayed folded)",
+    "Re-running authenticated/FCM/QR smoke (unchanged code; A1/v1.33 proofs preserved)"
+  ]
+}
