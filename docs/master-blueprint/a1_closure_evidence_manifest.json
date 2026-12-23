@@ -1,0 +1,76 @@
+{
+  "milestone": "A1_CLOSURE",
+  "blueprint_version": "v1.30",
+  "date_utc": "2026-12-23",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_commit": "86f2e4529c9872fd5ad5491a2170dc2f72336738",
+  "status": "PARTIAL_BLOCKED",
+  "blocking_gap": "Automatic inline FCM push dispatch was disabled under AIXION_PROFILE=test without AIXION_PUSH_DISPATCH_ENABLED=true; manual _send_fcm_to_token returned HTTP 200 (None) but lock-screen banner was not confirmed automatically before founder opened Poket.",
+  "environment": {
+    "public_staging_url": "https://inductile-saberlike-elfriede.ngrok-free.dev",
+    "local_port": 18088,
+    "db_mode": "disposable_sqlite",
+    "live_port_8000_untouched": true,
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "cloudflared_running": false,
+    "adb_reverse_empty": true,
+    "pixel_wifi_during_test": 0,
+    "paid_spend_usd": 0
+  },
+  "android_apk": {
+    "package": "com.aixion.controltower.debug",
+    "sha256": "a1b59e0898831757e9acefbf7f7ea9f2b1570dbfbaf0fa593a96924b3e10a8f2",
+    "firebase_config_enabled": true,
+    "processDebugGoogleServices_executed": true,
+    "device_registration_id": "device_efd5cadbd58d"
+  },
+  "codex_timeout_public_https": {
+    "verdict": "PASS",
+    "cli_version": "0.180.0",
+    "flags": ["--dangerously-bypass-hook-trust", "--enable", "hooks", "-s", "workspace-write", "-a", "on-request"],
+    "agent_id": "agent_7d151d523de8",
+    "approval_id": "approval_0f59e049d6a0",
+    "review_fingerprint": "sha256:review-v1:ffcbf7d2dec25192328a35f04aa53df50f355aa9bfcee7bf4821f0e2dbcf35ec",
+    "timeout_seconds": 8,
+    "final_status": "EXPIRED",
+    "hook_decision": "deny",
+    "marker_exists": false,
+    "late_approve_http": 409,
+    "replay_approve_http": 409,
+    "conflicting_deny_http": 409,
+    "stale_fingerprint_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401
+  },
+  "antigravity_cellular_approval_resume": {
+    "verdict": "PASS_WITH_MANUAL_FCM_DISPATCH",
+    "agent_id": "agent_d7bcb8ab3d0c",
+    "approval_id": "approval_728dd1163d9d",
+    "review_fingerprint": "sha256:review-v1:31938e1ff707a3d8ba5525a1004e3f45be4ca8749197b535e4aeb9b5d3c184e8",
+    "notification_id": "notification_6b722c9b0139",
+    "fcm_automatic_dispatch_status": "PENDING_DISABLED_BY_TEST_PROFILE",
+    "fcm_manual_dispatch_result": "HTTP_200_ACCEPTED",
+    "founder_lock_screen_banner_confirmed": false,
+    "final_status": "APPROVED",
+    "hook_decision": "auto_approve",
+    "marker_content": "A1C_AGY_SAME_SESSION_OK",
+    "replay_approve_http": 409,
+    "conflicting_deny_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401,
+    "audit_events": [
+      "audit_06e6ce94966b: approval.created_by_agent",
+      "audit_8e546ff6e0da: approval.decision",
+      "audit_1dee689d20b0: approval.delivery_claimed",
+      "audit_7684e7093111: agent.token_revoked"
+    ]
+  },
+  "cleanup": {
+    "ngrok_killed": true,
+    "uvicorn_killed": true,
+    "staging_dir_removed": true,
+    "port_18088_free": true,
+    "port_8000_free": true,
+    "pixel_wifi_restored": true
+  }
+}
