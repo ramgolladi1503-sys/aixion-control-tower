@@ -1,0 +1,37 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.12-pk08g",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "a2a9c6bfd81e36f338968ef1b2dfeab0a8f0782d",
+  "pk08g_status": "PARTIAL_BLOCKED",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "phase1_revoked_header_proof": {
+    "headers": ["X-Aixion-Agent-Id", "X-Aixion-Agent-Token"],
+    "missing_creds_http": 401,
+    "missing_creds_audit": "missing_credentials",
+    "before_revoke_auth_passed": true,
+    "wrong_agent_http": 401,
+    "wrong_agent_audit": "unknown_agent",
+    "revoke_http": 200,
+    "after_revoke_http": 401,
+    "after_revoke_audit": "token_revoked_or_missing"
+  },
+  "phase2_real_agy_timeout_proof": {
+    "paired_agent_id": "agent_2303fa5b6c3d",
+    "pairing_id": "pair_a00af2266acb",
+    "conversation_id": "06f74ec5-25ac-47bc-b33a-f34f6834dc4f",
+    "approval_id": "approval_0c5e0f2c7702",
+    "invocation_id": "antigravity:v1:bd459b0ab812bbb6730a04e6ec29341612aee1cbf8d2bd47e905c943829e1c26",
+    "outcome": "EXPIRED_FAIL_CLOSED",
+    "duration_seconds": 312.33,
+    "marker_exists": false
+  },
+  "pending_human_gate": "Human Pixel tap Approve on fresh paired agy 1.6.2 approval for same-session resume proof.",
+  "safeguards_verified": {
+    "no_auto_approve_or_adb_tap": true,
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "adb_reverse_cleaned_up": true,
+    "secrets_committed": false
+  }
+}

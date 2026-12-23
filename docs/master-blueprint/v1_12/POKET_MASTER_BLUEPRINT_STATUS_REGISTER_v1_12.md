@@ -1,0 +1,101 @@
+# Poket Master Blueprint — Status Register
+
+> Companion tracker to the original proposed architecture. Append-only change history; source architecture sections 1–14 unchanged.
+
+Checkpoint: 2026-12-23. Statuses based on user-supplied Antigravity evidence unless independently reverified.
+
+| ID | Capability | Status | Evidence / next action |
+|---|---|---|---|
+| PK-01 | B04 remote approval, FCM, audit | VERIFIED_COMPLETE | Reported cellular Antigravity APPROVE / Codex DENY, FCM 27.3 s; preserve and regression-test. |
+| PK-02 | Headless Bridge + macOS installer | IMPLEMENTED_UNVERIFIED | bfaf5a0; 7/7 tests, unsigned 16 KB dev pkg; clean-Mac runtime, pairing, provider round-trip and uninstall pending. |
+| PK-03 | Android colorful minimalism | IMPLEMENTED_UNVERIFIED | 8361910 Pixel screenshots; 208 tests reported; approval scroll/checkbox/dialog and fold-state acceptance pending. |
+| PK-04 | Customer pairing end-to-end | IMPLEMENTED_UNVERIFIED | Backend tests reported; QR enrollment and remote auth/device revocation not yet evidenced end-to-end. |
+| PK-05 | GitHub App MVP | IMPLEMENTED_UNVERIFIED | 8f12992d; webhook HMAC/idempotency and access guards reported; real GitHub App installation, PR/Actions/webhook pending. |
+| PK-06 | Versioned Project Authority Store + context packets | IMPLEMENTED_UNVERIFIED | 8f12992d; versioned models, hash, redaction, impact flags; persistence and live agent consumption pending. |
+| PK-07 | Governed story + defect lifecycle | IMPLEMENTED_UNVERIFIED | 8f12992d; transitions, defect routing, SHA-bound human decision; live end-to-end proof pending. |
+| PK-08 | Single-provider story pilot | PLANNED | Requires PK-05–07; provider performs sequential roles; self-review must be labeled. |
+| PK-09 | Multi-provider story pilot | PLANNED | Requires PK-08; Claude / Antigravity / Codex handoffs and defect routing. |
+| PK-10 | Desktop browser dashboard | PLANNED | React/TypeScript; same backend as Android; NOT CURRENTLY IN DEVELOPMENT. |
+| PK-11 | Portfolio, Kanban, docs and evidence UI | PLANNED | Dashboard views depend on real PK-05–07 data; no fabricated metrics. |
+| PK-12 | Four pods and multi-project workforce | PLANNED | Requires successful pilots and scheduler/capacity controls. |
+| PK-13 | Signed macOS release / Windows installer | BLOCKED | Requires clean-device acceptance, Apple signing/notarization, Windows packaging/signing. |
+| PK-14 | Governance build-scope amendment | BLOCKED | Owner review needed before adding bridge/ to allowed roots or promoting B04. |
+| PK-15 | Release security, UAT and operations | PLANNED | RBAC, tenant isolation, audit, rollback, monitoring, accessibility, performance, release gates. |
+
+## Active implementation
+**PK-05, PK-06, PK-07:** Code slice reported complete (67 passed, 1 warning); live sandbox GitHub App, persisted context and governed end-to-end story acceptance remain pending. Next gate: owner-approved disposable GitHub repo/App proof. No production authorization.
+
+## Sequencing
+1. Review current slice evidence and regressions.
+2. Prove a complete single-provider story.
+3. Prove multi-provider handoffs.
+4. Build desktop web dashboard on authoritative APIs (read-only first).
+5. Expand to pods, distribution and release hardening.
+
+## Update rule
+Never rewrite historical status entries. Append dated status changes with exact branch, commit, tests, reviewer, real-device/provider evidence, remaining blockers and next authorized slice.
+
+## Change log
+- 2026-12-23 — v1.1: appendices A–C added; desktop dashboard registered as PLANNED; GitHub/context/lifecycle IN_PROGRESS.
+
+- 2026-12-23 — v1.2: delivery slice 8f12992d reported; PK-05/06/07 IMPLEMENTED_UNVERIFIED; 67 passing tests, 1 warning. Connect copy fix f4dda59e. GitHub live pilot next; dashboard deferred.
+
+- 2026-12-23 — v1.3: GitHub sandbox acceptance BLOCKED at owner boundary, commit d84f95ea. 67 tests rerun. Delivery routes unmounted; state in memory; no App identity/repo/installation. PK-05/06/07 unchanged IMPLEMENTED_UNVERIFIED. Local-only route/persistence prerequisites next, then explicit scoped approval for staging GitHub App pilot. PK-10/11 dashboard deferred.
+
+## Active gate as of v1.3
+**LOCAL_PREPARATION_ALLOWED; EXTERNAL_SANDBOX_ACTIONS_NOT_YET_AUTHORIZED.** Implement and test durable backend integration on isolated branch. Stop before GitHub App/repository creation or public webhook exposure.
+
+
+## 2026-12-23 — v1.4 Stage C live evidence (append-only)
+- **Stage C:** `PASS_LIVE_READ_ONLY_WEBHOOKS_WITH_ONE_FINDING` (Antigravity-reported), evidence commit `ee88dc795a0b77fa56d01968bcc28a841b359d2c`. Six signed webhook deliveries, replay duplicate ignored, invalid HMAC 401.
+- **Defect:** repository-wide `last_event_at` skipped a legitimate `pull_request` event; `pr_refs` remained empty. Fix and retest before accepting PR reconciliation. CI check observed **failure**, not passing release readiness.
+- **PK-05:** PARTIALLY_LIVE_VERIFIED, NOT COMPLETE. **PK-06/PK-07:** IMPLEMENTED_UNVERIFIED. **PK-08/09:** PLANNED. **PK-10/11 desktop dashboard:** PLANNED / DEFERRED.
+- **Active next gate:** Stage D isolated event-order repair, live PR/CI reconciliation, SHA-bound human-decision tests; preserve sanitized evidence. No production changes, permission expansion, or automatic sandbox teardown.
+- **Infrastructure:** temporary Stage C server and quick tunnel stopped; sandbox repo/App still require explicit teardown decision.
+
+
+## 2026-12-23 — v1.5 Stage D exit and PK-08 authorization (append-only)
+- **Stage D:** `PASS_STAGE_D` **Antigravity-reported**, evidence commit `91d23dc2690bfc37e46143fbe7c9e5fd2a931114`, branch `feat/poket-delivery-slice-v1`. Stage D1 repair `246386050b77592c1013d39bd036cea026c04f35`; 70 passed, 1 warning (reported).
+- **Live sandbox:** PR #1 head `7d55a10fea728399e987ad98e2ac4bfe47057188`; push-before-PR correctly persisted; check_run failure and CodeRabbit neutral; failed CI blocked QA, stale SHA rejected, exact-SHA human decision yielded `DONE`, `released=False`. **No passing CI or provider-consumed packet shown yet.**
+- **PK-05:** `STAGE_D_BOUNDED_LIVE_PASS_REPORTED`, not blanket VERIFIED_COMPLETE. **PK-06/PK-07:** `IMPLEMENTED_UNVERIFIED` for full provider-driven lifecycle. **PK-08:** `AUTHORIZED_TO_START`, acceptance pending. **PK-09–12:** remain planned/deferred.
+- **Next gate:** PK-08 single-provider sandbox story, deterministic context packet actually consumed by provider, new PR commit with passing CI, explicitly non-independent self-review, SHA-bound human acceptance; no release.
+- **Isolation:** staging tunnel/server stopped; sandbox retained; no permission expansion, protected-branch/B04/DNS/global-config modifications or production changes authorized.
+- **Evidence limitation:** checkpoint is user-supplied report, not independently inspected GitHub state.
+
+## 2026-12-23 — v1.6 PK-08 preflight: BLOCKED_PROVIDER_CONSUMPTION (Antigravity-reported)
+- Branch `feat/poket-delivery-slice-v1`; report commit `a557e1d654c2e93be044c33bec964b1d035c09db`. PR #1 open at SHA `7d55a10fea728399e987ad98e2ac4bfe47057188`.
+- Provider executables reported installed: `codex-cli 0.167.0`, `agy 1.6.2`. Existing provider integrations implement permission hooks, but reported search found no `TaskContextPacket` or `packet_hash` handling. No verified `{task_id,session_id,packet_hash}` acknowledgement or real packet consumption.
+- Actions run `51202718775`, job `158149536430`, failed with `steps: []` before workflow execution. Do not interpret as application test failure or CI pass; investigate runner/account eligibility separately.
+- Check-run storage keyed by `name` risks overwriting distinct checks; harden identity using `(check_run.id, head_sha)` with appropriate attempt/run metadata, preserving ordering and deduplication.
+- **PK-08:** `PARTIAL_BLOCKED / BLOCKED_PROVIDER_CONSUMPTION`. **PK-06:** persisted context implemented but provider consumption unverified. **PK-05:** Stage D bounded pass reported; full passing CI story not demonstrated. **PK-07:** end-to-end agent-driven lifecycle unverified. No promotion to VERIFIED_COMPLETE.
+- **Next bounded slice PK-08A:** local-only context adapter supporting validated persisted packet, explicit provider capability checks, supervised session launch, durable binding/ack, redaction, permission preservation, cancellation/recovery and adversarial tests. Stage PK-08B live sandbox pilot only after PK-08A passes and existing approval boundaries are respected.
+- No protected branch, live B04, DNS, global provider configuration, production, permission expansion, or sandbox teardown authorization. Evidence user-supplied; not independently checked.
+
+
+## 2026-12-23 — v1.7 PK-08A local adapter implementation (append-only)
+- **Reported checkpoint:** `PK-08A_LOCAL_PASS / PK-08B_LIVE_PENDING`, branch `feat/poket-delivery-slice-v1`, pushed commit `e850929813efd5446ca1b5d68d4b1b2065b6a104`. Evidence is user-supplied Antigravity output, not independently inspected code, logs or live infrastructure.
+- **Implemented locally (reported):** `integrations/context_adapter.py` validates canonical `sha256:` TaskContextPacket hash; rejects unsupported/mismatched providers, cross-project, absent/invalid/expired hashes and unredacted secrets; requires `{task_id,session_id,packet_hash}` acknowledgement; writes durable idempotency records to `delivery_story_events`. No genuine provider acknowledgement observed yet.
+- **Check-run hardening (reported):** `check_run.id:head_sha` key (fallback `name:head_sha`), check-suite ID retained, terminal-to-in-progress regression rejected. Verify multiple attempts, re-runs, delayed events, and restart behavior in live pilot.
+- **Regression:** 73 passed, 1 pre-existing StarletteDeprecationWarning in 3.33 s, reported. Test suite selection given in Antigravity report. Passing local tests do not prove real provider consumption.
+- **Capability disposition:** PK-08A `IMPLEMENTED_UNVERIFIED` for live integration; PK-08 `PARTIAL_BLOCKED / LIVE_PROVIDER_CONSUMPTION_AND_CI_PENDING`; PK-06/07 `IMPLEMENTED_UNVERIFIED` end-to-end; PK-05 retains bounded Stage D live pass, not complete story proof. PK-09–12 remain planned/deferred.
+- **Active next gate PK-08B:** On existing disposable sandbox only, validate supported CLI/session protocol, actually launch supervised provider with persisted verified packet, obtain non-fabricated ack and persisted event, demonstrate authorized task execution, passing CI tied to exact new SHA, correctly labeled self-review, and genuine human SHA-bound decision (`DONE != RELEASED`).
+- **Independent blocker:** Actions run `51202718775` previously failed with `steps: []`; diagnose runner/billing/account eligibility, do not mislabel as code failure or bypass required CI.
+- **Stop boundaries:** no changes to `main`, `integ/b04-v4-remote`, live B04, DNS, global provider configs, `docs/build-scope.json`, GitHub App permission scope or production; no self-approval, fake acknowledgement, fabricated green check, merge/release or sandbox teardown. Stop and request scoped authorization if a necessary operation crosses these boundaries.
+
+
+## 2026-12-23 — v1.8 PK-08B live provider proof; CI billing blocker (append-only)
+- **Antigravity-reported push:** `52790159b41c47afe880eb582f63e929c5201f29` on `feat/poket-delivery-slice-v1`; report `PK08B_SINGLE_PROVIDER_LIVE_REPORT.md`, manifest `pk08b_evidence_manifest.json`. Remote push and contents not independently checked in this checkpoint.
+- **PK-08B provider gate:** Real `agy 1.6.2 --output-format json` subprocess through `integrations/context_adapter.py::dispatch_context_packet()` reportedly acknowledged task `task_pk08b_agy_live_01`, packet `sha256:f615fb258e3fc15ca6f0cafa070dd3d72092c9b81111a3e620e0bd1a2df20dc7`, session `850eab43-219e-4bba-9206-f1d9168cf5cd`; duplicate dispatch ignored; one invocation; persisted `context_packet.acknowledged` event. This supports bounded provider receipt, not autonomous story completion.
+- **CI blocker identified:** GitHub check-run `158149536430` for Actions run `51202718775` reportedly annotated: “The job was not started because recent account payments have failed or your spending limit needs to be increased.” Account owner must resolve billing/spending eligibility or explicitly approve a secure alternative runner. No CI pass claimed.
+- **Disposition:** PK-06 `LIVE_PROVIDER_PACKET_ACK_REPORTED / FULL_LIFECYCLE_UNVERIFIED`; PK-07 `IMPLEMENTED_UNVERIFIED` end-to-end; PK-08 `PARTIAL_BLOCKED / CI_ACCOUNT_BILLING`; PK-05 bounded webhook proof only. PK-09 and dashboard remain deferred.
+- **Next gate:** resolve GitHub Actions eligibility, rerun exact PR head SHA, require genuine passing checks; demonstrate actual provider-driven code change and traceable self-verification, then separately obtain SHA-bound human decision (`DONE != RELEASED`). Do not self-approve, bypass CI, fabricate results or modify production.
+- **GitHub sync debt:** ChatGPT-generated master blueprint/status/handoff v1.7 and prompts are not verified on remote. Next Antigravity instructions must audit, sync latest append-only masters on authorized feature branch, commit and push all pending evidence, and report remote SHA. Preserve original architecture and protected resources.
+
+## Change log (append-only)
+- 2026-12-23 — v1.9 (PK-08D Candidate B): Added `integrations/governed_task_runner.py` + `backend/tests/test_governed_task_runner.py` (`76 passed, 1 warning in 3.26s`). Live `agy 1.6.2` session `478247ac-e10a-4d8d-a94f-ebc57bc23d4d` verified `PENDING_APPROVAL → PACKET_HASH_MISMATCH (blocked) → DENIED_BLOCKED (action_executed=False)`. All repos kept private, $0 spend, zero billing/runner changes. PK-08 GitHub-hosted CI acceptance remains `PARTIAL_BLOCKED` pending quota reset.
+
+- 2026-12-23 — v1.10 (PK-08E Android Pairing & Revocation): Wired `PairingPanel` in `ConnectorsScreen.kt`, `PairingFlowController.kt`, `POST /agents/pairing-codes/redeem`, and guarded `POST /agents/{agentId}/token/revoke`. Local Android unit tests: **52 suites / 211 tests / 0 failures**; `assembleDebug` succeeded (`88cccf51...`). Backend regression: **76 passed, 1 warning**. Native CameraX/MLKit QR scanner not bundled (code-entry / QR JSON paste fallback provided). Live Pixel pairing+revoke E2E pending (`PARTIAL_BLOCKED`). PK-08 hosted CI remains `PARTIAL_BLOCKED`.
+
+- 2026-12-23 — v1.11 (PK-08F Live Android Pairing & Revocation): **`PASS_LIVE_PAIRING_AND_REVOCATION`** on real Pixel 10 Pro Fold against isolated backend `127.0.0.1:18088` (APK SHA-256 `5ed8d841...`). Verified live `POST /agents/pairing-codes` → Pixel `redeem 200` → one-time claim (`PAIRED` → `CLAIMED`) → negative cases (`404` invalid, `403` cross-workspace, `409` expired, `409` replay) → `Cancel` keeps paired → confirmed `revoke 200` → revoked token `401` → repeat revoke `200`. Backend regression: `76 passed, 1 warning`. Camera QR scanner, paired-token phone-approved agent resume, and hosted PR CI remain separate open gates (`PK-08` NOT declared complete).
+
+- 2026-12-23 — v1.12 (PK-08G Revoked Header Proof + Live Timeout Fail-Closed): **`PARTIAL_BLOCKED`**. Phase 1 proved exact `X-Aixion-Agent-Id` + `X-Aixion-Agent-Token` revocation (`401`, audit `token_revoked_or_missing`) distinct from `missing_credentials`. Phase 2 ran real paired `agy 1.6.2` (`agent_2303fa5b6c3d`, `conversation_id: 06f74ec5...`, `approval_0c5e0f2c7702`), which expired after 300 s fail-closed with marker absent. Human Pixel `Approve` tap for same-session resume remains pending.
