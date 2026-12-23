@@ -1,0 +1,30 @@
+{
+  "milestone": "A3_STAGE1_ASSESSMENT",
+  "blueprint_version": "v1.32",
+  "date_utc": "2026-12-23",
+  "a3_stage1_status": "PASS_ASSESSED",
+  "starting_head": "d090dc073302706f093e592944fa97a5aa7daf5d",
+  "ui_branch_sha": "f4dda59ebbbbf673e3d3b3465a9da4a454c72242",
+  "bridge_branch_sha": "bfaf5a0123583762bc1b8ee8aaf35446c4054916",
+  "bridge_on_origin": false,
+  "common_merge_base": "dfdbd7deb8d4cedb1ad4060846d811d9fb5f4a58",
+  "overlapping_files_count": 1,
+  "overlapping_files": [
+    "mobile/android/app/src/main/java/com/aixion/controltower/feature/connectors/ConnectorsScreen.kt"
+  ],
+  "build_scope_modified": false,
+  "bridge_allowed_in_build_scope": false,
+  "android_stage2a_can_proceed_independently": true,
+  "tests_performed": {
+    "bridge_unit_tests": "7 passed in 6.00s (read-only in poket-bridge-wt)",
+    "pairing_route_contract_check": "PASS (create/redeem/status match agent_pairing_routes.py)",
+    "three_way_diff_and_ancestry": "PASS"
+  },
+  "checks_not_run": [
+    "Android unit tests on UI branch (read-only Stage 1)",
+    "Clean-Mac unsigned .pkg build & install (bridge/ out of scope)",
+    "Pixel Fold unfolded screenshots (no app overwrite in Stage 1)"
+  ],
+  "protected_branches_untouched": true,
+  "paid_spend_usd": 0
+}

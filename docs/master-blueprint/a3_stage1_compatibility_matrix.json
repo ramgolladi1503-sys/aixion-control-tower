@@ -1,0 +1,146 @@
+{
+  "milestone": "A3_STAGE1",
+  "blueprint_version": "v1.32",
+  "date_utc": "2026-12-23",
+  "status": "PASS_ASSESSED",
+  "baseline": {
+    "delivery_branch": "feat/poket-delivery-slice-v1",
+    "delivery_sha": "d090dc073302706f093e592944fa97a5aa7daf5d",
+    "ui_branch": "feat/poket-colorful-minimalism-ui",
+    "ui_sha": "f4dda59ebbbbf673e3d3b3465a9da4a454c72242",
+    "ui_on_origin": true,
+    "bridge_branch": "feat/poket-bridge-installer-v1",
+    "bridge_sha": "bfaf5a0123583762bc1b8ee8aaf35446c4054916",
+    "bridge_on_origin": false,
+    "common_merge_base": "dfdbd7deb8d4cedb1ad4060846d811d9fb5f4a58"
+  },
+  "overlaps": {
+    "ui_and_delivery": [
+      "mobile/android/app/src/main/java/com/aixion/controltower/feature/connectors/ConnectorsScreen.kt"
+    ],
+    "bridge_and_delivery": [],
+    "ui_and_bridge": []
+  },
+  "areas": [
+    {
+      "area": "Android Home",
+      "delivery_status": "V4 functional, A1 cellular verified",
+      "incoming_changes": "UI: HomeScreen.kt, ColorfulWaveBackdrop.kt, TowerSurface.kt, Color.kt, Theme.kt",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "Cherry-pick UI styling commits on Stage 2A branch",
+      "tests_needed": "TowerPaletteContrastTest, unit suite, Pixel folded & unfolded Home screenshot",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering (Stage 2A authorized)"
+    },
+    {
+      "area": "Approvals / Detail",
+      "delivery_status": "A1 deep-link & Approve verified",
+      "incoming_changes": "UI: ApprovalDetailScreen.kt (visual only)",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "Cherry-pick; verify long content scroll + action bar visibility",
+      "tests_needed": "ApprovalDetailScreen unit/UI tests + real Pixel approval screenshot",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering (Stage 2A authorized)"
+    },
+    {
+      "area": "Projects & Discovery",
+      "delivery_status": "PK-10C..10F verified (ACTIVE vs CONFIRMED, Codex metadata)",
+      "incoming_changes": "None directly; inherits Theme/Color tokens",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "Keep delivery implementation intact; verify contrast under DarkTowerPalette",
+      "tests_needed": "Pixel folded & unfolded Projects + expanded session card screenshot",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering (Stage 2A authorized)"
+    },
+    {
+      "area": "Activity / Handoffs",
+      "delivery_status": "PK-09C verified Accept/Reject handoff review",
+      "incoming_changes": "None directly; inherits Theme/Color tokens",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "Keep delivery implementation intact; verify contrast under new theme",
+      "tests_needed": "Handoff review unit test + Pixel screenshot",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering (Stage 2A authorized)"
+    },
+    {
+      "area": "Connect / QR Pairing",
+      "delivery_status": "PK-08H native QR scan + revoke verified (+172 lines in ConnectorsScreen.kt)",
+      "incoming_changes": "UI: ConnectorsScreen.kt (+2/-2 stale badge strings)",
+      "api_data_model_conflicts": "Stale badge text '(pairing pending)' and old CLI version labels",
+      "recommended_technique": "Keep 100% of delivery ConnectorsScreen.kt logic; update badge copy & version labels",
+      "tests_needed": "PairingFlowController tests + real QR scan/redeem/replay/revoke on Pixel",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering (Stage 2A authorized)"
+    },
+    {
+      "area": "Authentication",
+      "delivery_status": "A1 cellular login & AuthScreen error differentiation verified",
+      "incoming_changes": "UI: AuthScreen.kt (visual only)",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "Cherry-pick visual styling; keep all AuthViewModel error messages untouched",
+      "tests_needed": "AuthViewModel tests + real cellular login on Pixel",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering (Stage 2A authorized)"
+    },
+    {
+      "area": "FCM Channels & Deep Links",
+      "delivery_status": "A1 PASS_VERIFIED (automatic inline dispatch, lock-screen banner, SystemUI tap)",
+      "incoming_changes": "None on UI or Bridge branches",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "No edits; re-verify after Stage 2A APK rebuild with -PAIXION_FIREBASE_CONFIG_ENABLED=true",
+      "tests_needed": "1 fresh cellular lock-screen FCM deep-link approval on unified APK",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Founder confirmation for final acceptance"
+    },
+    {
+      "area": "Approval Fingerprints & 409",
+      "delivery_status": "A1 PASS_VERIFIED (replay/conflicting/stale-fp 409)",
+      "incoming_changes": "None",
+      "api_data_model_conflicts": "None",
+      "recommended_technique": "Preserve verbatim",
+      "tests_needed": "Regression check during unified acceptance",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering"
+    },
+    {
+      "area": "Antigravity & Codex Hooks",
+      "delivery_status": "A1 PASS_VERIFIED (agy resume + Codex 0.180.0 8s timeout deny)",
+      "incoming_changes": "Bridge poket_bridge.py _default_hook_command() assumes <workspace>/integrations/ and plain python3",
+      "api_data_model_conflicts": "Standalone Bridge install needs bundled hook scripts + SSL_CERT_FILE=/etc/ssl/cert.pem",
+      "recommended_technique": "Bundle integrations hooks + CA env in Stage 2B after bridge/ approval",
+      "tests_needed": "Clean-Mac hook install (with --consent + backup), approve, timeout, uninstall restore",
+      "allowed_under_current_build_scope": false,
+      "gate_owner": "Founder (requires bridge/ scope amendment)"
+    },
+    {
+      "area": "PostgreSQL Pairing",
+      "delivery_status": "A2 PASS_VERIFIED (pg_0041_agent_pairing_codes, FOR UPDATE, 390/390)",
+      "incoming_changes": "Bridge PAIRING_CONTRACT matches exact backend routes",
+      "api_data_model_conflicts": "None on route names",
+      "recommended_technique": "Preserve backend routes verbatim",
+      "tests_needed": "Bridge pairing smoke test against disposable staging backend",
+      "allowed_under_current_build_scope": true,
+      "gate_owner": "Engineering"
+    },
+    {
+      "area": "Mac Bridge Install/Start/Stop/Uninstall",
+      "delivery_status": "Not on delivery branch; local-only bfaf5a0 (7/7 unit tests pass)",
+      "incoming_changes": "6 new files under bridge/",
+      "api_data_model_conflicts": "build_dev_pkg.sh omits bundled Python runtime and hook scripts",
+      "recommended_technique": "Amend docs/build-scope.json first, push bfaf5a0 to origin, integrate in Stage 2B",
+      "tests_needed": "Unsigned dev .pkg build, clean install, QR pair, real approval, clean uninstall",
+      "allowed_under_current_build_scope": false,
+      "gate_owner": "Founder (requires bridge/ scope amendment)"
+    },
+    {
+      "area": "Configuration & Build Scope",
+      "delivery_status": "docs/build-scope.json allows backend/, integrations/, mobile/android/, desktop/companion/",
+      "incoming_changes": "None proposed to be applied yet",
+      "api_data_model_conflicts": "bridge/ root absent from allowed_roots",
+      "recommended_technique": "Separate explicit owner amendment for bridge/ only",
+      "tests_needed": "Governance check confirming protected branches untouched",
+      "allowed_under_current_build_scope": false,
+      "gate_owner": "Founder"
+    }
+  ]
+}
