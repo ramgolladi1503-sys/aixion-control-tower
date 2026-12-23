@@ -1,0 +1,42 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.8-pk08b",
+  "branch": "feat/poket-delivery-slice-v1",
+  "baseline_commit": "e850929813efd5446ca1b5d68d4b1b2065b6a104",
+  "exit_gate_verdict": "PARTIAL_BLOCKED",
+  "live_packet_consumption": {
+    "status": "PASS_READONLY_ACK_AND_DEDUP",
+    "task_id": "task_pk08b_agy_live_01",
+    "provider": "ANTIGRAVITY",
+    "provider_version": "1.6.2",
+    "launch_mode": "agy_cli_json_readonly",
+    "packet_hash": "sha256:f615fb258e3fc15ca6f0cafa070dd3d72092c9b81111a3e620e0bd1a2df20dc7",
+    "session_id": "850eab43-219e-4bba-9206-f1d9168cf5cd",
+    "first_outcome": "ACKNOWLEDGED",
+    "duplicate_outcome": "DUPLICATE_IGNORED",
+    "total_provider_invocations": 1,
+    "persisted_event_type": "context_packet.acknowledged",
+    "duration_seconds": 13
+  },
+  "github_actions_blocker": {
+    "run_id": 51202718775,
+    "check_run_id": 158149536430,
+    "pr_head_sha": "7d55a10fea728399e987ad98e2ac4bfe47057188",
+    "conclusion": "failure",
+    "steps_count": 0,
+    "annotation_message": "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
+  },
+  "capability_status_delta": {
+    "PK-06": "IMPLEMENTED_UNVERIFIED",
+    "PK-07": "IMPLEMENTED_UNVERIFIED",
+    "PK-08": "PARTIAL_BLOCKED"
+  },
+  "safeguards_verified": {
+    "no_fake_ack": true,
+    "no_fake_green_ci": true,
+    "no_self_approval": true,
+    "no_billing_changes": true,
+    "sandbox_preserved": true,
+    "live_b04_touched": false
+  }
+}
