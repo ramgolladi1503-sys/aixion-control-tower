@@ -1,0 +1,45 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-24-v1.28-a2",
+  "a2_status": "PASS_CORE_POSTGRES_WITH_FIXTURE_AND_PAIRING_GAPS",
+  "a1_status_kept_open": "PARTIAL_BLOCKED",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "84765ec60a20771e3ec66bef6da9da262a147813",
+  "postgres": {
+    "version": "17.11 (Homebrew)",
+    "disposable_port": 55432,
+    "database": "poket_a2_test",
+    "cleaned_up": true
+  },
+  "results": {
+    "batch_1_core": { "passed": 148, "failed": 18, "skipped": 0, "duration_seconds": 126.71 },
+    "batch_2_auth_audit_ops_trust": { "passed": 224, "failed": 0, "skipped": 0, "duration_seconds": 70.24 },
+    "total_passed": 372,
+    "total_failed": 18,
+    "total_skipped": 0,
+    "real_pg_defects": 0,
+    "failure_root_cause": "PRE_EXISTING_FIXTURE_DRIFT_MISSING_LEGACY_MODE_FOR_SCOPE_CONTRACT"
+  },
+  "failed_files": {
+    "test_postgres_codex_installed_hook.py": 4,
+    "test_postgres_antigravity_installed_hook.py": 8,
+    "test_postgres_codex_revocation_process.py": 1,
+    "test_postgres_approval_route_flow.py": 5
+  },
+  "architectural_gaps_found": [
+    "agent_pairing_codes table in backend/app/agent_pairing_routes.py is SQLite-only (PostgreSQL migration/repository not yet implemented)"
+  ],
+  "approved_sequence": [
+    "A2 PostgreSQL verification (complete with documented gaps)",
+    "A1 completion (OPEN — FCM lock-screen + Codex cellular timeout)",
+    "A3 Android UI and Bridge integration",
+    "Unified product acceptance"
+  ],
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "live_b04_untouched": true,
+    "default_port_5432_untouched": true,
+    "secrets_committed": false
+  }
+}
