@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -49,6 +50,7 @@ import androidx.compose.ui.platform.LocalAutofillTree
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -120,8 +122,9 @@ internal fun AuthFormViewport(content: @Composable () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = viewportHeight)
-                    .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.lg),
-                contentAlignment = Alignment.Center
+                    .statusBarsPadding()
+                    .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.md),
+                contentAlignment = Alignment.TopCenter
             ) {
                 content()
             }
@@ -269,10 +272,23 @@ internal fun AuthFormContent(
                         .testTag("auth-form-content"),
                     verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
                 ) {
-                    PoketLoginBrandHeader(compact = compactBrand)
-                    if (showHero && !registrationExpanded && !verificationStarted) {
-                        PoketApprovalHero()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        PoketLoginBrandHeader(
+                            modifier = Modifier.weight(1f),
+                            compact = compactBrand
+                        )
+                        if (showHero && !registrationExpanded && !verificationStarted) {
+                            PoketApprovalHero(
+                                compact = true,
+                                modifier = Modifier.padding(start = TowerSpacing.sm)
+                            )
+                        }
                     }
+                    Spacer(modifier = Modifier.height(TowerSpacing.lg))
                     Text(
                         text = when {
                             state.verificationRequired -> "Verify your email"
@@ -405,9 +421,12 @@ internal fun AuthFormContent(
                     text = it,
                     color = if (isErrorMessage) palette.danger else palette.brand,
                     fontSize = 14.sp,
-                    modifier = Modifier.semantics {
-                        liveRegion = if (isErrorMessage) LiveRegionMode.Assertive else LiveRegionMode.Polite
-                    }
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            liveRegion = if (isErrorMessage) LiveRegionMode.Assertive else LiveRegionMode.Polite
+                        }
                 )
             }
 
@@ -629,7 +648,16 @@ internal fun isAuthErrorMessage(message: String?): Boolean {
         normalized.startsWith("verification failed:") ||
         normalized.startsWith("resend failed:") ||
         normalized.startsWith("privacy request failed:") ||
-        normalized.startsWith("session expired or invalid.")
+        normalized.startsWith("session expired or invalid.") ||
+        normalized.startsWith("incorrect email or password") ||
+        normalized.startsWith("your session expired") ||
+        normalized.startsWith("no internet connection") ||
+        normalized.startsWith("unable to connect") ||
+        normalized.startsWith("too many attempts") ||
+        normalized.startsWith("sync failed") ||
+        normalized.startsWith("could not ") ||
+        normalized.contains("invalid login") ||
+        normalized.contains("failed.")
 }
 
 @Composable

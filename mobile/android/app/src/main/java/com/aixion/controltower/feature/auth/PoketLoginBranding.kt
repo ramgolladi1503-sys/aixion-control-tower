@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -159,49 +160,52 @@ fun PoketLoginBrandHeader(
  */
 @Composable
 fun PoketApprovalHero(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
 ) {
+    val heroWidth = if (compact) 144.dp else 300.dp
+    val heroHeight = if (compact) 86.dp else 148.dp
     Box(
         modifier = modifier
-            .fillMaxWidth()
-            .height(148.dp)
+            .width(heroWidth)
+            .height(heroHeight)
             .testTag("poket-approval-hero")
             .clearAndSetSemantics {
                 contentDescription = "Decorative illustration of stacked AI approval cards"
             },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopEnd
     ) {
         Canvas(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(148.dp)
+                .width(heroWidth)
+                .height(heroHeight)
         ) {
-            val sx = size.width / 900f
+            val sx = size.width / 700f
             val sy = size.height / 360f
             val s = minOf(sx, sy)
-            val offsetX = (size.width - 900f * s) / 2f
-            val offsetY = (size.height - 360f * s) / 2f
+            val offsetX = size.width - 680f * s
+            val offsetY = 4f * s
 
             val edgeBrush = Brush.linearGradient(
                 colors = listOf(
-                    ColorfulMinimalismColors.sky.copy(alpha = 0.72f),
-                    ColorfulMinimalismColors.violet.copy(alpha = 0.65f),
-                    ColorfulMinimalismColors.mint.copy(alpha = 0.72f)
+                    ColorfulMinimalismColors.sky.copy(alpha = 0.78f),
+                    ColorfulMinimalismColors.violet.copy(alpha = 0.70f),
+                    ColorfulMinimalismColors.mint.copy(alpha = 0.78f)
                 )
             )
             val glassBrush = Brush.linearGradient(
                 colors = listOf(
                     Color.White.copy(alpha = 0.08f),
-                    ColorfulMinimalismColors.iris.copy(alpha = 0.09f)
+                    ColorfulMinimalismColors.iris.copy(alpha = 0.10f)
                 )
             )
 
-            translate(left = offsetX + 100f * s, top = offsetY + 8f * s) {
+            translate(left = offsetX, top = offsetY) {
                 rotate(degrees = -5f, pivot = Offset(340f * s, 175f * s)) {
                     val cards = listOf(
-                        Triple(150f, 34f, 410f),
-                        Triple(195f, 82f, 410f),
-                        Triple(240f, 130f, 410f)
+                        Triple(90f, 30f, 410f),
+                        Triple(140f, 80f, 410f),
+                        Triple(190f, 130f, 410f)
                     )
                     cards.forEach { (cx, cy, cw) ->
                         drawRoundRect(
@@ -215,11 +219,11 @@ fun PoketApprovalHero(
                             topLeft = Offset(cx * s, cy * s),
                             size = Size(cw * s, 185f * s),
                             cornerRadius = CornerRadius(20f * s, 20f * s),
-                            style = Stroke(width = 3.2f * s)
+                            style = Stroke(width = 4.0f * s)
                         )
                     }
 
-                    val checkStroke = Stroke(width = 5.5f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    val checkStroke = Stroke(width = 6.5f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
                     val rows = listOf(
                         Pair(178f, 195f),
                         Pair(226f, 150f),
@@ -227,15 +231,15 @@ fun PoketApprovalHero(
                     )
                     rows.forEach { (ry, barWidth) ->
                         drawCircle(
-                            color = ColorfulMinimalismColors.sky.copy(alpha = 0.85f),
+                            color = ColorfulMinimalismColors.sky.copy(alpha = 0.90f),
                             radius = 12f * s,
-                            center = Offset(290f * s, ry * s),
-                            style = Stroke(width = 4.2f * s)
+                            center = Offset(240f * s, ry * s),
+                            style = Stroke(width = 4.8f * s)
                         )
                         val check = Path().apply {
-                            moveTo(283f * s, ry * s)
-                            lineTo(289f * s, (ry + 5.5f) * s)
-                            lineTo(299f * s, (ry - 6f) * s)
+                            moveTo(233f * s, ry * s)
+                            lineTo(239f * s, (ry + 5.5f) * s)
+                            lineTo(249f * s, (ry - 6f) * s)
                         }
                         drawPath(
                             path = check,
@@ -243,8 +247,8 @@ fun PoketApprovalHero(
                             style = checkStroke
                         )
                         drawRoundRect(
-                            color = ColorfulMinimalismColors.textPrimary.copy(alpha = 0.36f),
-                            topLeft = Offset(320f * s, (ry - 5f) * s),
+                            color = ColorfulMinimalismColors.textPrimary.copy(alpha = 0.38f),
+                            topLeft = Offset(270f * s, (ry - 5f) * s),
                             size = Size(barWidth * s, 10f * s),
                             cornerRadius = CornerRadius(5f * s, 5f * s)
                         )
