@@ -1,0 +1,68 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.18-pk09d",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "d75b1f65feb5ae26b49e1b27827f08f7a387f073",
+  "codex_cli_version": "0.167.0",
+  "pk09d_status": "PASS_LIVE_CODEX_NATIVE_PERMISSION",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "trigger_reconnaissance": {
+    "non_interactive_exec_workspace_write_tmp": "EXECUTED_WITHOUT_PERMISSION_REQUEST",
+    "interactive_pty_workspace_write_on_request_enable_hooks": "EMITTED_PERMISSION_REQUEST",
+    "has_tool_use_id": false,
+    "pre_tool_use_used": false,
+    "scope_contract_legacy_mode_required": true
+  },
+  "live_scenarios": {
+    "device": "Pixel 10 Pro Fold (61191FDCG000KZ)",
+    "isolated_backend": "127.0.0.1:18088",
+    "agent_id": "agent_pk09d_211c28f8",
+    "adb_tap_used": false,
+    "approve": {
+      "approval_id": "approval_88830267f2cc",
+      "session_id": "01a2a27a-303f-7ef2-9971-e473920b83e3",
+      "turn_id": "01a2a27a-34fd-70f3-bbe0-ef77c1e82ee1",
+      "correlation_id": "eb3d05519be45149",
+      "decision_http": 200,
+      "consume_http": 200,
+      "hook_decision": "allow",
+      "marker_created": true,
+      "replay_conflict_http": 409
+    },
+    "deny": {
+      "approval_id": "approval_f5346a748a27",
+      "session_id": "01a2a27b-918d-7393-8eeb-25c6a1efabc9",
+      "turn_id": "01a2a27b-95c3-77a1-ba99-2a5e96047b24",
+      "correlation_id": "9d7ce1ab87516066",
+      "decision_http": 200,
+      "hook_decision": "deny",
+      "marker_created": false,
+      "replay_conflict_http": 409
+    },
+    "timeout": {
+      "status": "UNTRIGGERED_NO_MARKER",
+      "duration_seconds": 55.02,
+      "marker_created": false
+    },
+    "revocation": {
+      "revoke_http": 200,
+      "post_revoke_auth_http": 401,
+      "detail": "External agent token is revoked or not configured"
+    }
+  },
+  "backend_regressions": {
+    "passed": 67,
+    "skipped": 24,
+    "warnings": 1,
+    "duration_seconds": 1.61
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "adb_reverse_cleaned_up": true,
+    "isolated_backend_stopped": true,
+    "temp_token_and_hook_deleted": true,
+    "global_configs_untouched": true,
+    "secrets_committed": false
+  }
+}
