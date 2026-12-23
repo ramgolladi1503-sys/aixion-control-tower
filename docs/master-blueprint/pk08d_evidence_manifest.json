@@ -1,0 +1,35 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.9-pk08d",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "2fc85b589683fcb1b44ec2d24f3ef92d57b0aaf9",
+  "pk08d_status": "PASS_BOUNDED_SLICE",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "chosen_candidate": "CANDIDATE_B_GOVERNED_TASK_RUNNER",
+  "local_pytest": {
+    "passed": 76,
+    "failed": 0,
+    "warnings": 1,
+    "duration_seconds": 3.26
+  },
+  "live_agy_proof": {
+    "provider": "ANTIGRAVITY",
+    "provider_version": "1.6.2",
+    "task_id": "task_pk08d_agy_live_01",
+    "session_id": "478247ac-e10a-4d8d-a94f-ebc57bc23d4d",
+    "packet_hash": "sha256:9051132500eb62e0121635f310bfa3f124eeaa37ada72c4703caaa5fba709304",
+    "stale_hash_outcome": "PACKET_HASH_MISMATCH",
+    "deny_outcome": "DENIED_BLOCKED",
+    "action_executed": false,
+    "marker_exists": false,
+    "duration_seconds": 13
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "billing_changed": false,
+    "self_hosted_runner_installed": false,
+    "live_b04_touched": false,
+    "secrets_committed": false
+  }
+}

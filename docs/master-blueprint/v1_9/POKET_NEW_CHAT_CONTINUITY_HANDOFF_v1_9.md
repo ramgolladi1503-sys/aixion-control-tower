@@ -1,0 +1,90 @@
+# POKET — NEW CHAT CONTINUITY HANDOFF
+
+**Snapshot:** 2026-12-23 · **Authority:** Poket Master Product & Architecture Blueprint v1.4 + Status Register v1.4.  
+**Purpose:** Resume work in a new ChatGPT conversation without losing scope, evidence standards, sequencing, or working style.
+
+## Start-of-chat instruction (paste into a new chat)
+
+> Continue my **Poket / AixionLab AI Workforce Control Tower** project. Treat the attached **Poket Master Product & Architecture Blueprint v1.4** and **Status Register v1.4** as the authoritative project baseline, and this handoff as the latest conversational context. Preserve existing architecture pages; append dated change/acceptance pages rather than rewriting them. Reconcile every new Antigravity report with the register and only advance statuses supported by evidence. Distinguish reported results from independently inspected results. Provide all implementation prompts as downloadable `.md` files. Do not start deferred work or authorize production changes without my explicit approval. **Our active next gate is Stage D: GitHub event reconciliation and governed acceptance.** First tell me where we stand, what is blocked, and the next bounded action; do not restart the project.
+
+## Product and architecture
+
+Poket is a mobile-first, governed AI workforce orchestration platform, not merely a remote approval app. Android handles remote approvals, notifications, quick monitoring and control. A browser-based React/TypeScript desktop dashboard will provide project portfolio, Jira-style boards, documentation, GitHub, QA, agents, release readiness, and analytics, but is **planned/deferred** until authoritative APIs and lifecycle integration pass. Both use one backend and data model. A headless Mac/Windows Bridge, distributed eventually through signed installer, integrates providers (Claude, Codex, Antigravity) with explicit capabilities and native-security safeguards. Single-provider delivery must work before multi-provider delivery; then four-pod orchestration and eventual scaling. GitHub App integration, shared project authority/context packets, governed story lifecycle and human approval are core.
+
+## Working rules
+
+1. Master blueprint is append-only. Do not disturb original architecture pages. Add numbered appendices and dated evidence/change logs; keep status register in sync.
+2. Use statuses: PLANNED, IN_PROGRESS, IMPLEMENTED_UNVERIFIED, VERIFIED_IMPLEMENTED, BLOCKED (and specific acceptance qualifiers). Passing unit tests alone is not live acceptance.
+3. Capture exact branch, commit, test command/results, evidence files, unresolved defects, owner approvals, and next gate.
+4. Keep protected `main`, `integ/b04-v4-remote`, `docs/build-scope.json`, live B04, DNS and global provider configs unchanged without explicit authorization. Use isolated worktrees and fail-closed behavior.
+5. Every prompt for Antigravity/Codex must be delivered as a downloadable `.md` file, not only chat text.
+6. Be candid and challenge unsupported completion claims. Avoid drifting into deferred features.
+7. Never assume the assistant can access the user's local Mac, file:// paths, private GitHub repo or live infrastructure without actual tools/evidence.
+
+## Verified/reported development history
+
+- **B04**: Reported real cellular remote approvals, FCM lock-screen notification and safe fingerprint decisions; protected integration branch. Previous backend 81/81 and Android 208/208 test reports.
+- **Bridge**: `feat/poket-bridge-installer-v1`, commit `bfaf5a0`; 7/7 tests, unsigned dev macOS `.pkg`; clean-machine runtime/pairing, signing/notarization, and public distribution NOT accepted.
+- **Android Colorful Minimalism**: `feat/poket-colorful-minimalism-ui`; Pixel 10 Pro Fold LTE screenshot evidence reported, FCM-enabled debug APK, Connect copy corrected at `f4dda59`; full approval-detail UX acceptance still needed.
+- **Delivery foundation**: `feat/poket-delivery-slice-v1`, initial `8f12992`; `github_app.py`, `context_packet.py`, `story_lifecycle.py`; state transitions Backlog → Ready → Assigned → Development → Code Review/CI → QA → UAT → Done; SHA-bound human decision and separate release gate. Foundation is not yet fully live accepted.
+- **Stage A**: `c218a335`; durable SQLite delivery persistence and feature-flagged webhook routes, 69 passing tests reported; PostgreSQL multi-worker adapter outstanding.
+- **Stage C**: `ee88dc795a0b77fa56d01968bcc28a841b359d2c`; sandbox repo `ramgolladi1503-sys/poket-sandbox-test`, App `poket-sandbox-dev-20261223`, installation ID `196309567`; isolated temporary staging tunnel; 6 genuine HMAC-verified webhook deliveries; replay returned `DUPLICATE_IGNORED`; invalid signature returned HTTP 401. Real CI `check_run` concluded **failure** at SHA `6ddf206f46e04c4317f72e8609efd77d0e6743e6`.
+- **Stage C finding**: Repo-wide `last_event_at` incorrectly treated a valid `pull_request` event as stale after a `push` event, leaving PR refs empty. Stage C is **PASS_LIVE_READ_ONLY_WEBHOOKS_WITH_ONE_FINDING**, not end-to-end delivery acceptance. Temporary staging server/tunnel stopped; sandbox GitHub resources may still exist. Do not assume teardown.
+
+## CURRENT ACTIVE WORK — Stage D
+
+Correct stale-event reconciliation (separate event-family clocks or a more robust event-specific monotonic ordering model); test real PR reconciliation, failed CI blocking, SHA-bound human decision invalidation after new commits, and context/lifecycle evidence continuity. Use the existing Stage D prompt as a starting point and check the latest Antigravity response before proposing additional work. Preserve signed webhook verification, idempotency, isolation, and read-only scope. Record sanitized evidence. Do not mark PK-05/06/07 VERIFIED until their respective live acceptance gates pass.
+
+## Deferred roadmap
+
+1. Stage D acceptance and close GitHub defects.
+2. End-to-end single-provider delivery pilot.
+3. Multi-provider handoffs (Claude requirements/QA, Antigravity architecture, Codex implementation), including defect routing.
+4. Desktop web dashboard (React/TypeScript, `package.json`, portfolio/board/docs/workforce/GitHub/evidence), built on real shared APIs; no fake metrics.
+5. Four-pod and larger workforce scheduling, production-grade installers, multi-tenant rollout and release hardening according to gates.
+
+## Files to attach to a new chat
+
+- `Poket_Master_Product_Architecture_v1_4_AppendOnly.docx` (or PDF)
+- `POKET_MASTER_BLUEPRINT_STATUS_REGISTER_v1_4.md`
+- This `POKET_NEW_CHAT_CONTINUITY_HANDOFF.md`
+- Latest Antigravity checkpoint/report and latest Stage D evidence/prompt, if newer than this snapshot.
+
+**On every future checkpoint:** append a dated update to the blueprint, update status register, and refresh this handoff's 'CURRENT ACTIVE WORK' section. Never silently overwrite the baseline or claim that chat memory alone provides complete continuity.
+
+
+## 2026-12-23 — v1.5 continuity addendum (append-only)
+- Stage D `PASS_STAGE_D` reported at `91d23dc2690bfc37e46143fbe7c9e5fd2a931114`; bounded live PR reconciliation, failing check, SHA guard and `DONE != RELEASED` evidence. Not independently reverified.
+- **ACTIVE NEXT WORK: PK-08 single-provider story pilot, user authorized start.** Provider must consume an actual Poket-issued versioned TaskContextPacket, fix sandbox PR #1 failing CI, demonstrate passing Actions on new SHA, label self-review non-independent, and obtain SHA-bound human acceptance without release.
+- Do not claim PK-08 done from a prompt or simulated agent. Do not touch production, B04, protected branches, global configs, or widen GitHub permissions. Sandbox remains preserved.
+- Master sources now blueprint v1.5, status register v1.5, this handoff v1.5. At each subsequent checkpoint append to all three; keep architecture original sections 1–14 untouched.
+
+## 2026-12-23 — v1.6 CURRENT ACTIVE WORK (supersedes prior active-work snapshots)
+
+## 2026-12-23 — v1.6 PK-08 preflight: BLOCKED_PROVIDER_CONSUMPTION (Antigravity-reported)
+- Branch `feat/poket-delivery-slice-v1`; report commit `a557e1d654c2e93be044c33bec964b1d035c09db`. PR #1 open at SHA `7d55a10fea728399e987ad98e2ac4bfe47057188`.
+- Provider executables reported installed: `codex-cli 0.167.0`, `agy 1.6.2`. Existing provider integrations implement permission hooks, but reported search found no `TaskContextPacket` or `packet_hash` handling. No verified `{task_id,session_id,packet_hash}` acknowledgement or real packet consumption.
+- Actions run `51202718775`, job `158149536430`, failed with `steps: []` before workflow execution. Do not interpret as application test failure or CI pass; investigate runner/account eligibility separately.
+- Check-run storage keyed by `name` risks overwriting distinct checks; harden identity using `(check_run.id, head_sha)` with appropriate attempt/run metadata, preserving ordering and deduplication.
+- **PK-08:** `PARTIAL_BLOCKED / BLOCKED_PROVIDER_CONSUMPTION`. **PK-06:** persisted context implemented but provider consumption unverified. **PK-05:** Stage D bounded pass reported; full passing CI story not demonstrated. **PK-07:** end-to-end agent-driven lifecycle unverified. No promotion to VERIFIED_COMPLETE.
+- **Next bounded slice PK-08A:** local-only context adapter supporting validated persisted packet, explicit provider capability checks, supervised session launch, durable binding/ack, redaction, permission preservation, cancellation/recovery and adversarial tests. Stage PK-08B live sandbox pilot only after PK-08A passes and existing approval boundaries are respected.
+- No protected branch, live B04, DNS, global provider configuration, production, permission expansion, or sandbox teardown authorization. Evidence user-supplied; not independently checked.
+
+
+## 2026-12-23 — v1.7 CURRENT ACTIVE WORK (supersedes previous active-work sections)
+- PK-08A locally implemented and 73/73 tests reportedly passed, commit `e850929813efd5446ca1b5d68d4b1b2065b6a104`, branch `feat/poket-delivery-slice-v1`. Adapter validates persisted TaskContextPacket hash, boundaries and acknowledgement; check-runs now keyed by run identity and SHA. Report only, not independently inspected.
+- PK-08B is next. Real provider packet consumption, durable genuine ack, passing GitHub Actions on actual new SHA, non-independent QA labeling and SHA-bound human decision remain UNPROVEN. Runner eligibility issue (`steps: []`) must be diagnosed.
+- Keep PK-08 PARTIAL_BLOCKED; do not advance PK-09, dashboard or pods. Preserve sandbox, B04, protected branches and production boundaries. Update blueprint/status/handoff append-only after next evidence.
+- Current master set: blueprint v1.7, status register v1.7, continuity handoff v1.7.
+
+
+## 2026-12-23 v1.8 continuation update (append-only)
+Latest user-supplied Antigravity report: PK-08B real agy 1.6.2 task packet receipt acknowledged with session ID, packet hash and persisted event; duplicate dispatch ignored. Report/evidence pushed as `52790159b41c47afe880eb582f63e929c5201f29` on `feat/poket-delivery-slice-v1` (reported, not independently verified). GitHub Actions run `51202718775` blocked by account payments/spending-limit annotation, not by workflow code. PK-08 remains PARTIAL_BLOCKED: need genuine passing CI and complete agent-driven story with SHA-bound human decision; DONE != RELEASED. User requires every future Antigravity prompt to audit and push all authorized code, evidence, and latest master books to GitHub, and verify remote branch SHA. Do not assume ChatGPT-generated v1.7 books are already on GitHub. Next action: GitHub billing owner action or approved runner alternative; then rerun sandbox CI and complete PK-08. Never bypass CI, human authority, protected branches or production boundaries.
+
+---
+
+## v1.9 Checkpoint — PK-08D Private-First Governed Task Runner (2026-12-23)
+- **Branch:** `feat/poket-delivery-slice-v1` (base `2fc85b589683fcb1b44ec2d24f3ef92d57b0aaf9`).
+- **Delivered:** `integrations/governed_task_runner.py` + `backend/tests/test_governed_task_runner.py` (`76/76` green locally) + live `agy 1.6.2` negative lifecycle proof (`478247ac-e10a-4d8d-a94f-ebc57bc23d4d`).
+- **DOCX note:** Original `Poket_Master_Product_Architecture_v1_8_AppendOnly.docx` preserved untouched in `docs/master-blueprint/v1_8/`; not modified/re-rendered in this slice.
+- **PK-08 hosted CI status:** Remains `PARTIAL_BLOCKED` (separate from local `76/76` tests). All repositories remain **private**, $0 spend.
