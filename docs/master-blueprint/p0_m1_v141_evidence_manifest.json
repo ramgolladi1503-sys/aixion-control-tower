@@ -1,0 +1,57 @@
+{
+  "milestone": "P0-M1-V141",
+  "version": "v1.41",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "58c15f2d308d2a158e12116cff87b013fabc99b7",
+  "staging_endpoint": "https://staging-poket.aixionlab.com/",
+  "apk_package": "com.aixion.controltower.debug",
+  "apk_sha256": "401c4e4e0dffa91f6425d1c7bfc33a721ab70ed09b19a9f1276acbe17c31aff3",
+  "device": {
+    "model": "Pixel_10_Pro_Fold",
+    "fold_state": "FOLDED",
+    "physical_size": "1080x2364",
+    "wifi_during_test": 0,
+    "adb_reverse": []
+  },
+  "fcm": {
+    "project_id": "poket-control-tower",
+    "device_registrations": 1,
+    "notifications_sent": [
+      {
+        "id": "notification_8d69e53ccb21",
+        "approval_id": "approval_1e258426a820",
+        "push_status": "SENT",
+        "push_attempts": 1
+      },
+      {
+        "id": "notification_2cd2fd5ff7a6",
+        "approval_id": "approval_ce765e859d61",
+        "push_status": "SENT",
+        "push_attempts": 1
+      }
+    ]
+  },
+  "gates": {
+    "STAGING_HTTPS_HEALTH_TLS": "PASS",
+    "PROD_ISOLATION": "PASS",
+    "PIXEL_CELLULAR_LOGIN_401_200": "PASS",
+    "FCM_DEVICE_REGISTRATION": "PASS",
+    "AUTO_FCM_SENT": "PASS",
+    "DEEP_LINK_EXACT_APPROVAL": "PASS",
+    "FAIL_CLOSED_MISSING_IDS": "PASS",
+    "HUMAN_APPROVE_AND_RESUME": "BLOCKED_HTTP_409",
+    "PERSISTENT_PUBLIC_ENDPOINT": "PARTIAL_LIVE",
+    "A3_UNFOLDED_BRANDED_LOGIN": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "ux_defect_found": "ApprovalDetailScreen renders HTTP 409 Last Action banner at the top of the scroll view, invisible when user taps Approve at the bottom.",
+  "screenshots": [
+    "docs/evidence/p0-m1-v141/pixel_v141_folded_login_cellular.png",
+    "docs/evidence/p0-m1-v141/pixel_v141_login_401_red.png",
+    "docs/evidence/p0-m1-v141/pixel_v141_home_cellular.png",
+    "docs/evidence/p0-m1-v141/pixel_v141_decision_blocked.png",
+    "docs/evidence/p0-m1-v141/pixel_v141_after_approve_tap.png",
+    "docs/evidence/p0-m1-v141/pixel_v141_approve_top_banner.png"
+  ]
+}
