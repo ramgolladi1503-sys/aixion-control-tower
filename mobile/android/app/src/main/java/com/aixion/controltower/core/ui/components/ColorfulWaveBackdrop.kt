@@ -71,12 +71,12 @@ fun ColorfulWaveBackdrop(
             center = Offset(w * 0.14f, h * 0.78f)
         )
 
-        // Warm lower-right apricot bloom for balanced full-screen warmth.
+        // Cool lower-right sky/iris bloom for balanced full-screen depth.
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    ColorfulMinimalismColors.apricot.copy(alpha = 0.16f * clamped),
-                    ColorfulMinimalismColors.iris.copy(alpha = 0.08f * clamped),
+                    ColorfulMinimalismColors.sky.copy(alpha = 0.16f * clamped),
+                    ColorfulMinimalismColors.iris.copy(alpha = 0.10f * clamped),
                     Color.Transparent
                 ),
                 center = Offset(w * 0.90f, h * 0.72f),
@@ -136,8 +136,8 @@ fun ColorfulWaveBackdrop(
             )
         )
 
-        // Warm apricot highlight crest along the mid wave.
-        val apricotCrest = Path().apply {
+        // Luminous sky/cyan/lavender highlight crest along the mid wave.
+        val lowerCrest = Path().apply {
             moveTo(-w * 0.06f, h * 0.78f)
             cubicTo(
                 w * 0.30f, h * 0.58f,
@@ -146,12 +146,12 @@ fun ColorfulWaveBackdrop(
             )
         }
         drawPath(
-            path = apricotCrest,
+            path = lowerCrest,
             brush = Brush.horizontalGradient(
                 colors = listOf(
-                    ColorfulMinimalismColors.iris.copy(alpha = 0.32f * clamped),
-                    ColorfulMinimalismColors.cyan.copy(alpha = 0.40f * clamped),
-                    ColorfulMinimalismColors.apricot.copy(alpha = 0.48f * clamped)
+                    ColorfulMinimalismColors.iris.copy(alpha = 0.34f * clamped),
+                    ColorfulMinimalismColors.cyan.copy(alpha = 0.42f * clamped),
+                    ColorfulMinimalismColors.mint.copy(alpha = 0.46f * clamped)
                 )
             ),
             style = Stroke(width = 2.2f.dp.toPx(), cap = StrokeCap.Round)
@@ -200,7 +200,7 @@ fun ColorfulWaveAccentStrip(
                     ColorfulMinimalismColors.violet,
                     ColorfulMinimalismColors.cyan,
                     ColorfulMinimalismColors.mint,
-                    ColorfulMinimalismColors.apricot
+                    ColorfulMinimalismColors.sky
                 )
             )
         )

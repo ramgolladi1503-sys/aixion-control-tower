@@ -50,10 +50,12 @@ object ColorfulMinimalismColors {
     val outlineSoft = Color(0xFF202A47)
     val iris = Color(0xFF6D4AFF)
     val violet = Color(0xFF9B5CFF)
+    val lavender = Color(0xFFA78BFA)
     val cyan = Color(0xFF22D3EE)
+    val sky = Color(0xFF38BDF8)
+    val skyDeep = Color(0xFF0EA5E9)
     val mint = Color(0xFF2DD4BF)
-    val apricot = Color(0xFFFFB067)
-    val orange = Color(0xFFF97316)
+    val rose = Color(0xFFF472B6)
     val approve = Color(0xFF16A34A)
     val approveBright = Color(0xFF22C55E)
     val deny = Color(0xFFDC2626)
@@ -69,17 +71,17 @@ object PoketV4Colors {
     val background = ColorfulMinimalismColors.midnight
     val surface = ColorfulMinimalismColors.cardNavy
     val surfaceRaised = ColorfulMinimalismColors.cardNavyElevated
-    val accent = ColorfulMinimalismColors.apricot
-    val accentPressed = ColorfulMinimalismColors.orange
+    val accent = ColorfulMinimalismColors.sky
+    val accentPressed = ColorfulMinimalismColors.skyDeep
     val textPrimary = ColorfulMinimalismColors.textPrimary
     val textSecondary = ColorfulMinimalismColors.textSecondary
     val border = ColorfulMinimalismColors.outline
     val success = ColorfulMinimalismColors.approveBright
-    val warning = ColorfulMinimalismColors.apricot
+    val warning = ColorfulMinimalismColors.lavender
     val danger = ColorfulMinimalismColors.dangerText
 }
 
-/** Colorful Minimalism deep midnight navy palette with iris/cyan/apricot accents. */
+/** Colorful Minimalism deep midnight navy palette with iris/violet/cyan/sky accents. */
 internal val DarkTowerPalette = TowerPalette(
     canvas = ColorfulMinimalismColors.midnight,
     surface = ColorfulMinimalismColors.cardNavy,
@@ -90,10 +92,10 @@ internal val DarkTowerPalette = TowerPalette(
     // Keep disabled labels readable on #12192E/#18213B surfaces.
     inkDisabled = ColorfulMinimalismColors.textDisabled,
     line = ColorfulMinimalismColors.outline,
-    brand = ColorfulMinimalismColors.apricot,
+    brand = ColorfulMinimalismColors.sky,
     onBrand = ColorfulMinimalismColors.midnight,
     positive = ColorfulMinimalismColors.approveBright,
-    caution = ColorfulMinimalismColors.apricot,
+    caution = ColorfulMinimalismColors.lavender,
     danger = ColorfulMinimalismColors.dangerText,
     info = ColorfulMinimalismColors.cyan
 )
@@ -110,10 +112,10 @@ val TowerBorderSoft = ColorfulMinimalismColors.outlineSoft
 val TowerTextPrimary = ColorfulMinimalismColors.textPrimary
 val TowerTextMuted = ColorfulMinimalismColors.textSecondary
 val TowerTextSoft = ColorfulMinimalismColors.textDisabled
-val TowerAccent = ColorfulMinimalismColors.apricot
-val TowerAccentMuted = ColorfulMinimalismColors.orange
+val TowerAccent = ColorfulMinimalismColors.sky
+val TowerAccentMuted = ColorfulMinimalismColors.skyDeep
 val RiskLow = ColorfulMinimalismColors.approveBright
-val RiskMedium = ColorfulMinimalismColors.apricot
-val RiskHigh = ColorfulMinimalismColors.orange
+val RiskMedium = ColorfulMinimalismColors.lavender
+val RiskHigh = ColorfulMinimalismColors.rose
 val RiskCritical = ColorfulMinimalismColors.dangerText
 val RiskBlocked = ColorfulMinimalismColors.dangerText
