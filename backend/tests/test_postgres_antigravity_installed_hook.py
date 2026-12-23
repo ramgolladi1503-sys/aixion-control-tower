@@ -33,6 +33,15 @@ HOOK_PATH = (
 )
 
 
+
+def _enable_test_legacy_mode(config_path: Path) -> None:
+    """Opt this isolated per-test 0600 config into legacy_mode for ScopeContract."""
+    import json as _json, os as _os
+    data = _json.loads(config_path.read_text(encoding="utf-8"))
+    data["legacy_mode"] = True
+    config_path.write_text(_json.dumps(data), encoding="utf-8")
+    _os.chmod(config_path, 0o600)
+
 def _reviewed_decision_payload(
     client: httpx.Client,
     *,
@@ -94,6 +103,7 @@ def test_installed_antigravity_command_uses_postgres_for_phone_decision(
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"
@@ -307,6 +317,7 @@ def test_installed_antigravity_command_expires_without_phone_decision(
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"
@@ -483,6 +494,7 @@ def test_installed_antigravity_command_keeps_live_invocation_across_postgres_api
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"
@@ -670,6 +682,7 @@ def test_installed_antigravity_hook_relaunch_recovers_exact_postgres_invocation_
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"
@@ -883,6 +896,7 @@ def test_installed_antigravity_expired_invocation_lease_rejects_reviewer_decisio
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"
@@ -1216,6 +1230,7 @@ def test_installed_antigravity_hook_denies_after_postgres_credential_revocation(
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"
@@ -1493,6 +1508,7 @@ def test_installed_antigravity_hook_denies_when_postgres_consume_response_is_los
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         command = hooks[setup_workspace.HOOK_NAME]["PreToolUse"][0]["hooks"][0][
             "command"

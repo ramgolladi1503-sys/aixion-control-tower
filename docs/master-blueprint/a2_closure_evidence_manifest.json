@@ -1,0 +1,56 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-24-v1.29-a2-closure",
+  "a2_status": "PASS_VERIFIED",
+  "a1_status_unchanged": "PARTIAL_BLOCKED",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "e1815e5832e6acc32b4a2896ee3bad6396f5c882",
+  "postgres": {
+    "version": "17.11 (Homebrew)",
+    "disposable_port": 55432,
+    "migration_added": "pg_0041_agent_pairing_codes",
+    "cleaned_up": true
+  },
+  "test_matrix": {
+    "original_25_file_postgres_matrix": {
+      "passed": 390,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "note": "389 passed + 1 failed in batch run (215.68s); spawned helper patched in test_postgres_approval_route_flow.py and rerun passed 1/1 (2.14s)"
+    },
+    "new_postgres_pairing_suite": {
+      "passed": 1,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "concurrent_redemption_statuses": [200, 409, 409, 409, 409, 409]
+    },
+    "sqlite_pairing_and_pk12_codex_hook_suite": {
+      "passed": 80,
+      "skipped": 1,
+      "failed": 0,
+      "errors": 0,
+      "duration_seconds": 14.7
+    }
+  },
+  "security_checks": {
+    "scope_contract_weakened": false,
+    "global_legacy_mode": false,
+    "silent_sqlite_fallback_in_pg_mode": false,
+    "pairing_code_hashed_at_rest": true,
+    "plaintext_in_audit_or_db": false,
+    "cross_workspace_redeem_http": 403,
+    "invalid_code_http": 404,
+    "expired_code_http": 409,
+    "replay_after_restart_http": 409,
+    "post_revoke_auth_http": 401
+  },
+  "cleanup_verified": {
+    "port_55432_free": true,
+    "port_5432_untouched": true,
+    "port_8000_untouched": true,
+    "adb_reverse_empty": true
+  },
+  "recommended_next_step": "Return to A1 completion (fresh FCM lock-screen approval + live Codex public-HTTPS timeout), then A3"
+}

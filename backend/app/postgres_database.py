@@ -1869,6 +1869,26 @@ POSTGRES_MIGRATIONS = (
             "'approval_auth_agent_mcp_test_runs_connectors_email_task_notifications_delivery_rate_limits_invocation_leases_faults_legacy_audit_global_auth_quarantine_v15'))",
         ),
     ),
+    PostgresMigration(
+        migration_id="pg_0041_agent_pairing_codes",
+        name="Durable PostgreSQL storage for hashed single-use agent pairing codes",
+        statements=(
+            """
+            CREATE TABLE IF NOT EXISTS agent_pairing_codes (
+                pairing_id TEXT PRIMARY KEY,
+                workspace_id TEXT NOT NULL REFERENCES workspaces(workspace_id) ON DELETE RESTRICT,
+                code_hash TEXT NOT NULL UNIQUE CHECK (length(code_hash) = 64),
+                created_by_user_id TEXT NOT NULL,
+                expires_at TIMESTAMPTZ NOT NULL,
+                used_at TIMESTAMPTZ,
+                credential_claimed BOOLEAN NOT NULL DEFAULT FALSE,
+                payload JSONB NOT NULL
+            )
+            """,
+            "CREATE INDEX IF NOT EXISTS idx_agent_pairing_codes_workspace_hash "
+            "ON agent_pairing_codes(workspace_id, code_hash)",
+        ),
+    ),
 )
 
 

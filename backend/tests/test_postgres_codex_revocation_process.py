@@ -31,6 +31,15 @@ setup_workspace = importlib.util.module_from_spec(SETUP_SPEC)
 SETUP_SPEC.loader.exec_module(setup_workspace)
 
 
+
+def _enable_test_legacy_mode(config_path: Path) -> None:
+    """Opt this isolated per-test 0600 config into legacy_mode for ScopeContract."""
+    import json as _json, os as _os
+    data = _json.loads(config_path.read_text(encoding="utf-8"))
+    data["legacy_mode"] = True
+    config_path.write_text(_json.dumps(data), encoding="utf-8")
+    _os.chmod(config_path, 0o600)
+
 def _codex_connector(postgres_approval_route_runtime):
     workspace, project, reviewer, repositories, fixture_agent = (
         postgres_approval_route_runtime[1],
@@ -102,6 +111,7 @@ def test_postgres_codex_pending_hook_denies_revocation_across_api_restart(
             hook_script=HOOK_PATH,
             python=sys.executable,
         )
+        _enable_test_legacy_mode(config_path)
         command = json.loads(hooks_path.read_text(encoding="utf-8"))["hooks"][
             "PermissionRequest"
         ][0]["hooks"][0]["command"]

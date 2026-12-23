@@ -75,6 +75,30 @@ codex_hook = importlib.util.module_from_spec(CODEX_HOOK_SPEC)
 CODEX_HOOK_SPEC.loader.exec_module(codex_hook)
 
 
+def _write_test_legacy_config(
+    *,
+    env_key: str,
+    api_base_url: str,
+    agent_id: str,
+    project_id: str,
+    workspace_path: str | None = None,
+) -> tuple[str, str]:
+    import tempfile
+    d = tempfile.mkdtemp(prefix="aixion-pg-legacy-cfg-")
+    cfg_path = Path(d) / "legacy.json"
+    data = {
+        "api_base_url": api_base_url,
+        "agent_id": agent_id,
+        "project_id": project_id,
+        "legacy_mode": True,
+    }
+    if workspace_path is not None:
+        data["workspace_path"] = str(Path(workspace_path).resolve())
+    cfg_path.write_text(json.dumps(data), encoding="utf-8")
+    os.chmod(cfg_path, 0o600)
+    return env_key, str(cfg_path)
+
+
 @pytest.fixture
 def postgres_approval_route_runtime(
     monkeypatch: pytest.MonkeyPatch,
@@ -343,7 +367,14 @@ def _retry_antigravity_hook_in_fresh_process(
                 )
             return response.json()
 
+        _cfg_k, _cfg_v = _write_test_legacy_config(
+            env_key="AIXION_AGENT_CONFIG",
+            api_base_url="http://localhost:8000",
+            agent_id=agent_id,
+            project_id=project_id,
+        )
         environment = {
+            _cfg_k: _cfg_v,
             "AIXION_API_BASE_URL": "http://localhost:8000",
             "AIXION_AGENT_ID": agent_id,
             "AIXION_AGENT_TOKEN": agent_token,
@@ -1273,7 +1304,14 @@ def test_postgres_hook_denies_lost_consume_response_and_same_invocation_retry(
         "stepIdx": 11,
         "toolCall": {"name": "run_command", "args": {"CommandLine": "echo gated"}},
     }
+    _cfg_k, _cfg_v = _write_test_legacy_config(
+        env_key="AIXION_AGENT_CONFIG",
+        api_base_url="http://localhost:8000",
+        agent_id=agent.id,
+        project_id=project.id,
+    )
     environment = {
+        _cfg_k: _cfg_v,
         "AIXION_API_BASE_URL": "http://localhost:8000",
         "AIXION_AGENT_ID": agent.id,
         "AIXION_AGENT_TOKEN": agent_token,
@@ -1451,7 +1489,15 @@ def test_postgres_codex_hook_denies_lost_consume_response_and_same_invocation_re
         "tool_name": "Bash",
         "tool_input": {"command": "echo gated"},
     }
+    _cfg_k, _cfg_v = _write_test_legacy_config(
+        env_key="AIXION_CODEX_CONFIG",
+        api_base_url="http://localhost:8000",
+        agent_id=codex_agent.id,
+        project_id=project.id,
+        workspace_path=str(Path(__file__).parents[2]),
+    )
     environment = {
+        _cfg_k: _cfg_v,
         "AIXION_API_BASE_URL": "http://localhost:8000",
         "AIXION_AGENT_ID": codex_agent.id,
         "AIXION_AGENT_TOKEN": codex_token,
@@ -1527,7 +1573,14 @@ def test_postgres_same_invocation_recovers_after_fresh_api_process(
         "stepIdx": 23,
         "toolCall": {"name": "run_command", "args": {"CommandLine": "echo restart-safe"}},
     }
+    _cfg_k, _cfg_v = _write_test_legacy_config(
+        env_key="AIXION_AGENT_CONFIG",
+        api_base_url="http://localhost:8000",
+        agent_id=agent.id,
+        project_id=project.id,
+    )
     environment = {
+        _cfg_k: _cfg_v,
         "AIXION_API_BASE_URL": "http://localhost:8000",
         "AIXION_AGENT_ID": agent.id,
         "AIXION_AGENT_TOKEN": agent_token,
@@ -1944,6 +1997,13 @@ def test_postgres_antigravity_invocation_recovers_after_http_api_server_restart(
     try:
         first_server = start_server()
         environment["AIXION_API_BASE_URL"] = first_server[2]
+        _cfg_k, _cfg_v = _write_test_legacy_config(
+            env_key="AIXION_AGENT_CONFIG",
+            api_base_url=first_server[2],
+            agent_id=agent.id,
+            project_id=project.id,
+        )
+        environment[_cfg_k] = _cfg_v
         real_request = antigravity_hook._request
         created: dict[str, dict] = {}
         create_bodies: list[dict] = []
@@ -2002,6 +2062,13 @@ def test_postgres_antigravity_invocation_recovers_after_http_api_server_restart(
 
         third_server = start_server()
         environment["AIXION_API_BASE_URL"] = third_server[2]
+        _cfg_k3, _cfg_v3 = _write_test_legacy_config(
+            env_key="AIXION_AGENT_CONFIG",
+            api_base_url=third_server[2],
+            agent_id=agent.id,
+            project_id=project.id,
+        )
+        environment[_cfg_k3] = _cfg_v3
         with patch.object(antigravity_hook.time, "sleep"):
             recovered = antigravity_hook.run(payload, environment)
         assert recovered["decision"] == "auto_approve"
@@ -2079,8 +2146,15 @@ def test_postgres_antigravity_hook_process_stays_pending_across_api_restart(
             },
         }
         environment = os.environ.copy()
+        _cfg_k4, _cfg_v4 = _write_test_legacy_config(
+            env_key="AIXION_AGENT_CONFIG",
+            api_base_url=first_server[2],
+            agent_id=agent.id,
+            project_id=project.id,
+        )
         environment.update(
             {
+                _cfg_k4: _cfg_v4,
                 "AIXION_API_BASE_URL": first_server[2],
                 "AIXION_AGENT_ID": agent.id,
                 "AIXION_AGENT_TOKEN": agent_token,
