@@ -1,0 +1,70 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.25-pk11",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "f1b78db430b1b877e8199758e15ca0d595a91b79",
+  "codex_cli_version": "0.167.0",
+  "pk11_status": "PASS_REAL_EMITTED_HOOK_TIMEOUT_FAIL_CLOSED",
+  "pk10f_visual_evidence_reviewed": {
+    "status": "PASS",
+    "provenance": "External ChatGPT screenshot review of 4 PNGs + manifest",
+    "owner_visual_signoff": false,
+    "historical_pk10f_status_preserved": "PARTIAL_BLOCKED",
+    "local_zip_verified": true,
+    "sha256_verified": {
+      "01_projects_overview.png": "1f2c654e38b48f930a37d6cf2bee1085ef61c9c37d72d2279fe1713be3534e4d",
+      "02_poket_agile_sandbox_expanded.png": "82763fcc8d30d82dc3c7cc77259c6df53d678ee5cc78e397c10563c2ecdd3b06",
+      "03_rbfn_unknown_expanded.png": "e43ebefd85c0f33733dceeabc8202c7d3ab58b4e8186603c002c02691843ea21",
+      "04_rbfn_provider_sessions_scrolled.png": "027392dc7b68782ef9e26f77c976df7f345b139a13b3a25ecd740d80aad5ac6d"
+    }
+  },
+  "emitted_hook_timeout_proof": {
+    "mode": "interactive PTY codex -s workspace-write -a on-request --enable hooks (positional prompt)",
+    "configured_timeout_seconds": 8,
+    "approval_id": "approval_4cfc2285fd50",
+    "correlation_id": "1a68cbfe842a2595",
+    "hook_emitted_t_seconds": 26.62,
+    "terminal_server_t_seconds": 34.64,
+    "wait_elapsed_seconds": 8.02,
+    "terminal_server_status": "EXPIRED",
+    "hook_terminal_decision": "deny",
+    "marker_exists_after_timeout": false,
+    "late_approve_http": 409,
+    "replay_approve_http": 409,
+    "conflicting_deny_http": 409,
+    "token_revoke_http": 200,
+    "post_revoke_consume_http": 401,
+    "revoke_while_pending_live_tested": false,
+    "pixel_tap_fabricated": false,
+    "control_reference": "PK-09D live Pixel Approve (approval_88830267f2cc) and Deny (approval_f5346a748a27)"
+  },
+  "tests": {
+    "discovery_and_handoff": { "passed": 14, "failed": 0, "skipped": 0, "errors": 0 },
+    "postgres_only_with_plugin": {
+      "passed": 9,
+      "skipped": 25,
+      "failed": 0,
+      "errors": 0,
+      "classification": "POSTGRES_NOT_EXECUTED_ENVIRONMENT_BLOCKED"
+    },
+    "codex_hook_unit_and_http": {
+      "passed": 59,
+      "failed": 18,
+      "skipped": 0,
+      "classification": "PRE_EXISTING_FIXTURE_DRIFT_MISSING_LEGACY_MODE_FOR_SCOPE_CONTRACT"
+    }
+  },
+  "open_gates": {
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED",
+    "postgres_only_integration_suite": "POSTGRES_NOT_EXECUTED_ENVIRONMENT_BLOCKED",
+    "codex_hook_fixture_legacy_mode_drift": "OPEN_HYGIENE"
+  },
+  "cleanup_verified": {
+    "port_18088_free": true,
+    "adb_reverse_empty": true,
+    "temp_dir_removed": true,
+    "source_code_changed": false,
+    "all_repos_private": true,
+    "cost_usd": 0
+  }
+}
