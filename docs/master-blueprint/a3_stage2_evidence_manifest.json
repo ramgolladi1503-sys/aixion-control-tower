@@ -1,0 +1,62 @@
+{
+  "milestone": "A3_STAGE2_INTEGRATION",
+  "blueprint_version": "v1.33",
+  "date_utc": "2026-12-23",
+  "integration_branch": "feat/poket-a3-stage2-integration-v1",
+  "base_commit": "4f8228ee527f2f1dc9ee82e829f2d77b204910b7",
+  "bridge_source_backup": "origin/feat/poket-bridge-installer-v1 @ bfaf5a0123583762bc1b8ee8aaf35446c4054916",
+  "a3_stage2_status": "PARTIAL_BLOCKED",
+  "a3_2a_status": "PASS_VERIFIED_WITH_GLASS_APK_PENDING_RECONNECT",
+  "a3_2b_status": "PASS_VERIFIED_DEV_MAC",
+  "a3_unified_status": "PARTIAL_BLOCKED",
+  "pk08_hosted_ci": "PARTIAL_BLOCKED",
+  "build_scope_change": "bridge/ added to allowed_roots only; active remains B04",
+  "android": {
+    "unit_tests": "221 passed, 0 failures, 0 errors, 0 skipped",
+    "initial_cm_fcm_apk_sha256": "2be456a33a123ba82ef7bcfddfb2ad41538582c6e9f8dd411001ae22d32dea0a",
+    "fullscreen_wave_apk_sha256": "a145d809bd0a73a07624af9e60a060cb13159cd5cbce86560f3fa7c8a68d16bc",
+    "final_transparent_glass_apk_sha256": "2f3b6f488ea0f7b24e6d167b1466b69c48710c79420ded27727d3a9bc563aa6a",
+    "final_apk_installed_on_pixel": false,
+    "final_apk_install_note": "adb: no devices/emulators found after build completed"
+  },
+  "bridge": {
+    "pytest": "10 passed in 3.66s",
+    "pkg_path": "/tmp/poket_a3_bridge_dist/PoketBridge-0.1.0-dev-unsigned.pkg",
+    "pkg_sha256": "2b7da7e15d196c58c150b073595d5487516774d7c8a12b46905448dee3d2817e",
+    "pkg_size_bytes": 60094,
+    "signed": false,
+    "notarized": false,
+    "hooks_bundled": true,
+    "python_runtime_bundled": false,
+    "python_prerequisite": "python3 >= 3.11 required on host",
+    "isolated_lifecycle_test": "PASS (detect -> no-consent fail -> --consent 0600 backup -> idempotent reinstall -> byte-for-byte uninstall restore)",
+    "separate_clean_mac_test": "NOT_RUN"
+  },
+  "unified_acceptance": {
+    "pairing_lifecycle": "create 200 -> status PENDING -> redeem 200 -> status PAIRED -> replay 409",
+    "agy_approval_id": "approval_ceadbde95319",
+    "notification_id": "notification_daaef96d6fbc",
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "android_push_received_ist": "2026-12-24T02:11:19.225+05:30",
+    "android_notif_posted_ist": "2026-12-24T02:11:19.508+05:30",
+    "hook_decision": "auto_approve",
+    "marker_content": "A3_UNIFIED_BRIDGE_PIXEL_FCM_OK",
+    "replay_approve_http": 409,
+    "conflicting_deny_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401,
+    "bridge_uninstall_deleted_empty_hooks_json": true,
+    "codex_native_timeout_via_bridge": "PARTIAL_BLOCKED (0 PermissionRequest emissions in 3 PTY attempts; prior A1 proof approval_0f59e049d6a0 preserved)"
+  },
+  "cleanup": {
+    "staging_dir_removed": true,
+    "port_18088_free": true,
+    "port_8000_free": true,
+    "cloudflared_running": false,
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "codex_marker_absent": true,
+    "production_untouched": true,
+    "paid_spend_usd": 0
+  }
+}

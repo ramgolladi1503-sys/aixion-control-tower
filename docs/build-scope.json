@@ -11,7 +11,8 @@
     "backend/",
     "integrations/",
     "mobile/android/",
-    "desktop/companion/"
+    "desktop/companion/",
+    "bridge/"
   ],
   "allowed_files": []
 }

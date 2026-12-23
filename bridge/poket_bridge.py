@@ -1,0 +1,1000 @@
+#!/usr/bin/env python3
+"""Headless Poket Bridge (stdlib-only).
+
+UNSIGNED DEVELOPMENT BUILD — NOT FOR PRODUCTION.
+
+Commands:
+  detect        Inspect installed agent CLIs and print an honest JSON compatibility matrix.
+  hook-install  Install workspace-local hooks with explicit --consent and .bak.<timestamp> backup.
+  uninstall     Restore latest .bak.* backup byte-for-byte or remove only Poket-managed hooks.
+  serve         Run a loopback-only HTTP server with QR pairing UI & status endpoints.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+BRIDGE_VERSION = "0.1.0-dev-unsigned"
+BUILD_CHANNEL = "dev-unsigned"
+DEV_BUILD_NOTICE = "UNSIGNED DEVELOPMENT BUILD — NOT FOR PRODUCTION"
+
+ANTIGRAVITY_ENTRY_KEY = "poket-bridge-mobile-approval"
+CODEX_STATUS_MESSAGE = "Waiting for Poket phone approval"
+POKET_MARKER_KEY = "_poket_managed"
+
+DEFAULT_ANTIGRAVITY_MATCHER = (
+    "^(ask_permission|define_subagent|invoke_subagent|manage_subagents|"
+    "manage_task|multi_replace_file_content|replace_file_content|"
+    "run_command|schedule|send_message|write_file|write_to_file)$"
+)
+
+PAIRING_CONTRACT = {
+    "create": "POST /agents/pairing-codes",
+    "redeem": "POST /agents/pairing-codes/redeem",
+    "status": "GET /agents/pairing-codes/{pairing_id}/status",
+    "revoke": "POST /agents/{agent_id}/token/revoke",
+    "ttl_seconds": 300,
+    "ephemeral_token_ttl_seconds": 120,
+}
+
+SUPPORTED_LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+PROVIDER_HOOK_RELPATHS = {
+    "antigravity": Path(".agents") / "hooks.json",
+    "codex": Path(".codex") / "hooks.json",
+}
+
+DESKTOP_GUI_NOTE = (
+    "unsupported_by_default — do not assume arbitrary desktop GUI sessions can be intercepted"
+)
+
+
+def _timestamp_utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+
+
+def _probe_binary_version(binary_path: str) -> str | None:
+    """Safely probe a CLI binary's --version output with a short timeout."""
+    try:
+        proc = subprocess.run(
+            [binary_path, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=3,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    output = (proc.stdout or proc.stderr or "").strip().splitlines()
+    if not output:
+        return None
+    return output[0][:120]
+
+
+def detect_tools() -> dict[str, Any]:
+    """Inspect installed agent tools and return an honest compatibility matrix."""
+    tool_specs = {
+        "codex": {
+            "display_name": "OpenAI Codex CLI",
+            "cli_status": "supported_workspace_hooks",
+            "cli_notes": (
+                "Supports project-local .codex/hooks.json (PermissionRequest). "
+                "Global ~/.codex/config.toml is never modified."
+            ),
+            "ide_status": "not_verified",
+            "ide_notes": (
+                "IDE extension hook forwarding is not verified by this bridge; "
+                "use workspace-local CLI hooks where supported."
+            ),
+            "managed_session_status": "planned",
+            "managed_session_notes": (
+                "Managed PTY/session wrapper is not bundled in this unsigned dev preview."
+            ),
+        },
+        "agy": {
+            "display_name": "Antigravity CLI (agy)",
+            "cli_status": "supported_workspace_hooks",
+            "cli_notes": (
+                "Supports workspace-local .agents/hooks.json (PreToolUse). "
+                "Global ~/.gemini/config/hooks.json is never modified."
+            ),
+            "ide_status": "not_verified",
+            "ide_notes": (
+                "IDE-embedded sessions may require manual hook reload; "
+                "do not assume automatic interception."
+            ),
+            "managed_session_status": "planned",
+            "managed_session_notes": (
+                "Managed session wrapper is not bundled in this unsigned dev preview."
+            ),
+        },
+        "claude": {
+            "display_name": "Claude Code CLI",
+            "cli_status": "experimental_unverified",
+            "cli_notes": (
+                "Detected as CLI tool only; Poket Bridge does not auto-install "
+                "Claude hooks in this dev-unsigned preview."
+            ),
+            "ide_status": "unsupported_by_default",
+            "ide_notes": (
+                "IDE extension interception is not supported in this dev-unsigned preview."
+            ),
+            "managed_session_status": "planned",
+            "managed_session_notes": (
+                "Managed session wrapper is not bundled in this unsigned dev preview."
+            ),
+        },
+    }
+
+    tools: dict[str, Any] = {}
+    for binary, spec in tool_specs.items():
+        path = shutil.which(binary)
+        installed = path is not None
+        version = _probe_binary_version(path) if path else None
+        cli_status = spec["cli_status"] if installed else "not_installed"
+        tools[binary] = {
+            "display_name": spec["display_name"],
+            "installed": installed,
+            "path": path,
+            "version": version,
+            "cli_integration": {
+                "status": cli_status,
+                "supported": installed and spec["cli_status"] == "supported_workspace_hooks",
+                "notes": spec["cli_notes"],
+            },
+            "desktop_gui_integration": {
+                "status": "unsupported_by_default",
+                "supported": False,
+                "notes": DESKTOP_GUI_NOTE,
+            },
+            "ide_extension_integration": {
+                "status": spec["ide_status"],
+                "supported": False,
+                "notes": spec["ide_notes"],
+            },
+            "managed_session": {
+                "status": spec["managed_session_status"],
+                "supported": False,
+                "notes": spec["managed_session_notes"],
+            },
+        }
+
+    return {
+        "bridge_version": BRIDGE_VERSION,
+        "channel": BUILD_CHANNEL,
+        "signed": False,
+        "notarized": False,
+        "production_ready": False,
+        "warning": DEV_BUILD_NOTICE,
+        "global_configs_modified": False,
+        "detected_at": datetime.now(timezone.utc).isoformat(),
+        "categories": [
+            "cli_integration",
+            "desktop_gui_integration",
+            "ide_extension_integration",
+            "managed_session",
+        ],
+        "tools": tools,
+    }
+
+
+def _reject_global_config_workspace(workspace: Path) -> None:
+    """Fail closed if the workspace path targets global ~/.codex or ~/.gemini."""
+    home = Path.home().resolve()
+    forbidden_roots = [
+        (home / ".codex").resolve(),
+        (home / ".gemini").resolve(),
+    ]
+    resolved = workspace.resolve()
+    for root in forbidden_roots:
+        if resolved == root or root in resolved.parents:
+            raise ValueError(
+                f"Refusing to modify global agent config directory: {resolved}. "
+                "Specify a project workspace directory instead."
+            )
+
+
+def _hooks_path_for(workspace: Path, provider: str) -> Path:
+    if provider not in PROVIDER_HOOK_RELPATHS:
+        raise ValueError(f"Unsupported provider: {provider!r}")
+    return workspace.resolve() / PROVIDER_HOOK_RELPATHS[provider]
+
+
+def _default_hook_command(workspace: Path, provider: str) -> str:
+    """Resolve hook command from the installed Bridge bundle first, else workspace checkout.
+
+    Includes PYTHONPATH and SSL_CERT_FILE=/etc/ssl/cert.pem (when present on macOS)
+    so TLS verification remains enabled without insecure workarounds.
+    """
+    if provider == "antigravity":
+        rel = Path("integrations") / "antigravity" / "aixion_pre_tool_hook.py"
+    else:
+        rel = Path("integrations") / "codex" / "aixion_permission_request_hook.py"
+
+    bundle_root = Path(__file__).resolve().parent
+    bundle_candidate = bundle_root / rel
+    if bundle_candidate.is_file():
+        script_root = bundle_root
+        candidate = bundle_candidate
+    else:
+        script_root = workspace.resolve()
+        candidate = script_root / rel
+
+    env_parts = [f"PYTHONPATH={script_root}"]
+    if Path("/etc/ssl/cert.pem").is_file():
+        env_parts.append("SSL_CERT_FILE=/etc/ssl/cert.pem")
+    python_bin = sys.executable or shutil.which("python3") or "python3"
+    return f"env {' '.join(env_parts)} {python_bin} {candidate}"
+
+
+def _atomic_write_bytes(path: Path, data: bytes, mode: int = 0o644) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.chmod(tmp_name, mode)
+        os.replace(tmp_name, path)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
+
+
+def _backup_file(path: Path) -> Path:
+    """Create a byte-for-byte timestamped backup next to the target file (0600)."""
+    ts = _timestamp_utc()
+    backup_path = path.with_name(f"{path.name}.bak.{ts}")
+    counter = 0
+    while backup_path.exists():
+        counter += 1
+        backup_path = path.with_name(f"{path.name}.bak.{ts}.{counter}")
+    original_bytes = path.read_bytes()
+    _atomic_write_bytes(backup_path, original_bytes, mode=0o600)
+    return backup_path
+
+
+def _find_latest_backup(path: Path) -> Path | None:
+    prefix = f"{path.name}.bak."
+    if not path.parent.is_dir():
+        return None
+    candidates = [
+        p for p in path.parent.iterdir() if p.is_file() and p.name.startswith(prefix)
+    ]
+    if not candidates:
+        return None
+    return sorted(candidates, key=lambda p: p.name)[-1]
+
+
+def install_hooks(
+    provider: str,
+    workspace: Path,
+    consent: bool,
+    hook_command: str | None = None,
+) -> dict[str, Any]:
+    """Install workspace-local Poket hooks after verifying explicit consent and backing up."""
+    if not consent:
+        raise PermissionError(
+            "Explicit --consent flag is required before writing workspace hooks. "
+            "No files were modified."
+        )
+    if not workspace.exists() or not workspace.is_dir():
+        raise FileNotFoundError(f"Workspace directory does not exist: {workspace}")
+
+    _reject_global_config_workspace(workspace)
+    hooks_path = _hooks_path_for(workspace, provider)
+    cmd = hook_command or _default_hook_command(workspace, provider)
+
+    existing_data: dict[str, Any] = {}
+    backup_path: Path | None = None
+    if hooks_path.exists():
+        raw_text = hooks_path.read_text(encoding="utf-8")
+        try:
+            parsed = json.loads(raw_text)
+        except json.JSONDecodeError as exc:
+            raise ValueError(
+                f"Existing hooks file is not valid JSON ({hooks_path}); refusing to overwrite: {exc}"
+            ) from exc
+        if not isinstance(parsed, dict):
+            raise ValueError(
+                f"Existing hooks file root must be a JSON object ({hooks_path}); refusing to overwrite."
+            )
+        existing_data = parsed
+        if not _has_poket_entry(parsed, provider):
+            backup_path = _backup_file(hooks_path)
+        else:
+            backup_path = _find_latest_backup(hooks_path)
+
+    if provider == "antigravity":
+        existing_data[ANTIGRAVITY_ENTRY_KEY] = {
+            "PreToolUse": [
+                {
+                    "matcher": DEFAULT_ANTIGRAVITY_MATCHER,
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": cmd,
+                            "timeout": 960,
+                            POKET_MARKER_KEY: True,
+                        }
+                    ],
+                }
+            ]
+        }
+    elif provider == "codex":
+        hooks_obj = existing_data.get("hooks")
+        if hooks_obj is None:
+            hooks_obj = {}
+        if not isinstance(hooks_obj, dict):
+            raise ValueError("Existing Codex hooks.json 'hooks' field must be an object.")
+        perm_list = hooks_obj.get("PermissionRequest")
+        if perm_list is None:
+            perm_list = []
+        if not isinstance(perm_list, list):
+            raise ValueError(
+                "Existing Codex hooks.json 'hooks.PermissionRequest' field must be a list."
+            )
+        # Remove any prior Poket-managed entry before appending the updated one.
+        filtered = [entry for entry in perm_list if not _is_poket_codex_entry(entry)]
+        filtered.append(
+            {
+                "matcher": "*",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": cmd,
+                        "timeout": 960,
+                        "statusMessage": CODEX_STATUS_MESSAGE,
+                        POKET_MARKER_KEY: True,
+                    }
+                ],
+            }
+        )
+        hooks_obj["PermissionRequest"] = filtered
+        existing_data["hooks"] = hooks_obj
+
+    encoded = (json.dumps(existing_data, indent=2) + "\n").encode("utf-8")
+    _atomic_write_bytes(hooks_path, encoded)
+
+    return {
+        "status": "installed",
+        "provider": provider,
+        "workspace": str(workspace.resolve()),
+        "hooks_path": str(hooks_path),
+        "backup_path": str(backup_path) if backup_path else None,
+        "global_configs_modified": False,
+        "warning": DEV_BUILD_NOTICE,
+    }
+
+
+def _has_poket_entry(parsed: dict[str, Any], provider: str) -> bool:
+    if provider == "antigravity":
+        return ANTIGRAVITY_ENTRY_KEY in parsed
+    if provider == "codex":
+        hooks_obj = parsed.get("hooks")
+        if isinstance(hooks_obj, dict) and isinstance(hooks_obj.get("PermissionRequest"), list):
+            return any(_is_poket_codex_entry(entry) for entry in hooks_obj["PermissionRequest"])
+    return False
+
+
+def _is_poket_codex_entry(entry: Any) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    inner = entry.get("hooks")
+    if not isinstance(inner, list):
+        return False
+    for hook in inner:
+        if not isinstance(hook, dict):
+            continue
+        if hook.get(POKET_MARKER_KEY) is True:
+            return True
+        if hook.get("statusMessage") == CODEX_STATUS_MESSAGE:
+            return True
+    return False
+
+
+def _remove_poket_entries_from_hooks(hooks_path: Path, provider: str) -> dict[str, Any]:
+    if not hooks_path.exists():
+        return {"action": "noop", "hooks_path": str(hooks_path), "removed": False}
+
+    raw_text = hooks_path.read_text(encoding="utf-8")
+    parsed = json.loads(raw_text)
+    if not isinstance(parsed, dict):
+        return {"action": "skipped_invalid_root", "hooks_path": str(hooks_path), "removed": False}
+
+    removed = False
+    if provider == "antigravity":
+        if ANTIGRAVITY_ENTRY_KEY in parsed:
+            del parsed[ANTIGRAVITY_ENTRY_KEY]
+            removed = True
+        if removed and not parsed:
+            hooks_path.unlink()
+            return {"action": "deleted_empty", "hooks_path": str(hooks_path), "removed": True}
+    elif provider == "codex":
+        hooks_obj = parsed.get("hooks")
+        if isinstance(hooks_obj, dict) and isinstance(hooks_obj.get("PermissionRequest"), list):
+            original = hooks_obj["PermissionRequest"]
+            remaining = [entry for entry in original if not _is_poket_codex_entry(entry)]
+            if len(remaining) != len(original):
+                removed = True
+                if remaining:
+                    hooks_obj["PermissionRequest"] = remaining
+                else:
+                    del hooks_obj["PermissionRequest"]
+                if not hooks_obj:
+                    del parsed["hooks"]
+        if removed and not parsed:
+            hooks_path.unlink()
+            return {"action": "deleted_empty", "hooks_path": str(hooks_path), "removed": True}
+
+    if removed:
+        _atomic_write_bytes(hooks_path, (json.dumps(parsed, indent=2) + "\n").encode("utf-8"))
+        return {"action": "removed_poket_only", "hooks_path": str(hooks_path), "removed": True}
+    return {"action": "noop", "hooks_path": str(hooks_path), "removed": False}
+
+
+def uninstall_hooks(workspace: Path, provider: str | None = None) -> dict[str, Any]:
+    """Restore latest .bak.* config byte-for-byte or remove only Poket-managed hooks."""
+    if not workspace.exists() or not workspace.is_dir():
+        raise FileNotFoundError(f"Workspace directory does not exist: {workspace}")
+
+    _reject_global_config_workspace(workspace)
+    providers = [provider] if provider else list(PROVIDER_HOOK_RELPATHS.keys())
+    results: list[dict[str, Any]] = []
+
+    for prov in providers:
+        hooks_path = _hooks_path_for(workspace, prov)
+        latest_bak = _find_latest_backup(hooks_path)
+        if latest_bak is not None:
+            backup_bytes = latest_bak.read_bytes()
+            _atomic_write_bytes(hooks_path, backup_bytes)
+            results.append(
+                {
+                    "provider": prov,
+                    "action": "restored_backup",
+                    "hooks_path": str(hooks_path),
+                    "backup_path": str(latest_bak),
+                    "bytes": len(backup_bytes),
+                }
+            )
+        else:
+            outcome = _remove_poket_entries_from_hooks(hooks_path, prov)
+            outcome["provider"] = prov
+            results.append(outcome)
+
+    return {
+        "status": "uninstalled",
+        "workspace": str(workspace.resolve()),
+        "results": results,
+        "global_configs_modified": False,
+    }
+
+
+def _render_pairing_page(api_base: str | None) -> str:
+    safe_api_base = html.escape(api_base or "Not configured — set --api-base when launching serve")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Poket Bridge — Local Pairing &amp; Status</title>
+  <style>
+    :root {{
+      --navy: #0B1020;
+      --surface: rgba(18, 25, 48, 0.82);
+      --border: rgba(164, 184, 255, 0.18);
+      --text: #F2F5FF;
+      --muted: #A9B4D0;
+      --iris: #7C6BFF;
+      --violet: #9F67FF;
+      --cyan: #22D3EE;
+      --mint: #34D399;
+      --apricot: #FDBA74;
+      --orange: #FB923C;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      min-height: 100vh;
+      background: var(--navy);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+    }}
+    .waves {{
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.45;
+    }}
+    main {{
+      position: relative;
+      z-index: 1;
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 64px;
+    }}
+    .banner {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(251, 146, 60, 0.14);
+      border: 1px solid rgba(251, 146, 60, 0.42);
+      color: var(--apricot);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }}
+    h1 {{
+      margin: 14px 0 8px;
+      font-size: clamp(28px, 4vw, 40px);
+      letter-spacing: -0.02em;
+    }}
+    p.lead {{
+      margin: 0 0 28px;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 68ch;
+    }}
+    .grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }}
+    .card {{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+    }}
+    .card h2 {{
+      margin: 0 0 10px;
+      font-size: 17px;
+    }}
+    label.check {{
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 10px 0;
+      line-height: 1.4;
+    }}
+    input[type="text"], input[type="password"], select {{
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.85);
+      color: var(--text);
+      margin-top: 6px;
+      margin-bottom: 12px;
+    }}
+    button {{
+      appearance: none;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      color: #0B1020;
+      background: linear-gradient(120deg, var(--cyan), var(--mint));
+    }}
+    button:disabled {{
+      opacity: 0.45;
+      cursor: not-allowed;
+    }}
+    .qr-box {{
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px dashed rgba(34, 211, 238, 0.4);
+      background: rgba(11, 16, 32, 0.72);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--cyan);
+      word-break: break-all;
+      white-space: pre-wrap;
+    }}
+    table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }}
+    th, td {{
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid rgba(164, 184, 255, 0.12);
+      color: var(--muted);
+    }}
+    th {{ color: var(--text); font-weight: 600; }}
+    .pill {{
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(124, 107, 255, 0.2);
+      color: #D7D0FF;
+    }}
+    .pill.warn {{ background: rgba(251, 146, 60, 0.18); color: var(--apricot); }}
+    .pill.ok {{ background: rgba(52, 211, 153, 0.18); color: var(--mint); }}
+  </style>
+</head>
+<body>
+  <svg class="waves" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#7C6BFF" />
+        <stop offset="50%" stop-color="#22D3EE" />
+        <stop offset="100%" stop-color="#34D399" />
+      </linearGradient>
+      <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#9F67FF" />
+        <stop offset="55%" stop-color="#FDBA74" />
+        <stop offset="100%" stop-color="#FB923C" />
+      </linearGradient>
+    </defs>
+    <path d="M0,190 C280,100 540,290 860,180 C1120,90 1300,220 1440,160 L1440,0 L0,0 Z" fill="url(#g1)" opacity="0.22"></path>
+    <path d="M0,740 C300,640 620,860 980,710 C1200,620 1340,700 1440,650 L1440,900 L0,900 Z" fill="url(#g2)" opacity="0.20"></path>
+  </svg>
+  <main>
+    <span class="banner">{html.escape(DEV_BUILD_NOTICE)}</span>
+    <h1>Poket Bridge · Local Loopback</h1>
+    <p class="lead">
+      Short-lived, single-use device pairing via <code>/agents/pairing-codes</code> (300 s TTL,
+      SHA-256 hashed server-side, one-time claim). Bound strictly to loopback; global
+      <code>~/.codex</code> and <code>~/.gemini</code> configs are never modified.
+    </p>
+    <div class="grid">
+      <section class="card">
+        <h2>Pair Device (Consent Required)</h2>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">
+          Backend API: <code>{safe_api_base}</code>
+        </div>
+        <label>Provider
+          <select id="provider">
+            <option value="ANTIGRAVITY">ANTIGRAVITY (workspace .agents/hooks.json)</option>
+            <option value="CODEX">CODEX (workspace .codex/hooks.json)</option>
+          </select>
+        </label>
+        <label>Project ID
+          <input id="projectId" type="text" placeholder="proj_..." />
+        </label>
+        <label>Display Name
+          <input id="displayName" type="text" value="My Mac CLI" />
+        </label>
+        <label>Owner Session Bearer Token (memory-only, never stored)
+          <input id="ownerToken" type="password" placeholder="Paste short-lived owner JWT" />
+        </label>
+        <label class="check">
+          <input id="consentScope" type="checkbox" />
+          <span>I understand pairing creates a single-project agent credential scoped to approval actions only.</span>
+        </label>
+        <label class="check">
+          <input id="consentUnsigned" type="checkbox" />
+          <span>I acknowledge this is an unsigned, unnotarized local development preview.</span>
+        </label>
+        <button id="pairBtn" disabled>Request Pairing Code</button>
+        <div id="pairOutput" class="qr-box">Awaiting explicit consent and pairing request.</div>
+      </section>
+      <section class="card">
+        <h2>Detected Agent Compatibility</h2>
+        <div id="matrix">Loading local detection matrix...</div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const consentScope = document.getElementById('consentScope');
+    const consentUnsigned = document.getElementById('consentUnsigned');
+    const pairBtn = document.getElementById('pairBtn');
+    const pairOutput = document.getElementById('pairOutput');
+    function syncConsent() {{
+      pairBtn.disabled = !(consentScope.checked && consentUnsigned.checked);
+    }}
+    consentScope.addEventListener('change', syncConsent);
+    consentUnsigned.addEventListener('change', syncConsent);
+
+    pairBtn.addEventListener('click', async () => {{
+      pairOutput.textContent = 'Requesting short-lived pairing code...';
+      try {{
+        const resp = await fetch('/api/pairing-codes/request', {{
+          method: 'POST',
+          headers: {{
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + document.getElementById('ownerToken').value.trim(),
+          }},
+          body: JSON.stringify({{
+            consent: true,
+            provider: document.getElementById('provider').value,
+            project_id: document.getElementById('projectId').value.trim(),
+            display_name: document.getElementById('displayName').value.trim(),
+          }}),
+        }});
+        const data = await resp.json();
+        pairOutput.textContent = JSON.stringify(data, null, 2);
+      }} catch (err) {{
+        pairOutput.textContent = 'Request failed: ' + String(err);
+      }}
+    }});
+
+    fetch('/api/detect')
+      .then((r) => r.json())
+      .then((data) => {{
+        const rows = Object.entries(data.tools).map(([name, info]) => {{
+          const cliBadge = info.cli_integration.supported
+            ? '<span class="pill ok">' + info.cli_integration.status + '</span>'
+            : '<span class="pill">' + info.cli_integration.status + '</span>';
+          return '<tr><td><strong>' + name + '</strong><br><span style="font-size:11px">' +
+            (info.installed ? (info.version || 'installed') : 'not found') +
+            '</span></td><td>' + cliBadge + '</td><td><span class="pill warn">unsupported_by_default</span></td></tr>';
+        }}).join('');
+        document.getElementById('matrix').innerHTML =
+          '<table><thead><tr><th>Tool</th><th>CLI</th><th>Desktop GUI</th></tr></thead><tbody>' +
+          rows + '</tbody></table>' +
+          '<p style="font-size:12px;color:var(--muted);margin-top:10px;">' +
+          'Desktop GUI interception is <strong>unsupported_by_default</strong>. IDE extension &amp; managed sessions are listed in <code>/api/detect</code>.</p>';
+      }})
+      .catch((err) => {{
+        document.getElementById('matrix').textContent = 'Failed to load matrix: ' + String(err);
+      }});
+  </script>
+</body>
+</html>
+"""
+
+
+def _make_handler(api_base: str | None) -> type[BaseHTTPRequestHandler]:
+    class BridgeHandler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+            # Never emit request headers or potential bearer tokens.
+            return
+
+        def _send_json(self, status_code: int, payload: dict[str, Any]) -> None:
+            raw = json.dumps(payload, indent=2).encode("utf-8")
+            self.send_response(status_code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def do_GET(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            if parsed.path == "/":
+                body = _render_pairing_page(api_base).encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            if parsed.path == "/api/detect":
+                self._send_json(HTTPStatus.OK, detect_tools())
+                return
+            if parsed.path == "/api/status":
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "bridge_version": BRIDGE_VERSION,
+                        "channel": BUILD_CHANNEL,
+                        "signed": False,
+                        "notarized": False,
+                        "production_ready": False,
+                        "warning": DEV_BUILD_NOTICE,
+                        "api_base_configured": bool(api_base),
+                        "pairing_contract": PAIRING_CONTRACT,
+                        "global_configs_modified": False,
+                    },
+                )
+                return
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+
+        def do_POST(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            if parsed.path != "/api/pairing-codes/request":
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+                return
+
+            length = int(self.headers.get("Content-Length", "0") or "0")
+            if length <= 0 or length > 16_384:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_request_size"})
+                return
+            try:
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                return
+            if not isinstance(body, dict) or body.get("consent") is not True:
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "explicit_consent_required"},
+                )
+                return
+            if not api_base:
+                self._send_json(
+                    HTTPStatus.PRECONDITION_REQUIRED,
+                    {
+                        "error": "api_base_not_configured",
+                        "detail": "Start 'poket_bridge.py serve --api-base https://your-backend' to issue live pairing codes.",
+                    },
+                )
+                return
+
+            auth_header = (self.headers.get("Authorization") or "").strip()
+            if not auth_header.startswith("Bearer ") or len(auth_header) < 12:
+                self._send_json(HTTPStatus.UNAUTHORIZED, {"error": "owner_bearer_token_required"})
+                return
+
+            provider = str(body.get("provider", "")).strip().upper()
+            project_id = str(body.get("project_id", "")).strip()
+            display_name = str(body.get("display_name", "")).strip()
+            if provider not in {"ANTIGRAVITY", "CODEX"} or not project_id or not display_name:
+                self._send_json(
+                    HTTPStatus.BAD_REQUEST,
+                    {"error": "provider_project_id_and_display_name_required"},
+                )
+                return
+
+            target_url = api_base.rstrip("/") + "/agents/pairing-codes"
+            upstream_payload = json.dumps(
+                {
+                    "provider": provider,
+                    "project_id": project_id,
+                    "display_name": display_name,
+                }
+            ).encode("utf-8")
+            req = urllib.request.Request(
+                target_url,
+                data=upstream_payload,
+                method="POST",
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": auth_header,
+                },
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=10) as resp:
+                    resp_body = json.loads(resp.read().decode("utf-8"))
+                    self._send_json(resp.status, resp_body)
+            except urllib.error.HTTPError as exc:
+                self._send_json(
+                    exc.code,
+                    {"error": "upstream_rejected", "status": exc.code},
+                )
+            except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+                self._send_json(
+                    HTTPStatus.BAD_GATEWAY,
+                    {"error": "upstream_unreachable", "detail": str(exc)[:200]},
+                )
+
+    return BridgeHandler
+
+
+def create_server(
+    host: str = "127.0.0.1",
+    port: int = 0,
+    api_base: str | None = None,
+) -> ThreadingHTTPServer:
+    """Create a loopback-only HTTP server for local pairing & status."""
+    if host not in SUPPORTED_LOOPBACK_HOSTS:
+        raise ValueError(
+            f"Refusing non-loopback bind host {host!r}. Only loopback hosts "
+            f"{sorted(SUPPORTED_LOOPBACK_HOSTS)} are permitted."
+        )
+    if api_base:
+        parsed_api = urlparse(api_base)
+        if parsed_api.scheme not in {"http", "https"} or not parsed_api.netloc:
+            raise ValueError(f"Invalid --api-base URL: {api_base!r}")
+    return ThreadingHTTPServer((host, port), _make_handler(api_base))
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="poket_bridge",
+        description=f"Headless Poket Bridge ({DEV_BUILD_NOTICE})",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("detect", help="Print honest JSON compatibility matrix for installed agents.")
+
+    install_p = sub.add_parser(
+        "hook-install",
+        help="Install workspace-local hooks with explicit --consent and .bak.<timestamp> backup.",
+    )
+    install_p.add_argument("--provider", choices=sorted(PROVIDER_HOOK_RELPATHS), required=True)
+    install_p.add_argument("--workspace", required=True)
+    install_p.add_argument("--hook-command", default=None)
+    install_p.add_argument(
+        "--consent",
+        action="store_true",
+        help="Required explicit confirmation before modifying workspace hooks.json.",
+    )
+
+    uninstall_p = sub.add_parser(
+        "uninstall",
+        help="Restore latest .bak.* backup byte-for-byte or remove only Poket-managed hooks.",
+    )
+    uninstall_p.add_argument("--workspace", required=True)
+    uninstall_p.add_argument("--provider", choices=sorted(PROVIDER_HOOK_RELPATHS), default=None)
+
+    serve_p = sub.add_parser(
+        "serve",
+        help="Run loopback-only QR pairing and status HTTP server.",
+    )
+    serve_p.add_argument("--host", default="127.0.0.1")
+    serve_p.add_argument("--port", type=int, default=0)
+    serve_p.add_argument("--api-base", default=None)
+
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+
+    try:
+        if args.command == "detect":
+            print(json.dumps(detect_tools(), indent=2))
+            return 0
+        if args.command == "hook-install":
+            result = install_hooks(
+                provider=args.provider,
+                workspace=Path(args.workspace),
+                consent=bool(args.consent),
+                hook_command=args.hook_command,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == "uninstall":
+            result = uninstall_hooks(
+                workspace=Path(args.workspace),
+                provider=args.provider,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
+        if args.command == "serve":
+            server = create_server(host=args.host, port=args.port, api_base=args.api_base)
+            bound_host, bound_port = server.server_address[:2]
+            print(f"{DEV_BUILD_NOTICE}")
+            print(f"Poket Bridge listening on http://{bound_host}:{bound_port}/", flush=True)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+            finally:
+                server.server_close()
+            return 0
+    except (PermissionError, ValueError, FileNotFoundError) as exc:
+        print(json.dumps({"error": str(exc), "status": "failed"}), file=sys.stderr)
+        return 2
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

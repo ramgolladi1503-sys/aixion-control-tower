@@ -45,7 +45,7 @@ fun AuditTrailScreen(viewModel: AuditTrailViewModel = viewModel()) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
     ) {

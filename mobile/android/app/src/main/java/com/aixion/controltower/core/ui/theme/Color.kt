@@ -39,56 +39,81 @@ internal val LightTowerPalette = TowerPalette(
     info = Color(0xFF3B6178)
 )
 
-/** Poket V4 / AixionLab-inspired design tokens. */
-object PoketV4Colors {
-    val background = Color(0xFF090F11)
-    val surface = Color(0xFF151D20)
-    val surfaceRaised = Color(0xFF1D272A)
-    val accent = Color(0xFFFF922B)
-    val accentPressed = Color(0xFFDF7418)
-    val textPrimary = Color(0xFFF5F1E9)
-    val textSecondary = Color(0xFFA3ADB0)
-    val border = Color(0xFF344044)
-    val success = Color(0xFF52B788)
-    val warning = Color(0xFFDDAA54)
-    val danger = Color(0xFFE46D6D)
+/** Colorful Minimalism design tokens matching AixionLab concept art. */
+object ColorfulMinimalismColors {
+    val midnight = Color(0xFF080C18)
+    val midnightSoft = Color(0xFF0B1020)
+    val cardNavy = Color(0xFF12192E)
+    val cardNavyElevated = Color(0xFF18213B)
+    val surfaceSubtle = Color(0xFF1E2845)
+    val outline = Color(0xFF2A3558)
+    val outlineSoft = Color(0xFF202A47)
+    val iris = Color(0xFF6D4AFF)
+    val violet = Color(0xFF9B5CFF)
+    val cyan = Color(0xFF22D3EE)
+    val mint = Color(0xFF2DD4BF)
+    val apricot = Color(0xFFFFB067)
+    val orange = Color(0xFFF97316)
+    val approve = Color(0xFF16A34A)
+    val approveBright = Color(0xFF22C55E)
+    val deny = Color(0xFFDC2626)
+    val denyBright = Color(0xFFEF4444)
+    val dangerText = Color(0xFFF87171)
+    val textPrimary = Color(0xFFF4F7FF)
+    val textSecondary = Color(0xFFA5B4D4)
+    val textDisabled = Color(0xFF7F90B5)
 }
 
-/** Poket V4 dark obsidian/charcoal palette with warm orange accent. */
+/** Poket V4 / AixionLab-inspired design tokens mapped to Colorful Minimalism. */
+object PoketV4Colors {
+    val background = ColorfulMinimalismColors.midnight
+    val surface = ColorfulMinimalismColors.cardNavy
+    val surfaceRaised = ColorfulMinimalismColors.cardNavyElevated
+    val accent = ColorfulMinimalismColors.apricot
+    val accentPressed = ColorfulMinimalismColors.orange
+    val textPrimary = ColorfulMinimalismColors.textPrimary
+    val textSecondary = ColorfulMinimalismColors.textSecondary
+    val border = ColorfulMinimalismColors.outline
+    val success = ColorfulMinimalismColors.approveBright
+    val warning = ColorfulMinimalismColors.apricot
+    val danger = ColorfulMinimalismColors.dangerText
+}
+
+/** Colorful Minimalism deep midnight navy palette with iris/cyan/apricot accents. */
 internal val DarkTowerPalette = TowerPalette(
-    canvas = PoketV4Colors.background,
-    surface = PoketV4Colors.surface,
-    surfaceRaised = PoketV4Colors.surfaceRaised,
-    surfaceSubtle = Color(0xFF232F33),
-    ink = PoketV4Colors.textPrimary,
-    inkMuted = PoketV4Colors.textSecondary,
-    // Keep disabled labels readable on #151D20/#1D272A surfaces.
-    inkDisabled = Color(0xFF7D8A8E),
-    line = PoketV4Colors.border,
-    brand = PoketV4Colors.accent,
-    onBrand = PoketV4Colors.background,
-    positive = PoketV4Colors.success,
-    caution = PoketV4Colors.warning,
-    danger = PoketV4Colors.danger,
-    info = PoketV4Colors.textSecondary
+    canvas = ColorfulMinimalismColors.midnight,
+    surface = ColorfulMinimalismColors.cardNavy,
+    surfaceRaised = ColorfulMinimalismColors.cardNavyElevated,
+    surfaceSubtle = ColorfulMinimalismColors.surfaceSubtle,
+    ink = ColorfulMinimalismColors.textPrimary,
+    inkMuted = ColorfulMinimalismColors.textSecondary,
+    // Keep disabled labels readable on #12192E/#18213B surfaces.
+    inkDisabled = ColorfulMinimalismColors.textDisabled,
+    line = ColorfulMinimalismColors.outline,
+    brand = ColorfulMinimalismColors.apricot,
+    onBrand = ColorfulMinimalismColors.midnight,
+    positive = ColorfulMinimalismColors.approveBright,
+    caution = ColorfulMinimalismColors.apricot,
+    danger = ColorfulMinimalismColors.dangerText,
+    info = ColorfulMinimalismColors.cyan
 )
 
 internal val LocalTowerPalette = staticCompositionLocalOf { DarkTowerPalette }
 
-/** Legacy tokens aligned to the Poket V4 palette. */
-val TowerBackground = PoketV4Colors.background
-val TowerSurface = PoketV4Colors.surface
-val TowerSurfaceRaised = PoketV4Colors.surfaceRaised
-val TowerSurfaceStrong = Color(0xFF232F33)
-val TowerBorder = PoketV4Colors.border
-val TowerBorderSoft = Color(0xFF273236)
-val TowerTextPrimary = PoketV4Colors.textPrimary
-val TowerTextMuted = PoketV4Colors.textSecondary
-val TowerTextSoft = Color(0xFF7D8A8E)
-val TowerAccent = PoketV4Colors.accent
-val TowerAccentMuted = PoketV4Colors.accentPressed
-val RiskLow = PoketV4Colors.success
-val RiskMedium = PoketV4Colors.warning
-val RiskHigh = PoketV4Colors.accent
-val RiskCritical = PoketV4Colors.danger
-val RiskBlocked = PoketV4Colors.danger
+/** Legacy tokens aligned to the Colorful Minimalism palette. */
+val TowerBackground = ColorfulMinimalismColors.midnight
+val TowerSurface = ColorfulMinimalismColors.cardNavy
+val TowerSurfaceRaised = ColorfulMinimalismColors.cardNavyElevated
+val TowerSurfaceStrong = ColorfulMinimalismColors.surfaceSubtle
+val TowerBorder = ColorfulMinimalismColors.outline
+val TowerBorderSoft = ColorfulMinimalismColors.outlineSoft
+val TowerTextPrimary = ColorfulMinimalismColors.textPrimary
+val TowerTextMuted = ColorfulMinimalismColors.textSecondary
+val TowerTextSoft = ColorfulMinimalismColors.textDisabled
+val TowerAccent = ColorfulMinimalismColors.apricot
+val TowerAccentMuted = ColorfulMinimalismColors.orange
+val RiskLow = ColorfulMinimalismColors.approveBright
+val RiskMedium = ColorfulMinimalismColors.apricot
+val RiskHigh = ColorfulMinimalismColors.orange
+val RiskCritical = ColorfulMinimalismColors.dangerText
+val RiskBlocked = ColorfulMinimalismColors.dangerText

@@ -31,14 +31,14 @@ fun TowerPanel(
 ) {
     val palette = LocalTowerPalette.current
     val shape = RoundedCornerShape(TowerRadius.lg)
-    val background = if (elevated) palette.surfaceRaised else palette.surface
+    val background = if (elevated) Color.White.copy(alpha = 0.07f) else Color.White.copy(alpha = 0.04f)
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(background)
-            .border(BorderStroke(1.dp, palette.line.copy(alpha = 0.7f)), shape)
+            .border(BorderStroke(1.dp, palette.line.copy(alpha = 0.45f)), shape)
             .padding(TowerSpacing.lg),
         content = content
     )
@@ -57,10 +57,13 @@ fun TowerHeroPanel(
             .clip(shape)
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(palette.surfaceRaised, palette.surface)
+                    colors = listOf(
+                        Color.White.copy(alpha = 0.08f),
+                        Color.White.copy(alpha = 0.03f)
+                    )
                 )
             )
-            .border(BorderStroke(1.dp, palette.line), shape)
+            .border(BorderStroke(1.dp, palette.line.copy(alpha = 0.50f)), shape)
             .padding(TowerSpacing.xl),
         content = content
     )

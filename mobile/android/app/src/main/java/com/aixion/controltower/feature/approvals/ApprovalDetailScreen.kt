@@ -60,11 +60,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aixion.controltower.core.model.ApprovalStatus
 import com.aixion.controltower.core.model.ApprovalSummary
 import com.aixion.controltower.core.model.RiskLevel
+import com.aixion.controltower.core.ui.components.ColorfulWaveAccentStrip
 import com.aixion.controltower.core.ui.components.DiffBlock
 import com.aixion.controltower.core.ui.components.RiskBadge
 import com.aixion.controltower.core.ui.components.StatusBadge
 import com.aixion.controltower.core.ui.components.TowerPanel
 import com.aixion.controltower.core.ui.components.TowerSectionHeader
+import com.aixion.controltower.core.ui.theme.ColorfulMinimalismColors
 import com.aixion.controltower.core.ui.theme.LocalTowerPalette
 import com.aixion.controltower.core.ui.theme.TowerRadius
 import com.aixion.controltower.core.ui.theme.TowerSpacing
@@ -187,7 +189,7 @@ internal fun ApprovalDetailEmptyContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.lg),
         verticalArrangement = Arrangement.Center
     ) {
@@ -315,7 +317,7 @@ fun ApprovalDetailContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         CompactApprovalHeader(
             approval = approval,
@@ -582,8 +584,8 @@ fun ApprovalDetailContent(
                     },
                     enabled = canApprove && !decisionInFlight,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = palette.brand,
-                        contentColor = palette.onBrand
+                        containerColor = ColorfulMinimalismColors.approveBright,
+                        contentColor = ColorfulMinimalismColors.midnight
                     ),
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) { Text("Approve this request", fontWeight = FontWeight.SemiBold) }
@@ -676,11 +678,8 @@ private fun CompactApprovalHeader(
             modifier = Modifier.testTag("approval-decision-context")
         )
         Spacer(modifier = Modifier.height(2.dp))
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(palette.line)
+        ColorfulWaveAccentStrip(
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -870,7 +869,7 @@ private fun ReviewAndDecisionFooter(
                     OutlinedButton(
                         onClick = onDeny,
                         enabled = canDecide && !decisionInFlight,
-                        border = BorderStroke(1.dp, palette.danger.copy(alpha = 0.7f)),
+                        border = BorderStroke(1.dp, ColorfulMinimalismColors.denyBright.copy(alpha = 0.85f)),
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -884,8 +883,8 @@ private fun ReviewAndDecisionFooter(
                         onClick = onApprove,
                         enabled = canApprove && !decisionInFlight,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = palette.brand,
-                            contentColor = palette.onBrand,
+                            containerColor = ColorfulMinimalismColors.approveBright,
+                            contentColor = ColorfulMinimalismColors.midnight,
                             disabledContainerColor = palette.surfaceSubtle,
                             disabledContentColor = palette.inkDisabled
                         ),

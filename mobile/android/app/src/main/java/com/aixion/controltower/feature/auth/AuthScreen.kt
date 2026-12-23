@@ -64,6 +64,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aixion.controltower.core.api.dto.AuthUserDto
 import com.aixion.controltower.core.api.dto.InviteDto
 import com.aixion.controltower.core.api.dto.SessionDto
+import com.aixion.controltower.core.ui.components.ColorfulWaveBackdrop
 import com.aixion.controltower.core.ui.components.ForgedLogoMark
 import com.aixion.controltower.core.ui.components.StatusBadge
 import com.aixion.controltower.core.ui.components.TowerHeroPanel
@@ -84,7 +85,7 @@ fun AuthScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(palette.canvas)
+                .background(androidx.compose.ui.graphics.Color.Transparent)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.lg),
             verticalArrangement = Arrangement.spacedBy(TowerSpacing.lg)
@@ -109,9 +110,13 @@ internal fun AuthFormViewport(content: @Composable () -> Unit) {
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
     ) {
         val viewportHeight = maxHeight
+        ColorfulWaveBackdrop(
+            modifier = Modifier.fillMaxSize(),
+            intensity = 0.9f
+        )
         Column(
             modifier = Modifier
                 .fillMaxWidth()

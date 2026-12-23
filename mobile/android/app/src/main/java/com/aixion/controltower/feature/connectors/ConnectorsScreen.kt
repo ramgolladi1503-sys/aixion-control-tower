@@ -60,7 +60,7 @@ fun ConnectorsContent(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(horizontal = towerScreenHorizontalPadding(), vertical = TowerSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(TowerSpacing.lg)
     ) {
@@ -313,10 +313,10 @@ private fun NativeAgentAccessPanel(onOpenAgentAccess: (String) -> Unit) {
     var showCodexGuide by remember { mutableStateOf(false) }
 
     TowerPanel(elevated = true) {
-        StatusBadge(label = "Verified live · B02/B03 (USB/local)", color = palette.positive, uppercase = false)
+        StatusBadge(label = "Verified live · Cellular + FCM + QR pairing", color = palette.positive, uppercase = false)
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Text(
-            "Antigravity (agy 1.5.30)",
+            "Antigravity CLI (workspace PreToolUse hook)",
             modifier = Modifier.semantics { heading() },
             color = palette.ink,
             style = MaterialTheme.typography.titleLarge
@@ -361,10 +361,10 @@ private fun NativeAgentAccessPanel(onOpenAgentAccess: (String) -> Unit) {
     }
 
     TowerPanel {
-        StatusBadge(label = "Verified live · B02/B03 (USB/local)", color = palette.positive, uppercase = false)
+        StatusBadge(label = "Verified live · Cellular + timeout fail-closed", color = palette.positive, uppercase = false)
         Spacer(modifier = Modifier.height(TowerSpacing.sm))
         Text(
-            "Codex CLI (0.167.0)",
+            "Codex CLI (native PermissionRequest hook)",
             modifier = Modifier.semantics { heading() },
             color = palette.ink,
             style = MaterialTheme.typography.titleLarge

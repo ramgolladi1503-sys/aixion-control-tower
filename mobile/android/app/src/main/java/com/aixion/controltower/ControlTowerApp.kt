@@ -2,15 +2,22 @@ package com.aixion.controltower
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import com.aixion.controltower.core.ui.components.ColorfulWaveBackdrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -170,8 +177,13 @@ fun ControlTowerApp(
             }
         }
 
-        Scaffold(
-            containerColor = palette.canvas,
+        Box(modifier = Modifier.fillMaxSize()) {
+            ColorfulWaveBackdrop(
+                modifier = Modifier.fillMaxSize(),
+                intensity = 0.92f
+            )
+            Scaffold(
+            containerColor = Color.Transparent,
             topBar = {
                 if (showMainShell) {
                     TopAppBar(
@@ -182,7 +194,7 @@ fun ControlTowerApp(
                             )
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = MaterialTheme.colorScheme.background,
+                            containerColor = Color.Transparent,
                             titleContentColor = MaterialTheme.colorScheme.onBackground
                         )
                     )
@@ -190,12 +202,17 @@ fun ControlTowerApp(
             },
             bottomBar = {
                 if (showMainShell) {
-                    NavigationBar(
-                        modifier = Modifier.testTag("primary-navigation-bar"),
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        tonalElevation = 0.dp
+                    CompositionLocalProvider(
+                        LocalRippleConfiguration provides RippleConfiguration(color = palette.brand)
                     ) {
+                        NavigationBar(
+                            modifier = Modifier
+                                .navigationBarsPadding()
+                                .testTag("primary-navigation-bar"),
+                            containerColor = Color.White.copy(alpha = 0.04f),
+                            contentColor = palette.ink,
+                            tonalElevation = 0.dp
+                        ) {
                         val pendingApprovalCount = pendingApprovalNavigationCount(approvalsState)
                         primaryRoutes.forEach { route ->
                             NavigationBarItem(
@@ -235,9 +252,9 @@ fun ControlTowerApp(
                                 },
                                 label = { Text(route.label) },
                                 colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = palette.onBrand,
+                                    selectedIconColor = palette.brand,
                                     selectedTextColor = palette.brand,
-                                    indicatorColor = palette.brand,
+                                    indicatorColor = palette.brand.copy(alpha = 0.22f),
                                     unselectedIconColor = palette.inkMuted,
                                     unselectedTextColor = palette.inkMuted
                                 ),
@@ -267,6 +284,7 @@ fun ControlTowerApp(
                                 }
                             )
                         }
+                        }
                     }
                 }
             }
@@ -274,7 +292,7 @@ fun ControlTowerApp(
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .padding(padding)
-                    .background(palette.canvas)
+                    .background(Color.Transparent)
             ) {
                 NavHost(navController = navController, startDestination = Route.Auth.value) {
                     composable(Route.Auth.value) { AuthScreen(viewModel = authViewModel) }
@@ -389,6 +407,7 @@ fun ControlTowerApp(
                         )
                     }
                 }
+            }
             }
         }
     }

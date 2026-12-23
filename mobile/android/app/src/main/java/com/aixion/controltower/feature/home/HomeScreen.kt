@@ -45,6 +45,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aixion.controltower.core.model.ApprovalSummary
 import com.aixion.controltower.core.ui.ForegroundRefreshEffect
 import com.aixion.controltower.core.ui.components.ApprovalCard
+import com.aixion.controltower.core.ui.components.ColorfulWaveBackdrop
 import com.aixion.controltower.core.ui.components.ForgedLogoMark
 import com.aixion.controltower.core.ui.components.StatusBadge
 import com.aixion.controltower.core.ui.components.TowerPanel
@@ -74,7 +75,7 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas)
+            .background(androidx.compose.ui.graphics.Color.Transparent)
             .padding(horizontal = towerScreenHorizontalPadding()),
         contentPadding = PaddingValues(vertical = TowerSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(TowerSpacing.lg)
@@ -194,22 +195,27 @@ fun HomeScreen(
 private fun HomeAttentionHero(state: HomeUiState) {
     val palette = LocalTowerPalette.current
     val shape = RoundedCornerShape(TowerRadius.lg)
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(palette.surface)
-            .border(1.dp, palette.line, shape)
-            .padding(TowerSpacing.xl),
-        verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
+            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f))
+            .border(1.dp, palette.line.copy(alpha = 0.45f), shape)
     ) {
-        Text(
-            text = "What needs your attention?",
-            color = palette.inkMuted,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.semantics { heading() }
-        )
-        HomeStatusHero(state)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(TowerSpacing.xl),
+            verticalArrangement = Arrangement.spacedBy(TowerSpacing.md)
+        ) {
+            Text(
+                text = "What needs your attention?",
+                color = palette.inkMuted,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.semantics { heading() }
+            )
+            HomeStatusHero(state)
+        }
     }
 }
 
