@@ -35,6 +35,84 @@ class PairingFlowControllerTest {
     }
 
     @Test
+    fun rejectsMalformedWrongVersionOversizedAndMissingFieldQrPayloads() {
+        val secretSentinel = "SECRET_PAYLOAD_99999"
+        val invalidInputs = listOf(
+            """{"v":2,"pairing_id":"pair_1","code":"$secretSentinel"}""",
+            """{"v":"1","pairing_id":"pair_1","code":"$secretSentinel"}""",
+            """{"pairing_id":"pair_1","code":"$secretSentinel"}""",
+            """{"v":1,"code":"$secretSentinel"}""",
+            """{"v":1,"pairing_id":"pair_1"}""",
+            """{"v":1,"pairing_id":"bad id with spaces","code":"$secretSentinel"}""",
+            """{"v":1,"pairing_id":"pair_1","code":"short"}""",
+            """{"v":1,"pairing_id":"pair_1","code":"has space $secretSentinel"}""",
+            """{not valid json $secretSentinel}""",
+            """[1,2,3]""",
+            "{" + "\"x\":\"" + "a".repeat(MAX_PAIRING_PAYLOAD_LENGTH) + "\"}"
+        )
+
+        invalidInputs.forEach { raw ->
+            val parsed = parsePairingPayload(raw)
+            assertTrue("Expected invalid for $raw", parsed is ParsedPairingPayload.Invalid)
+            val msg = (parsed as ParsedPairingPayload.Invalid).userMessage
+            assertFalse("Error message leaked raw payload: $msg", msg.contains(secretSentinel))
+            assertEquals("", extractPairingCode(raw))
+        }
+    }
+
+    @Test
+    fun scannedValidQrDoesNotAutoRedeemAndRequiresExplicitConfirmation() = runBlocking {
+        var redeemCalls = 0
+        val controller = PairingFlowController(
+            redeemCall = {
+                redeemCalls += 1
+                PairingCodeRedeemResponseDto(
+                    pairing_id = "pair_abc123",
+                    agent = sampleAgent,
+                    paired_at = "2026-12-23T09:00:00Z",
+                    device_label = "Pixel 10 Pro Fold"
+                )
+            },
+            revokeCall = { sampleAgent }
+        )
+
+        val validQr = """{"v":1,"pairing_id":"pair_abc123","code":"VALID_QR_CODE_123456"}"""
+        val afterScan = controller.applyScannedQrPayload(PairingUiState(), validQr)
+        assertEquals(0, redeemCalls)
+        assertEquals(PairingStatus.IDLE, afterScan.status)
+        assertEquals("pair_abc123", afterScan.scannedPairingId)
+        assertTrue(afterScan.message!!.contains("pair_abc123"))
+        assertTrue(afterScan.message!!.contains("Pair desktop"))
+        assertFalse(afterScan.message!!.contains("VALID_QR_CODE_123456"))
+
+        val afterConfirm = controller.redeem(afterScan)
+        assertEquals(1, redeemCalls)
+        assertEquals(PairingStatus.PAIRED, afterConfirm.status)
+        assertEquals("", afterConfirm.codeInput)
+        assertNull(afterConfirm.scannedPairingId)
+    }
+
+    @Test
+    fun scanRejectsRawNonJsonQrAndHandlesCancelAndFailure() {
+        val controller = PairingFlowController(
+            redeemCall = { error("should not redeem") },
+            revokeCall = { sampleAgent }
+        )
+        val rawQr = controller.applyScannedQrPayload(PairingUiState(), "RAW_ONLY_CODE_12345")
+        assertEquals(PairingStatus.FAILED, rawQr.status)
+        assertEquals("", rawQr.codeInput)
+        assertNull(rawQr.scannedPairingId)
+
+        val cancelled = controller.onScanCancelled(PairingUiState())
+        assertEquals(PairingStatus.IDLE, cancelled.status)
+        assertTrue(cancelled.message!!.contains("canceled"))
+
+        val failed = controller.onScanFailed(PairingUiState(), "QR scanner is unavailable.")
+        assertEquals(PairingStatus.FAILED, failed.status)
+        assertEquals("QR scanner is unavailable.", failed.message)
+    }
+
+    @Test
     fun redeemPairsAgentClearsInputAndGuardedRevokeClearsState() = runBlocking {
         var revokedId: String? = null
         val controller = PairingFlowController(

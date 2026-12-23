@@ -33,6 +33,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aixion.controltower.core.api.ApiClient
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.launch
 import com.aixion.controltower.core.ui.components.ForgedLogoMark
 import com.aixion.controltower.core.ui.components.StatusBadge
@@ -91,7 +94,7 @@ private fun PairingPanel() {
         )
         Spacer(modifier = Modifier.height(TowerSpacing.xs))
         Text(
-            text = "Enter the short-lived pairing code (or QR payload) from Poket Bridge. Camera QR scanning is not bundled yet.",
+            text = "Scan the QR code from Poket Bridge, or enter the short-lived pairing code / QR JSON below.",
             style = MaterialTheme.typography.bodySmall,
             color = palette.inkMuted
         )
@@ -120,14 +123,55 @@ private fun PairingPanel() {
                 Text("Revoke desktop access")
             }
         } else {
+            OutlinedButton(
+                onClick = {
+                    val options = GmsBarcodeScannerOptions.Builder()
+                        .setBarcodeFormats(Barcode.FORMAT_QR_CODE)
+                        .enableAutoZoom()
+                        .build()
+                    val scanner = GmsBarcodeScanning.getClient(context, options)
+                    scanner.startScan()
+                        .addOnSuccessListener { barcode ->
+                            val rawValue = barcode.rawValue.orEmpty()
+                            pairingState = controller.applyScannedQrPayload(pairingState, rawValue)
+                        }
+                        .addOnCanceledListener {
+                            pairingState = controller.onScanCancelled(pairingState)
+                        }
+                        .addOnFailureListener {
+                            pairingState = controller.onScanFailed(
+                                pairingState,
+                                "QR scanner is unavailable or permission was denied. Enter the pairing code manually below."
+                            )
+                        }
+                },
+                enabled = pairingState.status != PairingStatus.PENDING,
+                modifier = Modifier.fillMaxWidth().testTag("pairing_scan_qr_button")
+            ) {
+                Text("Scan QR code")
+            }
+            Spacer(modifier = Modifier.height(TowerSpacing.sm))
             OutlinedTextField(
                 value = pairingState.codeInput,
-                onValueChange = { pairingState = pairingState.copy(codeInput = it) },
+                onValueChange = {
+                    pairingState = pairingState.copy(
+                        codeInput = it,
+                        scannedPairingId = null
+                    )
+                },
                 label = { Text("Pairing code or QR payload") },
                 singleLine = true,
                 enabled = pairingState.status != PairingStatus.PENDING,
                 modifier = Modifier.fillMaxWidth().testTag("pairing_code_input")
             )
+            pairingState.scannedPairingId?.let { scannedId ->
+                Spacer(modifier = Modifier.height(TowerSpacing.xs))
+                Text(
+                    text = "Ready to pair request: $scannedId",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.brand
+                )
+            }
             Spacer(modifier = Modifier.height(TowerSpacing.sm))
             Button(
                 onClick = {

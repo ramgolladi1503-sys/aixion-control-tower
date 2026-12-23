@@ -1,0 +1,61 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.14-pk08h",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "980a5e94c52dae66ea79a3bd17b57124b9ece8b9",
+  "pk08h_status": "PASS_LIVE_NATIVE_QR_PAIRING",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "scanner_implementation": {
+    "dependency": "com.google.android.gms:play-services-code-scanner:16.1.0",
+    "system_mediated": true,
+    "camera_permission_in_manifest": false,
+    "auto_redeem_disabled": true,
+    "fallback_preserved": true,
+    "qr_schema": {"v": 1, "pairing_id": "string", "code": "string"},
+    "max_payload_length": 512
+  },
+  "automated_tests": {
+    "android_unit_suites": 52,
+    "android_unit_tests": 214,
+    "android_unit_failures": 0,
+    "android_unit_errors": 0,
+    "android_unit_skipped": 0,
+    "apk_sha256": "7991ae7afeef4e6e11a840a114f81bdd4e5e582958600e0b4ea432fda1b5b081",
+    "backend_passed": 61,
+    "backend_skipped": 24,
+    "backend_warnings": 1
+  },
+  "live_pixel_camera_evidence": {
+    "device": "Pixel 10 Pro Fold (61191FDCG000KZ)",
+    "real_camera_used": true,
+    "isolated_backend": "127.0.0.1:18088",
+    "expired_scan": {
+      "pairing_id": "pair_2bd2a158c36a",
+      "redeem_http": 409
+    },
+    "valid_scan": {
+      "pairing_id": "pair_e057a19a9ba3",
+      "agent_id": "agent_39017a6cc765",
+      "redeem_http": 200,
+      "claim1_http": 200,
+      "claim1_status": "PAIRED",
+      "claim1_has_token": true,
+      "claim2_http": 200,
+      "claim2_status": "CLAIMED",
+      "claim2_has_token": false,
+      "pre_revoke_auth_http": 422,
+      "revoke_http": 200,
+      "post_revoke_auth_http": 401,
+      "post_revoke_detail": "External agent token is revoked or not configured"
+    }
+  },
+  "safeguards_verified": {
+    "no_pasted_json_substitute_for_camera": true,
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "adb_reverse_cleaned_up": true,
+    "isolated_backend_stopped": true,
+    "temp_qr_and_creds_deleted": true,
+    "secrets_committed": false
+  }
+}
