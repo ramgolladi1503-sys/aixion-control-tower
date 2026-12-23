@@ -18,15 +18,23 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aixion.controltower.core.api.ApiClient
+import kotlinx.coroutines.launch
 import com.aixion.controltower.core.ui.components.StatusBadge
 import com.aixion.controltower.core.ui.components.TowerHeroPanel
 import com.aixion.controltower.core.ui.components.TowerPanel
@@ -35,12 +43,38 @@ import com.aixion.controltower.core.ui.theme.LocalTowerPalette
 import com.aixion.controltower.core.ui.theme.TowerSpacing
 import com.aixion.controltower.core.ui.theme.towerScreenHorizontalPadding
 
+internal fun formatProjectCountBadge(available: Boolean, count: Int): String =
+    if (available) count.toString() else "—"
+
 @Composable
 fun ProjectsScreen(viewModel: ProjectsViewModel = viewModel()) {
     val state by viewModel.state.collectAsState()
     val palette = LocalTowerPalette.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val api = remember { ApiClient.create(context.applicationContext) }
+    val discoveryController = remember(api) {
+        DiscoveredProjectsController(
+            listProposalsCall = { f -> api.listDiscoveryProposals(f) },
+            listConfirmedCall = { api.listDiscoveryProjects() },
+            confirmCall = { id -> api.confirmDiscoveryProposal(id) },
+            rejectCall = { id -> api.rejectDiscoveryProposal(id) },
+            detailCall = { id -> api.getDiscoveryProjectDetail(id) }
+        )
+    }
+    var discoveryState by remember { mutableStateOf(DiscoveredProjectsUiState(loading = true)) }
+
+    LaunchedEffect(Unit) {
+        discoveryState = discoveryController.refresh(discoveryState.copy(loading = true))
+    }
+
     val totalPending = state.projects.sumOf { it.pendingApprovals }
     val totalBlocked = state.projects.sumOf { it.blockedRequests }
+    val activeCountText = formatProjectCountBadge(!state.loading, state.projects.size)
+    val confirmedCountText = formatProjectCountBadge(
+        !discoveryState.loading && !discoveryState.featureDisabled && discoveryState.errorMessage == null,
+        discoveryState.confirmedProjects.size
+    )
 
     LazyColumn(
         modifier = Modifier
@@ -56,12 +90,29 @@ fun ProjectsScreen(viewModel: ProjectsViewModel = viewModel()) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    StatusBadge(
-                        label = if (state.loading) "SYNCING" else "${state.projects.size} PROJECTS",
-                        color = if (state.loading) palette.caution else palette.brand
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(TowerSpacing.xs)) {
+                        StatusBadge(
+                            label = if (state.loading) "ACTIVE: —" else "ACTIVE: $activeCountText",
+                            color = palette.brand
+                        )
+                        StatusBadge(
+                            label = "CONFIRMED: $confirmedCountText",
+                            color = if (!discoveryState.featureDisabled && discoveryState.errorMessage == null && !discoveryState.loading) {
+                                palette.positive
+                            } else {
+                                palette.inkMuted
+                            }
+                        )
+                    }
                     OutlinedButton(
-                        onClick = viewModel::refresh,
+                        onClick = {
+                            viewModel.refresh()
+                            scope.launch {
+                                discoveryState = discoveryController.refresh(
+                                    discoveryState.copy(loading = discoveryState.confirmedProjects.isEmpty() && discoveryState.proposals.isEmpty())
+                                )
+                            }
+                        },
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Text("Refresh", color = palette.ink)
@@ -76,13 +127,9 @@ fun ProjectsScreen(viewModel: ProjectsViewModel = viewModel()) {
                 )
                 Spacer(modifier = Modifier.height(TowerSpacing.xs))
                 Text(
-                    text = if (state.loading) {
-                        "Loading live project status from Control Tower..."
-                    } else {
-                        "Real project states and pending review load from the connected backend."
-                    },
+                    text = "ACTIVE counts agent-controlled projects (/projects). CONFIRMED counts read-only discovered identities (/discovery/projects). Confirming never grants agent control.",
                     color = palette.inkMuted,
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodySmall
                 )
                 Spacer(modifier = Modifier.height(TowerSpacing.md))
                 Row(
@@ -102,9 +149,9 @@ fun ProjectsScreen(viewModel: ProjectsViewModel = viewModel()) {
                         modifier = Modifier.weight(1f)
                     )
                     ProjectMetricCell(
-                        label = "HANDOFFS",
-                        value = "—",
-                        color = palette.inkMuted,
+                        label = "CONFIRMED",
+                        value = confirmedCountText,
+                        color = if (confirmedCountText != "—") palette.positive else palette.inkMuted,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -112,7 +159,18 @@ fun ProjectsScreen(viewModel: ProjectsViewModel = viewModel()) {
         }
 
         item {
-            DiscoveredProjectsPanel()
+            DiscoveredProjectsPanel(
+                uiState = discoveryState,
+                controller = discoveryController,
+                onStateChange = { discoveryState = it },
+                onRefresh = {
+                    scope.launch {
+                        discoveryState = discoveryController.refresh(
+                            discoveryState.copy(loading = discoveryState.proposals.isEmpty() && discoveryState.confirmedProjects.isEmpty())
+                        )
+                    }
+                }
+            )
         }
 
         item {

@@ -1,0 +1,42 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.21-pk10c",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "24348832419b8e37d794502584201bfcf25d02f4",
+  "pk10c_status": "PASS_LIVE_PIXEL_PROJECT_OVERVIEW",
+  "open_gates": {
+    "pk09d_pending_hook_timeout_fail_closed": "OPEN_UNVERIFIED",
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED"
+  },
+  "backend_changed": false,
+  "automated_tests": {
+    "android_unit_suites": 54,
+    "android_unit_tests": 221,
+    "android_unit_failures": 0,
+    "android_unit_errors": 0,
+    "android_unit_skipped": 0,
+    "final_apk_sha256": "d91db1cf5f12b62ad4f7d80974032273a7004eda326c50b4c81e14ebb3c22ce4"
+  },
+  "live_api_counts": {
+    "active_projects_endpoint": "GET /projects",
+    "active_count": 1,
+    "confirmed_projects_endpoint": "GET /discovery/projects",
+    "confirmed_count": 9
+  },
+  "grounded_examples": [
+    {"display_name": "poket", "repo_identity": "github.com/ramgolladi1503-sys/aixion-control-tower", "worktrees": 18, "sessions": 0},
+    {"display_name": "Mahabharata", "repo_identity": "local:repo_b72eddf1c7ff", "worktrees": 1, "sessions": 0},
+    {"display_name": "rbfn-optionmate-research-pr", "repo_identity": "github.com/ramgolladi1503-sys/tradebot", "worktrees": 1, "sessions": 0},
+    {"display_name": "KBA-snapshot", "repo_identity": "github.com/ramgolladi1503-sys/kba", "worktrees": 1, "sessions": 0}
+  ],
+  "live_pixel_verified": true,
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "no_promote_or_execute_controls": true,
+    "adb_reverse_cleaned_up": true,
+    "isolated_backend_stopped": true,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}

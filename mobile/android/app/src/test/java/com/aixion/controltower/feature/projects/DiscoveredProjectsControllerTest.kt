@@ -106,6 +106,36 @@ class DiscoveredProjectsControllerTest {
         assertTrue(safeDiscoveryErrorMessage(IOException("reset")).contains("No network connection"))
     }
 
+    @Test
+    fun formatsIndependentCountsAndLocalRepoDetailAndTogglesClosed() = runBlocking {
+        assertEquals("—", formatProjectCountBadge(available = false, count = 0))
+        assertEquals("9", formatProjectCountBadge(available = true, count = 9))
+        assertEquals("Local Git repository (no remote)", repoIdentityKindLabel("local:repo_b72eddf1c7ff"))
+        assertEquals("Git remote identity", repoIdentityKindLabel("github.com/ramgolladi1503-sys/aixion-control-tower"))
+
+        val mahaDetail = DiscoveryProjectDetailDto(
+            project_id = "proj_a2cefd4b7a8c",
+            repo_identity = "local:repo_b72eddf1c7ff",
+            display_name = "Mahabharata",
+            worktrees = listOf(DiscoveryWorktreeDto("wt_1", "/Volumes/TradeBot/Mahabharatam/Mahabharata", "research", "abc1234")),
+            observed_sessions = emptyList()
+        )
+        val c = DiscoveredProjectsController(
+            listProposalsCall = { DiscoveryProposalListResponseDto() },
+            listConfirmedCall = { DiscoveryConfirmedProjectListResponseDto() },
+            confirmCall = { unsupported() },
+            rejectCall = { unsupported() },
+            detailCall = { mahaDetail }
+        )
+
+        val opened = c.toggleDetail(DiscoveredProjectsUiState(), "proj_a2cefd4b7a8c")
+        assertEquals("Mahabharata", opened.expandedProjectDetail?.display_name)
+        assertTrue(opened.expandedProjectDetail!!.observed_sessions.isEmpty())
+
+        val closed = c.toggleDetail(opened, "proj_a2cefd4b7a8c")
+        assertNull(closed.expandedProjectDetail)
+    }
+
     private fun httpError(code: Int): HttpException =
         HttpException(Response.error<Unit>(code, """{"detail":"err"}""".toResponseBody("application/json".toMediaType())))
 
