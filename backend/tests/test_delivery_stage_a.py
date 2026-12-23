@@ -336,5 +336,6 @@ def test_push_before_pr_and_check_run_per_resource_reconciliation(tmp_path):
         ).json()["outcome"] == "STALE_IGNORED"
 
         final_state = repo.get_repo(196309567, "ramgolladi1503-sys/poket-sandbox-test")
-        assert final_state["check_runs"]["sandbox-ci"]["status"] == "completed"
-        assert final_state["check_runs"]["sandbox-ci"]["conclusion"] == "success"
+        cr_key = "9001:6ddf206f46e04c4317f72e8609efd77d0e6743e6"
+        assert final_state["check_runs"][cr_key]["status"] == "completed"
+        assert final_state["check_runs"][cr_key]["conclusion"] == "success"

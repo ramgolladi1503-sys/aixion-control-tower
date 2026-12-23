@@ -211,10 +211,12 @@ def build_github_webhook_router(
                 last_commit_sha = head_sha
         elif event_type == "check_run":
             cr = payload.get("check_run") or {}
+            cr_id = cr.get("id")
             name = str(cr.get("name") or "check")
-            head_sha = cr.get("head_sha")
+            head_sha = str(cr.get("head_sha") or "")
             new_status = str(cr.get("status") or "")
-            existing_cr = check_runs.get(name)
+            check_key = f"{cr_id}:{head_sha}" if cr_id is not None else f"{name}:{head_sha}"
+            existing_cr = check_runs.get(check_key)
             if isinstance(existing_cr, dict) and existing_cr.get("completed_at"):
                 prev_cr_time = datetime.fromisoformat(
                     str(existing_cr["completed_at"]).replace("Z", "+00:00")
@@ -234,15 +236,16 @@ def build_github_webhook_router(
                         "outcome": "STALE_IGNORED",
                         "repository": repo_name,
                     }
-            check_runs[name] = {
-                "id": cr.get("id"),
+            check_runs[check_key] = {
+                "id": cr_id,
                 "name": name,
                 "status": new_status,
                 "conclusion": cr.get("conclusion"),
                 "head_sha": head_sha,
+                "check_suite_id": (cr.get("check_suite") or {}).get("id"),
                 "completed_at": event_time.isoformat(),
             }
-            if isinstance(head_sha, str) and head_sha:
+            if head_sha:
                 last_commit_sha = head_sha
         elif event_type == "push":
             if repo_last_event_at:
