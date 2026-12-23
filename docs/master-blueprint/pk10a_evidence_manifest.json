@@ -1,0 +1,89 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.19-pk10a",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "d08293bab135d4e31df81e54de29d6ae9f1e93d7",
+  "pk10a_status": "PASS_LIVE_DISCOVERY",
+  "open_gates": {
+    "pk09d_pending_hook_timeout_fail_closed": "OPEN_UNVERIFIED",
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED"
+  },
+  "provider_capabilities": {
+    "ANTIGRAVITY": {
+      "version": "1.6.3",
+      "read_only_list_cli": "agy conversations list --limit 5 --sort age",
+      "structured_json_output": false
+    },
+    "CODEX": {
+      "version": "0.167.0",
+      "read_only_list_cli": null,
+      "structured_json_output": false,
+      "note": "No non-interactive session list CLI; ~/.codex not read without authorization."
+    }
+  },
+  "automated_tests": {
+    "passed": 70,
+    "skipped": 24,
+    "skip_reason": "PostgreSQL-only tests without AIXION_DATABASE_URL",
+    "warnings": 1,
+    "duration_seconds": 7.49
+  },
+  "live_scan": {
+    "event_id": "dev_7cfa8154b180",
+    "observed_at": "2026-12-23T13:56:33.197461+00:00",
+    "roots_requested": [
+      "/Volumes/TradeBot",
+      "/Users/madhuram/AixionLab",
+      "/Users/madhuram/Documents/ACT"
+    ],
+    "scanned_dirs": 28,
+    "skipped": [{"path": "/Volumes/TradeBot", "reason": "MISSING"}],
+    "mahabharata_found_in_allowlisted_roots": false,
+    "proposals": [
+      {
+        "project_id": "proj_09d4d48b01ed",
+        "repo_identity": "github.com/ramgolladi1503-sys/aixion-control-tower",
+        "display_name": "poket",
+        "confidence": "HIGH_REMOTE_ORIGIN",
+        "worktree_count": 15,
+        "status": "PROPOSED"
+      },
+      {
+        "project_id": "proj_cd4ccbbaf245",
+        "repo_identity": "github.com/ramgolladi1503-sys/aixion-agent-os",
+        "display_name": "aixion-agent-os",
+        "confidence": "HIGH_REMOTE_ORIGIN",
+        "worktree_count": 1,
+        "status": "PROPOSED"
+      },
+      {
+        "project_id": "proj_4c323e36c98c",
+        "repo_identity": "github.com/ramgolladi1503-sys/kba",
+        "display_name": "KBA-snapshot",
+        "confidence": "HIGH_REMOTE_ORIGIN",
+        "worktree_count": 1,
+        "status": "PROPOSED"
+      },
+      {
+        "project_id": "proj_8c9ef13ca378",
+        "repo_identity": "local:repo_0e2becf56421",
+        "display_name": "poket-agile-sandbox",
+        "confidence": "MEDIUM_LOCAL_GIT_COMMON_DIR",
+        "worktree_count": 1,
+        "status": "PROPOSED"
+      }
+    ],
+    "agy_conversations_list_rc": 0,
+    "agy_conversations_line_count": 8,
+    "codex_cli_session_list_supported": false
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "read_only_scan_only": true,
+    "no_global_config_modified": true,
+    "no_secret_content_read": true,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}
