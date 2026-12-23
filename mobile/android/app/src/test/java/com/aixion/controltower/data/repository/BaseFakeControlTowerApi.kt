@@ -29,6 +29,8 @@ import com.aixion.controltower.core.api.dto.DecisionRequestDto
 import com.aixion.controltower.core.api.dto.DeviceRegistrationDto
 import com.aixion.controltower.core.api.dto.DeviceRegistrationRequestDto
 import com.aixion.controltower.core.api.dto.ExternalAgentDto
+import com.aixion.controltower.core.api.dto.PairingCodeRedeemRequestDto
+import com.aixion.controltower.core.api.dto.PairingCodeRedeemResponseDto
 import com.aixion.controltower.core.api.dto.IdeaCreateDto
 import com.aixion.controltower.core.api.dto.IdeaDto
 import com.aixion.controltower.core.api.dto.InviteCreateRequestDto
@@ -89,6 +91,8 @@ open class BaseFakeControlTowerApi : ControlTowerApi {
     override suspend fun getExternalAgentCredentials(agentId: String): AgentCredentialStatusDto = unsupported()
     override suspend fun rotateExternalAgentToken(agentId: String): AgentRegistrationResponseDto = unsupported()
     override suspend fun revokeExternalAgentToken(agentId: String): ExternalAgentDto = unsupported()
+
+    override suspend fun redeemPairingCode(payload: PairingCodeRedeemRequestDto): PairingCodeRedeemResponseDto = unsupported()
     override suspend fun listIdeas(): List<IdeaDto> = emptyList()
     override suspend fun createIdea(payload: IdeaCreateDto): IdeaDto = unsupported()
     override suspend fun listWorkOrders(): List<WorkOrderDto> = emptyList()

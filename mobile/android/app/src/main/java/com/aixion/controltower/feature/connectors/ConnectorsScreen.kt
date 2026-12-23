@@ -11,22 +11,29 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.aixion.controltower.core.api.ApiClient
+import kotlinx.coroutines.launch
 import com.aixion.controltower.core.ui.components.ForgedLogoMark
 import com.aixion.controltower.core.ui.components.StatusBadge
 import com.aixion.controltower.core.ui.components.TowerHeroPanel
@@ -55,8 +62,129 @@ fun ConnectorsContent(
         verticalArrangement = Arrangement.spacedBy(TowerSpacing.lg)
     ) {
         item { ConnectorsHero() }
+        item { PairingPanel() }
         item { SetupJourneyPanel() }
         item { NativeAgentAccessPanel(onOpenAgentAccess = onOpenAgentAccess) }
+    }
+}
+
+@Composable
+private fun PairingPanel() {
+    val palette = LocalTowerPalette.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val api = remember(context) { ApiClient.create(context.applicationContext) }
+    val controller = remember(api) {
+        PairingFlowController(
+            redeemCall = { api.redeemPairingCode(it) },
+            revokeCall = { agentId -> api.revokeExternalAgentToken(agentId) }
+        )
+    }
+    var pairingState by remember { mutableStateOf(PairingUiState()) }
+
+    TowerPanel(modifier = Modifier.fillMaxWidth().testTag("pairing_panel")) {
+        Text(
+            text = "Pair a desktop",
+            style = MaterialTheme.typography.titleMedium,
+            color = palette.ink,
+            modifier = Modifier.semantics { heading() }
+        )
+        Spacer(modifier = Modifier.height(TowerSpacing.xs))
+        Text(
+            text = "Enter the short-lived pairing code (or QR payload) from Poket Bridge. Camera QR scanning is not bundled yet.",
+            style = MaterialTheme.typography.bodySmall,
+            color = palette.inkMuted
+        )
+        Spacer(modifier = Modifier.height(TowerSpacing.sm))
+
+        val paired = pairingState.pairedAgent
+        if (paired != null) {
+            StatusBadge(label = "Paired · ${paired.provider}", color = palette.positive, uppercase = false)
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            Text(
+                text = "${paired.display_name} (${paired.id})",
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.ink
+            )
+            Text(
+                text = "Enabled on server: ${paired.enabled} (online presence is not implied)",
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.inkMuted
+            )
+            Spacer(modifier = Modifier.height(TowerSpacing.sm))
+            OutlinedButton(
+                onClick = { pairingState = controller.requestRevokeConfirmation(pairingState) },
+                enabled = pairingState.status != PairingStatus.PENDING,
+                modifier = Modifier.fillMaxWidth().testTag("pairing_revoke_button")
+            ) {
+                Text("Revoke desktop access")
+            }
+        } else {
+            OutlinedTextField(
+                value = pairingState.codeInput,
+                onValueChange = { pairingState = pairingState.copy(codeInput = it) },
+                label = { Text("Pairing code or QR payload") },
+                singleLine = true,
+                enabled = pairingState.status != PairingStatus.PENDING,
+                modifier = Modifier.fillMaxWidth().testTag("pairing_code_input")
+            )
+            Spacer(modifier = Modifier.height(TowerSpacing.sm))
+            Button(
+                onClick = {
+                    val pending = pairingState.copy(status = PairingStatus.PENDING, message = null)
+                    pairingState = pending
+                    scope.launch {
+                        pairingState = controller.redeem(pending)
+                    }
+                },
+                enabled = pairingState.status != PairingStatus.PENDING && pairingState.codeInput.isNotBlank(),
+                modifier = Modifier.fillMaxWidth().testTag("pairing_redeem_button")
+            ) {
+                Text(if (pairingState.status == PairingStatus.PENDING) "Pairing..." else "Pair desktop")
+            }
+        }
+
+        pairingState.message?.let { msg ->
+            Spacer(modifier = Modifier.height(TowerSpacing.xs))
+            Text(
+                text = msg,
+                style = MaterialTheme.typography.bodySmall,
+                color = when (pairingState.status) {
+                    PairingStatus.PAIRED -> palette.positive
+                    PairingStatus.FAILED -> palette.danger
+                    else -> palette.inkMuted
+                }
+            )
+        }
+    }
+
+    if (pairingState.revokeConfirmVisible && pairingState.pairedAgent != null) {
+        val target = pairingState.pairedAgent!!
+        AlertDialog(
+            onDismissRequest = { pairingState = controller.cancelRevokeConfirmation(pairingState) },
+            title = { Text("Revoke ${target.display_name}?") },
+            text = {
+                Text("This immediately invalidates the desktop agent token on the server and blocks further approval requests from it.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            pairingState = controller.confirmRevoke(pairingState)
+                        }
+                    }
+                ) {
+                    Text("Revoke", color = palette.danger)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { pairingState = controller.cancelRevokeConfirmation(pairingState) }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }
 

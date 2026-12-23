@@ -128,3 +128,15 @@ data class ConnectorSimulationResponseDto(
     val errors: List<String> = emptyList(),
     val warnings: List<String> = emptyList()
 )
+
+data class PairingCodeRedeemRequestDto(
+    val code: String,
+    val device_label: String = ""
+)
+
+data class PairingCodeRedeemResponseDto(
+    val pairing_id: String,
+    val agent: ExternalAgentDto,
+    val paired_at: String,
+    val device_label: String = ""
+)

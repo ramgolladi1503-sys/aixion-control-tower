@@ -37,6 +37,8 @@ import com.aixion.controltower.core.api.dto.AgentCreateRequestDto
 import com.aixion.controltower.core.api.dto.AgentCredentialStatusDto
 import com.aixion.controltower.core.api.dto.AgentRegistrationResponseDto
 import com.aixion.controltower.core.api.dto.ExternalAgentDto
+import com.aixion.controltower.core.api.dto.PairingCodeRedeemRequestDto
+import com.aixion.controltower.core.api.dto.PairingCodeRedeemResponseDto
 import com.aixion.controltower.core.api.dto.PendingRetryRequestDto
 import com.aixion.controltower.core.api.dto.ProjectCreateDto
 import com.aixion.controltower.core.api.dto.ProjectDto
@@ -145,6 +147,9 @@ interface ControlTowerApi {
 
     @POST("agents/{agentId}/token/revoke")
     suspend fun revokeExternalAgentToken(@Path("agentId") agentId: String): ExternalAgentDto
+
+    @POST("agents/pairing-codes/redeem")
+    suspend fun redeemPairingCode(@Body payload: PairingCodeRedeemRequestDto): PairingCodeRedeemResponseDto
 
     @GET("ideas")
     suspend fun listIdeas(): List<IdeaDto>

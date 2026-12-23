@@ -1,0 +1,30 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.10-pk08e",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "be827924a169ff9e876d9e717f1e3b0a9ad28a1e",
+  "pk08e_status": "PARTIAL_BLOCKED",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "qr_camera_scanner_present": false,
+  "fallback_mode": "raw_code_or_qr_json_paste",
+  "android_unit_tests": {
+    "suites": 52,
+    "tests": 211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "android_apk_sha256": "88cccf51b105cb932488c95d45eeb150349dde96b2fb8f6e60f24632df515922",
+  "backend_regression": {
+    "passed": 76,
+    "failed": 0,
+    "warnings": 1
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "no_hardcoded_tokens": true,
+    "live_b04_touched": false,
+    "secrets_committed": false
+  }
+}
