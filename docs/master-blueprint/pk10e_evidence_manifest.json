@@ -1,0 +1,72 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.23-pk10e",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "5e75959328ba803d621b2a780997874d1d96c015",
+  "pk10e_status": "PASS_VERIFIED_ASSOCIATION",
+  "open_gates": {
+    "pk09d_pending_hook_timeout_fail_closed": "OPEN_UNVERIFIED",
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED"
+  },
+  "live_codex_metadata_scan": {
+    "provider": "CODEX",
+    "provider_version": "0.167.0",
+    "source_mechanism": "codex_session_meta_line1_readonly",
+    "allowlisted_roots": [
+      "/Users/madhuram/AixionLab",
+      "/Users/madhuram/Documents/ACT",
+      "/Volumes/TradeBot"
+    ],
+    "confirmed_projects_in_disposable_db": 14,
+    "candidates": 555,
+    "parsed": 554,
+    "associated_verified_count": 1,
+    "unassociated_count": 553,
+    "ambiguous_count": 0,
+    "blocked_count": 1,
+    "outcomes": {
+      "PARSED": 554,
+      "NO_SESSION_META_HEADER": 1
+    },
+    "confidence_breakdown": {
+      "EXACT_CANONICAL_WORKTREE": 1,
+      "UNASSOCIATED_NO_WORKTREE_MATCH": 472,
+      "UNASSOCIATED_OUTSIDE_ALLOWLIST": 81
+    },
+    "by_project_named": {
+      "poket-agile-sandbox": 1
+    },
+    "idempotent_duplicate_scan_total": 554,
+    "idempotent_duplicate_scan_associated": 1,
+    "leak_checks": {
+      "contains_users_path": false,
+      "contains_volumes_path": false,
+      "contains_base_instructions": false,
+      "all_states_discovered": true
+    }
+  },
+  "automated_tests": {
+    "backend_passed": 62,
+    "backend_skipped": 3,
+    "backend_postgres_fixture_note": "75 passed, 3 skipped, 21 fixture errors when Postgres-only test_postgres_external_agent_auth_*.py files were included without AIXION_DATABASE_URL",
+    "android_unit_suites": 54,
+    "android_unit_tests": 221,
+    "android_unit_failures": 0,
+    "android_unit_errors": 0,
+    "android_unit_skipped": 0,
+    "apk_sha256": "d69be81d924292e045ab8fdcaf770e0e6657bd326d2fd0b67dd5cac35cf9b56d",
+    "pixel_installed": true,
+    "pixel_device_serial": "61191FDCG000KZ"
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "only_line1_session_meta_read": true,
+    "prompts_or_transcripts_stored": false,
+    "base_instructions_stored": false,
+    "absolute_cwd_persisted": false,
+    "opt_in_flag_default_false": true,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}

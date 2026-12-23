@@ -164,14 +164,20 @@ def get_project_detail_endpoint(
         raise _map_error(exc) from exc
 
 
+class RefreshSessionsRequest(BaseModel):
+    include_codex_metadata: bool = False
+
+
 @router.post("/sessions/refresh")
 def refresh_sessions_endpoint(
+    payload: RefreshSessionsRequest | None = None,
     user: AuthUser = Depends(require_roles(UserRole.OWNER, UserRole.MAINTAINER)),
 ) -> dict[str, Any]:
     _require_enabled()
     return refresh_provider_sessions_readonly(
         db_path=_db_path(),
         workspace_id=workspace_id_for_user(user),
+        include_codex_metadata=bool(payload.include_codex_metadata) if payload else False,
     )
 
 

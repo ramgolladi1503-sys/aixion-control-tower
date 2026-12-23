@@ -225,7 +225,7 @@ private fun ConfirmedProjectRow(
             fontFamily = FontFamily.Monospace
         )
         Text(
-            text = "Worktrees: ${project.worktree_count} · Agent control: Not granted · Sessions: Not verified",
+            text = "Worktrees: ${project.worktree_count} · Agent control: Not granted · Sessions: ${if (project.observed_session_count > 0) "${project.observed_session_count} historical" else "Unknown"}",
             color = palette.inkMuted,
             style = MaterialTheme.typography.bodySmall
         )
@@ -285,14 +285,22 @@ private fun ConfirmedProjectDetailCard(detail: DiscoveryProjectDetailDto) {
         )
         if (detail.observed_sessions.isEmpty()) {
             Text(
-                text = "0 verified associations · Antigravity 1.6.3: UNASSOCIATED (agy conversations list emits no canonical workspace path; titles dropped) · Codex CLI 0.167.0: UNAVAILABLE (no documented non-interactive session list; ~/.codex not read).",
+                text = "Unknown (0 verified associations) · Antigravity 1.6.3: UNASSOCIATED (no canonical workspace path; titles dropped) · Codex CLI 0.167.0: opt-in metadata only (disabled by default).",
                 color = palette.inkMuted,
                 style = MaterialTheme.typography.bodySmall
             )
         } else {
+            Text(
+                text = "Historical/discovered — not proven running (${detail.observed_sessions.size} verified association${if (detail.observed_sessions.size == 1) "" else "s"}):",
+                color = palette.caution,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.Medium
+            )
             detail.observed_sessions.forEach { s ->
+                val shortId = s.provider_session_id.take(8)
+                val ts = s.last_observed_at.take(19).replace("T", " ")
                 Text(
-                    text = "• ${s.provider}: ${s.provider_session_id} (${s.session_state}, ${s.confidence})",
+                    text = "• ${s.provider} [$shortId] · ${if (ts.isNotBlank()) "${ts}Z" else "Unknown time"} · ${s.session_state} (${s.confidence})",
                     color = palette.inkMuted,
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace
