@@ -1,9 +1,10 @@
 {
-  "manifest_version": 1,
-  "checkpoint": "2026-12-23-v1.12-pk08g",
+  "manifest_version": 2,
+  "checkpoint": "2026-12-23-v1.13-pk08g-pass",
   "branch": "feat/poket-delivery-slice-v1",
   "base_sha": "a2a9c6bfd81e36f338968ef1b2dfeab0a8f0782d",
-  "pk08g_status": "PARTIAL_BLOCKED",
+  "prior_pk08g_sha": "d378e33c7356c94c6f7a58219fd23d15c2d96d16",
+  "pk08g_status": "PASS_LIVE_SAME_SESSION_APPROVAL",
   "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
   "phase1_revoked_header_proof": {
     "headers": ["X-Aixion-Agent-Id", "X-Aixion-Agent-Token"],
@@ -16,22 +17,87 @@
     "after_revoke_http": 401,
     "after_revoke_audit": "token_revoked_or_missing"
   },
-  "phase2_real_agy_timeout_proof": {
+  "phase2_real_agy_timeout_proofs": [
+    {
+      "paired_agent_id": "agent_2303fa5b6c3d",
+      "pairing_id": "pair_a00af2266acb",
+      "conversation_id": "06f74ec5-25ac-47bc-b33a-f34f6834dc4f",
+      "approval_id": "approval_0c5e0f2c7702",
+      "invocation_id": "antigravity:v1:bd459b0ab812bbb6730a04e6ec29341612aee1cbf8d2bd47e905c943829e1c26",
+      "outcome": "EXPIRED_FAIL_CLOSED",
+      "updated_at": "2026-12-23T03:06:13.364301Z",
+      "duration_seconds": 312.33,
+      "marker_exists": false
+    },
+    {
+      "paired_agent_id": "agent_2303fa5b6c3d",
+      "pairing_id": "pair_a00af2266acb",
+      "approval_id": "approval_edc67ae88f5d",
+      "outcome": "EXPIRED_FAIL_CLOSED",
+      "updated_at": "2026-12-23T07:56:20.543833Z",
+      "marker_exists": false
+    }
+  ],
+  "phase3_human_pixel_approve_same_session_resume": {
+    "device": "Pixel 10 Pro Fold (61191FDCG000KZ)",
+    "isolated_backend": "127.0.0.1:18088",
     "paired_agent_id": "agent_2303fa5b6c3d",
     "pairing_id": "pair_a00af2266acb",
-    "conversation_id": "06f74ec5-25ac-47bc-b33a-f34f6834dc4f",
-    "approval_id": "approval_0c5e0f2c7702",
-    "invocation_id": "antigravity:v1:bd459b0ab812bbb6730a04e6ec29341612aee1cbf8d2bd47e905c943829e1c26",
-    "outcome": "EXPIRED_FAIL_CLOSED",
-    "duration_seconds": 312.33,
-    "marker_exists": false
+    "provider": "ANTIGRAVITY (agy 1.6.2)",
+    "conversation_id": "bd531349-1bd3-4de3-a910-8049c616f889",
+    "status": "SUCCESS",
+    "duration_seconds": 276.098048,
+    "num_turns": 1,
+    "marker_path": "/tmp/poket_pk08g_live/pk08g_resume_marker.txt",
+    "marker_content": "PK08G_SAME_SESSION_RESUMED",
+    "marker_bytes": 27,
+    "approvals": [
+      {
+        "approval_id": "approval_e83485a4576c",
+        "invocation_id": "antigravity:v1:5969381a262909fd2164f2872f3b73d240773a0bff0f5e1451338127aba69424",
+        "get_http": 200,
+        "decision_http": 200,
+        "consume_http": 200,
+        "db_status": "APPROVED",
+        "updated_at": "2026-12-23T08:31:55.914870Z"
+      },
+      {
+        "approval_id": "approval_c6d9a35e746e",
+        "invocation_id": "antigravity:v1:16fbb49a106802becc99fae2011ef68e8212f0027c040e3fccc878b089e54ff1",
+        "get_http": 200,
+        "decision_http": 200,
+        "consume_http": 200,
+        "db_status": "APPROVED",
+        "updated_at": "2026-12-23T08:32:00.400334Z"
+      }
+    ]
   },
-  "pending_human_gate": "Human Pixel tap Approve on fresh paired agy 1.6.2 approval for same-session resume proof.",
+  "phase4_replay_conflict_checks": [
+    {
+      "approval_id": "approval_e83485a4576c",
+      "replay_deny_http": 409,
+      "replay_deny_detail": "Approval cannot transition from APPROVED to DENIED",
+      "replay_approve_http": 409,
+      "replay_approve_detail": "Approval cannot transition from APPROVED to APPROVED"
+    },
+    {
+      "approval_id": "approval_c6d9a35e746e",
+      "replay_deny_http": 409,
+      "replay_deny_detail": "Approval cannot transition from APPROVED to DENIED",
+      "replay_approve_http": 409,
+      "replay_approve_detail": "Approval cannot transition from APPROVED to APPROVED"
+    }
+  ],
+  "open_gates_separate": [
+    "Native CameraX/MLKit QR scanner (code-entry / QR JSON paste fallback active)",
+    "PK-08 GitHub-hosted PR CI (PARTIAL_BLOCKED; all repos private, $0 spend)"
+  ],
   "safeguards_verified": {
     "no_auto_approve_or_adb_tap": true,
     "all_repos_private": true,
     "cost_usd": 0,
     "adb_reverse_cleaned_up": true,
+    "isolated_backend_stopped": true,
     "secrets_committed": false
   }
 }
