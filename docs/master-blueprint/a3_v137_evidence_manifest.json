@@ -1,0 +1,53 @@
+{
+  "milestone": "A3_V137_CLOSEOUT",
+  "blueprint_version": "v1.37",
+  "date_utc": "2026-12-23",
+  "branch": "feat/poket-a3-stage2-integration-v1",
+  "base_commit": "4b2e50b39fb9fa01a4a9bcd8ca618b9605b580e3",
+  "a3_status": "PARTIAL_BLOCKED",
+  "gates": {
+    "A3_LIVE_AGY_FCM_RESUME": "PASS_VERIFIED",
+    "A3_INSTALLED_CODEX_NATIVE": "PASS_VERIFIED (v1.36)",
+    "A3_STAGE2B_BRIDGE_PKG": "PASS_VERIFIED_DEV_MAC",
+    "A3_UNFOLDED_BRANDED_LOGIN": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "A3_INTEGRATION_ASSESSMENT": "PASS_READY_FAST_FORWARD",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "live_agy_fcm_proof": {
+    "approval_id": "approval_72488d853d01",
+    "session_id": "87471be7-323b-41ab-8819-dff1c104fe82",
+    "device_registration_id": "device_056b146f4854",
+    "notification_id": "notification_ba1414c3f0e6",
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "review_fingerprint": "sha256:review-v1:82383e22284ebac9a4c0272bcb240c4d09b16afb417d3442a997e8e64f19bda8",
+    "android_push_received_ist": "2026-12-24T03:53:51.371+05:30",
+    "android_notif_posted_ist": "2026-12-24T03:53:51.639+05:30",
+    "android_notif_record_id": 142829060,
+    "systemui_tap_launch_ist": "2026-12-24T03:54:29.963+05:30",
+    "systemui_real_calling_uid": 10259,
+    "decision_audit": "audit_cc6183ce821d (2026-12-23T22:24:59.364208Z)",
+    "delivery_claim_audit": "audit_d47de7ea5de7 (2026-12-23T22:25:01.589467Z)",
+    "hook_decision": "auto_approve",
+    "marker_content": "V137_INSTALLED_BRIDGE_LIVE_RESUME_OK",
+    "replay_approve_http": 409,
+    "conflict_deny_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401,
+    "screenshots": [
+      "docs/evidence/a3-stage2/pixel_v137_cellular_fcm_banner.png",
+      "docs/evidence/a3-stage2/pixel_v137_after_approve.png"
+    ]
+  },
+  "pkg_sha256": "8bbaa3060a5bcdc6128b394d91d38c112b1251705e6d10f36305f66a44e8fcd3",
+  "cleanup": {
+    "daemons_stopped": true,
+    "hook_removed": true,
+    "temp_dirs_removed": true,
+    "port_18088_free": true,
+    "port_8000_free": true,
+    "cloudflared_running": false,
+    "pixel_wifi_restored": true
+  }
+}
