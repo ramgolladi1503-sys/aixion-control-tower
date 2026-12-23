@@ -1,0 +1,44 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-24-v1.26-pk12",
+  "authoritative_blueprint": "docs/master-blueprint/v1_8/Poket_Master_Product_Architecture_v1_8_AppendOnly.docx",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "d44f7f9e45190e7f4cc9768caff3398152e14937",
+  "build_scope_active": "B04",
+  "branch_ancestry": {
+    "delivery_contains_integ_b04_v4_remote": true,
+    "delivery_contains_bridge_installer_v1": false,
+    "delivery_contains_colorful_minimalism_ui": false
+  },
+  "status_totals": {
+    "VERIFIED_END_TO_END": 7,
+    "VERIFIED_COMPONENT_ONLY": 2,
+    "IMPLEMENTED_UNVERIFIED": 4,
+    "PROTOTYPE": 1,
+    "PLANNED": 3,
+    "BLOCKED": 3,
+    "total": 20
+  },
+  "capabilities": [
+    { "scope_id": "SC-01", "blueprint_ref": "Sec 2.1, PK-01", "status": "VERIFIED_END_TO_END", "branch": "integ/b04-v4-remote", "commit": "5f8eb6e", "evidence": "docs/evidence/B04/b04_live_cellular_acceptance.json" },
+    { "scope_id": "SC-02", "blueprint_ref": "Sec 2, 11, PK-01", "status": "VERIFIED_END_TO_END", "branch": "integ/b04-v4-remote", "commit": "5f8eb6e", "evidence": "approval_84b254df2e15, approval_e871a697b5a9" },
+    { "scope_id": "SC-03", "blueprint_ref": "Sec 2, 11, PK-01", "status": "VERIFIED_END_TO_END", "branch": "integ/b04-v4-remote", "commit": "5f8eb6e", "evidence": "docs/evidence/B04/b04_fcm_live_acceptance.json" },
+    { "scope_id": "SC-04", "blueprint_ref": "Sec 12, PK-01, PK-09D, PK-11", "status": "VERIFIED_END_TO_END", "branch": "feat/poket-delivery-slice-v1", "commit": "d44f7f9", "evidence": "PK-09D + PK-11 (approval_4cfc2285fd50, 8.02s EXPIRED/deny)" },
+    { "scope_id": "SC-05", "blueprint_ref": "Sec 11, PK-01", "status": "VERIFIED_COMPONENT_ONLY", "branch": "integ/b04-v4-remote", "commit": "5f8eb6e", "evidence": "docs/evidence/B04/pixel_session_expired.png" },
+    { "scope_id": "SC-06", "blueprint_ref": "Sec 3, 12, PK-04", "status": "VERIFIED_END_TO_END", "branch": "feat/poket-delivery-slice-v1", "commit": "475aea9", "evidence": "PK-08F, PK-08H (pair_e057a19a9ba3)" },
+    { "scope_id": "SC-07", "blueprint_ref": "Sec 4, 11, PK-10A..F", "status": "VERIFIED_END_TO_END", "branch": "feat/poket-delivery-slice-v1", "commit": "f1b78db", "evidence": "PK-10A..F + external ChatGPT screenshot review PASS" },
+    { "scope_id": "SC-08", "blueprint_ref": "Sec 7.1, PK-09A..C", "status": "VERIFIED_END_TO_END", "branch": "feat/poket-delivery-slice-v1", "commit": "d75b1f6", "evidence": "PK-09A, PK-09C (hoff_32d207024868, hoff_9b78238d8564)" },
+    { "scope_id": "SC-09", "blueprint_ref": "Sec 12, PK-11", "status": "VERIFIED_COMPONENT_ONLY", "branch": "feat/poket-delivery-slice-v1", "commit": "PK-12", "evidence": "69 passed (77 passed incl. discovery) after 0600 legacy_mode fixture repair" },
+    { "scope_id": "SC-10", "blueprint_ref": "Sec 11, 14, PK-03", "status": "IMPLEMENTED_UNVERIFIED", "branch": "feat/poket-colorful-minimalism-ui", "commit": "f4dda59", "evidence": "unmerged; 51/208/0 unit tests reported" },
+    { "scope_id": "SC-11", "blueprint_ref": "Sec 9, PK-05, App E-F", "status": "IMPLEMENTED_UNVERIFIED", "branch": "feat/poket-delivery-slice-v1", "commit": "91d23dc", "evidence": "Stage C/D live sandbox webhooks" },
+    { "scope_id": "SC-12", "blueprint_ref": "Sec 5, PK-06", "status": "IMPLEMENTED_UNVERIFIED", "branch": "feat/poket-delivery-slice-v1", "commit": "e850929", "evidence": "PK-08A/B context_adapter.py" },
+    { "scope_id": "SC-13", "blueprint_ref": "Sec 8, PK-07", "status": "IMPLEMENTED_UNVERIFIED", "branch": "feat/poket-delivery-slice-v1", "commit": "8f12992", "evidence": "delivery_slice unit/integration tests" },
+    { "scope_id": "SC-14", "blueprint_ref": "Sec 3, PK-02", "status": "PROTOTYPE", "branch": "feat/poket-bridge-installer-v1", "commit": "bfaf5a0", "evidence": "unmerged; 7/7 tests + unsigned dev .pkg" },
+    { "scope_id": "SC-15", "blueprint_ref": "Sec 4, PK-09", "status": "PLANNED", "branch": null, "commit": null, "evidence": "not yet implemented" },
+    { "scope_id": "SC-16", "blueprint_ref": "Sec 10, PK-10 (blueprint)", "status": "PLANNED", "branch": null, "commit": null, "evidence": "deferred React/TS web dashboard" },
+    { "scope_id": "SC-17", "blueprint_ref": "Sec 8, 11, PK-11 (blueprint)", "status": "PLANNED", "branch": null, "commit": null, "evidence": "deferred portfolio/Kanban/evidence UI" },
+    { "scope_id": "SC-18", "blueprint_ref": "Sec 7.2, 9, PK-08", "status": "BLOCKED", "branch": "feat/poket-delivery-slice-v1", "commit": "2fc85b5", "evidence": "Actions run 51202718775 blocked (steps: [], $0 spend)" },
+    { "scope_id": "SC-19", "blueprint_ref": "Sec 3, PK-13", "status": "BLOCKED", "branch": "feat/poket-bridge-installer-v1", "commit": "bfaf5a0", "evidence": "requires Apple Developer ID & Windows signing certs" },
+    { "scope_id": "SC-20", "blueprint_ref": "Sec 6, 10, PK-12/PK-14", "status": "BLOCKED", "branch": null, "commit": null, "evidence": "requires PK-08/09 pass + docs/build-scope.json founder amendment" }
+  ]
+}

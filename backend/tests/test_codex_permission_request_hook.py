@@ -42,6 +42,29 @@ ENV = {
 }
 
 
+def _legacy_env(tmp_path: Path, overrides: dict[str, str] | None = None) -> dict[str, str]:
+    """Build an explicit 0600 owner-only legacy_mode=true config for hook protocol tests."""
+    import os
+
+    env = {**ENV, **(overrides or {})}
+    cfg = tmp_path / "codex_workspace_legacy.json"
+    cfg.write_text(
+        json.dumps(
+            {
+                "api_base_url": env["AIXION_API_BASE_URL"],
+                "agent_id": env["AIXION_AGENT_ID"],
+                "project_id": env["AIXION_PROJECT_ID"],
+                "workspace_path": str(Path(env["AIXION_CODEX_WORKSPACE_PATH"]).resolve()),
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    os.chmod(cfg, 0o600)
+    env["AIXION_CODEX_CONFIG"] = str(cfg)
+    return env
+
+
 def test_http_request_advertises_approval_protocol_v1(monkeypatch) -> None:
     captured = {}
 
@@ -118,7 +141,7 @@ def test_api_response_rejects_duplicate_approval_identity(monkeypatch) -> None:
 
 @pytest.mark.parametrize("stall", ["headers", "body"])
 def test_loopback_slow_response_is_bounded_and_denies_without_late_consume(
-    stall: str, monkeypatch
+    stall: str, monkeypatch, tmp_path: Path
 ) -> None:
     """A timed-out HTTP attempt can never become a late Codex allow/consume."""
     paths: list[str] = []
@@ -180,11 +203,13 @@ def test_loopback_slow_response_is_bounded_and_denies_without_late_consume(
     server_thread = threading.Thread(target=server.serve_forever, daemon=True)
     server_thread.start()
     monkeypatch.setattr(hook, "MAX_REQUEST_TIMEOUT_SECONDS", 0.1 if stall == "headers" else 10.0)
-    env = {
-        **ENV,
-        "AIXION_API_BASE_URL": f"http://127.0.0.1:{server.server_port}",
-        "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "1",
-    }
+    env = _legacy_env(
+        tmp_path,
+        {
+            "AIXION_API_BASE_URL": f"http://127.0.0.1:{server.server_port}",
+            "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "1",
+        },
+    )
     started = time.monotonic()
     try:
         result = hook.run(_event(), env)
@@ -376,7 +401,7 @@ def _record(body: dict, *, status: str = "PENDING_REVIEW") -> dict:
     }
 
 
-def test_phone_approval_allows_exact_codex_permission_request(monkeypatch) -> None:
+def test_phone_approval_allows_exact_codex_permission_request(monkeypatch, tmp_path: Path) -> None:
     calls: list[tuple[str, str]] = []
     created_body: dict = {}
 
@@ -405,13 +430,13 @@ def test_phone_approval_allows_exact_codex_permission_request(monkeypatch) -> No
         return approved
 
     monkeypatch.setattr(hook, "_request", request)
-    assert hook.run(_event(), ENV) == ("allow", "Approved from Aixion Control Tower")
+    assert hook.run(_event(), _legacy_env(tmp_path)) == ("allow", "Approved from Aixion Control Tower")
     assert calls[0] == ("POST", "http://127.0.0.1:8012/agents/approvals")
     assert calls[1] == ("GET", "http://127.0.0.1:8012/agents/approvals/approval_0123456789ab/decision")
     assert calls[2] == ("POST", "http://127.0.0.1:8012/agents/approvals/approval_0123456789ab/consume")
 
 
-def test_ambiguous_decision_poll_reconnects_and_resumes_same_request(monkeypatch) -> None:
+def test_ambiguous_decision_poll_reconnects_and_resumes_same_request(monkeypatch, tmp_path: Path) -> None:
     calls: list[tuple[str, str]] = []
     created_body: dict = {}
     get_calls = 0
@@ -435,13 +460,13 @@ def test_ambiguous_decision_poll_reconnects_and_resumes_same_request(monkeypatch
     sleeps: list[int] = []
     monkeypatch.setattr(hook.time, "sleep", sleeps.append)
 
-    assert hook.run(_event(), ENV) == ("allow", "Approved from Aixion Control Tower")
+    assert hook.run(_event(), _legacy_env(tmp_path)) == ("allow", "Approved from Aixion Control Tower")
     assert get_calls == 2
     assert [method for method, _ in calls] == ["POST", "GET", "GET", "POST"]
     assert sleeps == [hook.POLL_INTERVAL_SECONDS]
 
 
-def test_repeated_ambiguous_decision_polls_expire_and_deny(monkeypatch) -> None:
+def test_repeated_ambiguous_decision_polls_expire_and_deny(monkeypatch, tmp_path: Path) -> None:
     calls: list[tuple[str, str]] = []
     sleeps: list[int] = []
     clock = [0.0]
@@ -474,7 +499,7 @@ def test_repeated_ambiguous_decision_polls_expire_and_deny(monkeypatch) -> None:
     monkeypatch.setattr(hook.time, "sleep", sleep)
 
     assert hook.run(
-        _event(), {**ENV, "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "7"}
+        _event(), _legacy_env(tmp_path, {"AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "7"})
     ) == ("deny", "Approval timed out; the request expired and the Codex request was denied")
     assert sleeps == [2, 4, 1]
     assert sum(method == "GET" for method, _ in calls) == 3
@@ -527,7 +552,7 @@ def test_documented_permission_request_gets_callback_scoped_invocation_identity(
     assert first_callback[1] != second_callback[1]
 
 
-def test_documented_permission_request_without_tool_use_id_completes_phone_flow(monkeypatch) -> None:
+def test_documented_permission_request_without_tool_use_id_completes_phone_flow(monkeypatch, tmp_path: Path) -> None:
     event = _event()
     event.pop("tool_use_id")
     calls: list[tuple[str, str, dict | None]] = []
@@ -546,14 +571,14 @@ def test_documented_permission_request_without_tool_use_id_completes_phone_flow(
 
     monkeypatch.setattr(hook, "_request", request)
 
-    assert hook.run(event, ENV) == ("allow", "Approved from Aixion Control Tower")
+    assert hook.run(event, _legacy_env(tmp_path)) == ("allow", "Approved from Aixion Control Tower")
     create = calls[0][2]
     assert create is not None
     assert create["source_invocation_id"].startswith("codex:v1:")
     assert calls[-1][0] == "POST" and calls[-1][1].endswith("/consume")
 
 
-def test_second_callback_cannot_reuse_stale_approved_record_without_tool_use_id(monkeypatch) -> None:
+def test_second_callback_cannot_reuse_stale_approved_record_without_tool_use_id(monkeypatch, tmp_path: Path) -> None:
     """A create retry/replay must not carry approval across callback identities."""
     event = _event()
     event.pop("tool_use_id")
@@ -586,9 +611,9 @@ def test_second_callback_cannot_reuse_stale_approved_record_without_tool_use_id(
 
     # Complete the first callback as denied so its record remains available for
     # the simulated stale replay without ever consuming an approval.
-    first_result = hook.run(event, ENV)
+    first_result = hook.run(event, _legacy_env(tmp_path))
     first_callback_call_count = len(calls)
-    second_result = hook.run(event, ENV)
+    second_result = hook.run(event, _legacy_env(tmp_path))
 
     assert first_result == ("deny", "Control Tower decision: DENIED")
     assert second_result == (
@@ -620,7 +645,7 @@ def test_session_identity_is_stable_across_turns_and_tool_calls() -> None:
     assert first[1] != next_tool[1]
 
 
-def test_restart_retry_can_resume_existing_approved_invocation(monkeypatch) -> None:
+def test_restart_retry_can_resume_existing_approved_invocation(monkeypatch, tmp_path: Path) -> None:
     calls: list[str] = []
     approved: dict = {}
 
@@ -637,7 +662,7 @@ def test_restart_retry_can_resume_existing_approved_invocation(monkeypatch) -> N
 
     monkeypatch.setattr(hook, "_request", request)
 
-    assert hook.run(_event(), ENV) == ("allow", "Approved from Aixion Control Tower")
+    assert hook.run(_event(), _legacy_env(tmp_path)) == ("allow", "Approved from Aixion Control Tower")
     assert calls == ["POST", "GET", "POST"]
 
 
@@ -672,7 +697,7 @@ def test_codex_heartbeat_accepts_future_utc_lease_timestamp() -> None:
     assert hook._lease_expiry_is_current("2099-01-01T00:00:00Z") is True
 
 
-def test_duplicate_approval_delivery_claim_denies_codex_request(monkeypatch) -> None:
+def test_duplicate_approval_delivery_claim_denies_codex_request(monkeypatch, tmp_path: Path) -> None:
     created_body: dict = {}
 
     def request(method, url, _config, _token, body=None, **_kwargs):
@@ -699,12 +724,12 @@ def test_duplicate_approval_delivery_claim_denies_codex_request(monkeypatch) -> 
         return approved
 
     monkeypatch.setattr(hook, "_request", request)
-    behavior, reason = hook.run(_event(), ENV)
+    behavior, reason = hook.run(_event(), _legacy_env(tmp_path))
     assert behavior == "deny"
     assert "already claimed" in reason
 
 
-def test_ambiguous_delivery_claim_is_reported_without_allowing_codex_request(monkeypatch) -> None:
+def test_ambiguous_delivery_claim_is_reported_without_allowing_codex_request(monkeypatch, tmp_path: Path) -> None:
     created_body: dict = {}
     failure_body: dict = {}
     calls: list[str] = []
@@ -728,7 +753,7 @@ def test_ambiguous_delivery_claim_is_reported_without_allowing_codex_request(mon
         return approved
 
     monkeypatch.setattr(hook, "_request", request)
-    behavior, reason = hook.run(_event(), ENV)
+    behavior, reason = hook.run(_event(), _legacy_env(tmp_path))
 
     assert behavior == "deny"
     assert "ambiguous" in reason
@@ -778,7 +803,7 @@ def test_phone_rejection_denies_codex_request(monkeypatch) -> None:
     ],
 )
 def test_due_heartbeat_race_preserves_phone_denial_but_never_allows(
-    decision_status: str, expected_reason: str, monkeypatch
+    decision_status: str, expected_reason: str, monkeypatch, tmp_path: Path
 ) -> None:
     calls: list[str] = []
     created_body: dict = {}
@@ -803,7 +828,7 @@ def test_due_heartbeat_race_preserves_phone_denial_but_never_allows(
         lambda **kwargs: (kwargs["next_heartbeat_at"], False),
     )
 
-    behavior, reason = hook.run(_event(), ENV)
+    behavior, reason = hook.run(_event(), _legacy_env(tmp_path))
 
     assert (behavior, reason) == ("deny", expected_reason)
     assert calls == ["POST", "GET"]
@@ -835,7 +860,7 @@ def test_mismatched_approval_identity_denies(monkeypatch) -> None:
     assert hook.run(_event(), ENV)[0] == "deny"
 
 
-def test_changed_payload_denies_even_when_approval_is_approved(monkeypatch) -> None:
+def test_changed_payload_denies_even_when_approval_is_approved(monkeypatch, tmp_path: Path) -> None:
     created_body: dict = {}
 
     def request(method, _url, _config, _token, body=None, **_kwargs):
@@ -859,12 +884,12 @@ def test_changed_payload_denies_even_when_approval_is_approved(monkeypatch) -> N
         return record
 
     monkeypatch.setattr(hook, "_request", request)
-    behavior, reason = hook.run(_event(), ENV)
+    behavior, reason = hook.run(_event(), _legacy_env(tmp_path))
     assert behavior == "deny"
     assert "changed" in reason
 
 
-def test_timeout_expires_approval_and_denies(monkeypatch) -> None:
+def test_timeout_expires_approval_and_denies(monkeypatch, tmp_path: Path) -> None:
     calls: list[str] = []
     created_body: dict = {}
 
@@ -890,12 +915,12 @@ def test_timeout_expires_approval_and_denies(monkeypatch) -> None:
     times = iter([0.0, 2.0])
     monkeypatch.setattr(hook, "_request", request)
     monkeypatch.setattr(hook.time, "monotonic", lambda: next(times))
-    result = hook.run(_event(), {**ENV, "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "1"})
+    result = hook.run(_event(), _legacy_env(tmp_path, {"AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "1"}))
     assert result[0] == "deny"
     assert calls == ["POST", "POST"]
 
 
-def test_approval_read_returning_after_deadline_is_not_claimed(monkeypatch) -> None:
+def test_approval_read_returning_after_deadline_is_not_claimed(monkeypatch, tmp_path: Path) -> None:
     calls: list[str] = []
     created_body: dict = {}
     clock = [0.0]
@@ -920,7 +945,7 @@ def test_approval_read_returning_after_deadline_is_not_claimed(monkeypatch) -> N
     monkeypatch.setattr(hook.time, "monotonic", lambda: clock[0])
 
     behavior, reason = hook.run(
-        _event(), {**ENV, "AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "1"}
+        _event(), _legacy_env(tmp_path, {"AIXION_CODEX_APPROVAL_TIMEOUT_SECONDS": "1"})
     )
 
     assert behavior == "deny"
@@ -945,7 +970,7 @@ def test_error_response_from_hook_is_explicit_codex_deny(monkeypatch, capsys) ->
 
 
 def test_cli_phone_approval_emits_documented_allow_only_after_consume(
-    monkeypatch, capsys
+    monkeypatch, capsys, tmp_path: Path
 ) -> None:
     """Exercise the actual CLI output contract, not only the internal decision tuple."""
     calls: list[str] = []
@@ -967,7 +992,7 @@ def test_cli_phone_approval_emits_documented_allow_only_after_consume(
     monkeypatch.setattr(hook, "_read_input", _event)
     monkeypatch.setattr(hook, "_request", request)
     monkeypatch.setattr(sys, "argv", ["codex-hook"])
-    for key, value in ENV.items():
+    for key, value in _legacy_env(tmp_path).items():
         monkeypatch.setenv(key, value)
 
     assert hook.main([]) == 0

@@ -171,8 +171,23 @@ def test_codex_hook_real_http_decision_consumes_once_and_replay_denies(
         for key in list(environment):
             if key.startswith("AIXION_POSTGRES_"):
                 environment.pop(key)
+        legacy_cfg = tmp_path / "codex_workspace.json"
+        legacy_cfg.write_text(
+            json.dumps(
+                {
+                    "api_base_url": base_url,
+                    "agent_id": agent_id,
+                    "project_id": project_id,
+                    "workspace_path": str(REPOSITORY_ROOT.resolve()),
+                    "legacy_mode": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        os.chmod(legacy_cfg, 0o600)
         environment.update(
             {
+                "AIXION_CODEX_CONFIG": str(legacy_cfg),
                 "AIXION_API_BASE_URL": base_url,
                 "AIXION_AGENT_ID": agent_id,
                 "AIXION_AGENT_TOKEN": agent_token,

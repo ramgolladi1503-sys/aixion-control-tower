@@ -1,0 +1,53 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-24-v1.26-pk12",
+  "pk12_status": "PASS_RECONCILED",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "d44f7f9e45190e7f4cc9768caff3398152e14937",
+  "authoritative_blueprint": "docs/master-blueprint/v1_8/Poket_Master_Product_Architecture_v1_8_AppendOnly.docx",
+  "build_scope_active": "B04",
+  "branch_ancestry": {
+    "delivery_contains_integ_b04_v4_remote": true,
+    "delivery_contains_bridge_installer_v1": false,
+    "delivery_contains_colorful_minimalism_ui": false
+  },
+  "scope_totals": {
+    "VERIFIED_END_TO_END": 7,
+    "VERIFIED_COMPONENT_ONLY": 2,
+    "IMPLEMENTED_UNVERIFIED": 4,
+    "PROTOTYPE": 1,
+    "PLANNED": 3,
+    "BLOCKED": 3,
+    "total": 20
+  },
+  "pk11_hook_test_repair": {
+    "before": {
+      "passed": 59,
+      "failed": 18,
+      "skipped": 0,
+      "cause": "All 18 failures returned ScopeContract denied (UNCLASSIFIED_TASK_DENIED) because older test fixtures omitted an explicit 0600 owner-only legacy_mode=true config file."
+    },
+    "after": {
+      "command": "pytest -q tests/test_codex_permission_request_hook.py tests/test_codex_hook_http_integration.py tests/test_codex_workspace_hook_setup_safety.py tests/test_session_discovery.py tests/test_project_discovery.py",
+      "passed": 77,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 13.65
+    },
+    "production_code_changed": false,
+    "scope_contract_weakened": false
+  },
+  "open_gates": {
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED",
+    "postgres_only_integration_suite": "POSTGRES_NOT_EXECUTED_ENVIRONMENT_BLOCKED",
+    "bridge_build_scope_amendment": "OPEN_OWNER_GATE"
+  },
+  "recommended_next_milestone": "A1 — Unified Cellular + FCM Acceptance of Current Delivery Branch",
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "protected_branches_untouched": true,
+    "live_b04_untouched": true,
+    "secrets_committed": false
+  }
+}
