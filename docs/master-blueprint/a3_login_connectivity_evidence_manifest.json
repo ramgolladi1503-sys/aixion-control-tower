@@ -1,0 +1,25 @@
+{
+  "milestone": "A3_LOGIN_CONNECTIVITY_AND_BRANDING_FIX",
+  "blueprint_version": "v1.35",
+  "date_utc": "2026-12-23",
+  "branch": "feat/poket-a3-stage2-integration-v1",
+  "base_commit": "d77192f7709a98078d660e5803c20700a339c2d2",
+  "root_cause": "Baked-in staging ngrok-free.dev tunnel returned HTTP 404 because disposable staging uvicorn/ngrok were stopped after A3 teardown (DNS and TLS healthy).",
+  "apk_before_sha256": "aa5d9484c47dfddafc504cfe907e3f9903e88c7f6184658488b023448d63d32d",
+  "apk_after_sha256": "6364d6bb91c0e136f426d21c43eb138f5c88f91ee4ac68a84bf781052b8f26ec",
+  "android_unit_tests": "221 passed, 0 failures, 0 errors, 0 skipped",
+  "checks": {
+    "CONNECTIVITY": "PASS (root cause proven HTTP 404 when stopped, HTTP 200 SSL_VERIFY=0 when staging active)",
+    "LOGIN_REAL_DEVICE": "PASS (pure cellular wifi_on=0, 0 adb reverse: 401 invalid pw -> 200 login -> 200 /auth/me -> 204 logout -> 200 relogin)",
+    "UI_FOLDED": "PASS (pixel_a3c_login_clean.png, pixel_a3c_login_invalid_pw.png, pixel_a3c_home_cellular.png)",
+    "UI_UNFOLDED": "NOT_RUN (device remained folded during this run; earlier unfolded full-screen wave screenshots preserved)",
+    "A3_UNIFIED_E2E": "NOT_RUN (Codex 0.180.0 Bridge-installed .codex/hooks.json + clean-Mac .pkg still open; A1/A2/v1.33 proofs preserved)"
+  },
+  "cleanup": {
+    "staging_stopped_and_removed": true,
+    "port_18088_free": true,
+    "port_8000_free": true,
+    "cloudflared_running": false,
+    "pixel_wifi_restored": true
+  }
+}

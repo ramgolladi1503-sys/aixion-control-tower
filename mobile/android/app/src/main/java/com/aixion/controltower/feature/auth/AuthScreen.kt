@@ -473,7 +473,16 @@ internal fun AuthFormContent(
             }
         }
         if (showFeatureCues) {
-            PoketFeatureCuesRow()
+            Text(
+                text = "Approve on the go · Manage agents · Track activity",
+                color = palette.inkMuted.copy(alpha = 0.82f),
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = TowerSpacing.sm)
+                    .testTag("poket-login-feature-summary")
+            )
         }
     }
     }
