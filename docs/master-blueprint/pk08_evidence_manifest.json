@@ -1,0 +1,37 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.6-pk08",
+  "branch": "feat/poket-delivery-slice-v1",
+  "baseline_commit": "91d23dc2690bfc37e46143fbe7c9e5fd2a931114",
+  "exit_gate_verdict": "PARTIAL_BLOCKED",
+  "block_reason": "BLOCKED_PROVIDER_CONSUMPTION",
+  "preflight": {
+    "pr_url": "https://github.com/ramgolladi1503-sys/poket-sandbox-test/pull/1",
+    "pr_state": "OPEN",
+    "pr_head_sha": "7d55a10fea728399e987ad98e2ac4bfe47057188",
+    "codex_version": "codex-cli 0.167.0",
+    "agy_version": "1.6.2",
+    "adapter_task_context_packet_support": false,
+    "failing_actions_run_id": 51202718775,
+    "failing_job_id": 158149536430,
+    "failing_job_steps_count": 0
+  },
+  "minimum_adapter_gap": "integrations/context_adapter.py to launch a supervised provider session with a persisted TaskContextPacket, verify packet_hash acknowledgement, and record session_id/packet_hash trace.",
+  "secondary_findings": [
+    "GitHub Actions job 158149536430 failed with steps=[] in 7s (runner startup/account quota).",
+    "webhook_routes.py/github_app.py currently key check_runs by name rather than (id, head_sha)."
+  ],
+  "capability_status_delta": {
+    "PK-06": "IMPLEMENTED_UNVERIFIED",
+    "PK-07": "IMPLEMENTED_UNVERIFIED",
+    "PK-08": "PARTIAL_BLOCKED"
+  },
+  "safeguards_verified": {
+    "no_manual_prompt_faked_as_adapter": true,
+    "no_self_approval": true,
+    "auto_merge": false,
+    "production_deployment": false,
+    "live_b04_touched": false,
+    "sandbox_preserved": true
+  }
+}
