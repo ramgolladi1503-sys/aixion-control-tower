@@ -1,0 +1,51 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-24-v1.27-a1",
+  "a1_status": "PARTIAL_BLOCKED",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "4c70a86bcdbac9491e2682e89b35643d5693324c",
+  "production_hostname_isolation": {
+    "hostname": "aixioncontroltower.aixionlab.com",
+    "touched": false,
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000_untouched": true
+  },
+  "staging_transport": {
+    "provider": "ngrok-free.dev",
+    "trycloudflare_dns_status": "FAILED_NXDOMAIN_OR_NO_ANSWER",
+    "adb_reverse_rules": 0,
+    "wifi_off_cellular_only": true
+  },
+  "verified_checks": {
+    "unauth_https_projects_http": 401,
+    "unauth_https_approvals_http": 401,
+    "unauth_https_discovery_sessions_http": 401,
+    "pixel_cellular_ipv6_login_http": 200,
+    "pixel_cellular_ipv6_auth_me_http": 200,
+    "pixel_cellular_ipv6_projects_http": 200,
+    "pixel_cellular_ipv6_approvals_http": 200,
+    "pixel_cellular_ipv6_discovery_proposals_http": 200,
+    "pixel_cellular_ipv6_discovery_projects_http": 200,
+    "pairing_create_https_id": "pair_610d98e3a8ab",
+    "pairing_redeem_https_http": 200,
+    "pairing_replay_https_http": 409,
+    "pairing_revoke_https_http": 200,
+    "codex_hook_https_preflight": "PASS",
+    "fcm_apk_sha256": "840561fab0e17fc39365ad7f6156814abdbe0b9b9dc3dd36151185bb8385e528"
+  },
+  "pending_in_a1": [
+    "Fresh FCM lock-screen push round-trip on delivery branch build",
+    "Live Codex PermissionRequest 8s timeout specifically over ngrok-free.dev"
+  ],
+  "environment_finding": "macOS Python.org 3.14 required SSL_CERT_FILE=/etc/ssl/cert.pem for urllib TLS verification",
+  "next_priorities": [
+    "A2 — Real PostgreSQL Verification",
+    "A3 — Integrate feat/poket-colorful-minimalism-ui and feat/poket-bridge-installer-v1"
+  ],
+  "cleanup_verified": {
+    "ngrok_stopped": true,
+    "uvicorn_stopped": true,
+    "temp_dir_removed": true,
+    "adb_reverse_empty": true
+  }
+}
