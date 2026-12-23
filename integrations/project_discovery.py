@@ -229,6 +229,8 @@ def _inspect_git_dir(candidate: Path) -> dict[str, Any] | None:
     common_dir = _git_readonly(candidate, ["rev-parse", "--path-format=absolute", "--git-common-dir"])
     if not common_dir:
         common_dir = _git_readonly(candidate, ["rev-parse", "--git-common-dir"]) or toplevel
+    if not os.path.isabs(common_dir):
+        common_dir = os.path.join(toplevel, common_dir)
     common_real = os.path.realpath(common_dir)
     top_real = os.path.realpath(toplevel)
     branch = _git_readonly(candidate, ["branch", "--show-current"]) or "DETACHED"

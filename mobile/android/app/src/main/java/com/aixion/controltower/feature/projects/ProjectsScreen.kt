@@ -112,6 +112,10 @@ fun ProjectsScreen(viewModel: ProjectsViewModel = viewModel()) {
         }
 
         item {
+            DiscoveredProjectsPanel()
+        }
+
+        item {
             TowerSectionHeader(
                 title = "Connected projects",
                 subtitle = "Cross-agent handoff graphs are unavailable until B06 orchestration is enabled."

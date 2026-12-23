@@ -1,0 +1,74 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.20-pk10b",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "df5e32f0d84238cde0358107cecf420f1c36662b",
+  "pk10b_status": "PASS_LIVE_PIXEL_DISCOVERY",
+  "open_gates": {
+    "pk09d_pending_hook_timeout_fail_closed": "OPEN_UNVERIFIED",
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED"
+  },
+  "mounted_volume": {
+    "path": "/Volumes/TradeBot",
+    "device": "/dev/disk4s1",
+    "fs_type": "exfat",
+    "mounted": true
+  },
+  "scan_summary": {
+    "event_id": "dev_434975f7ec3d",
+    "roots": ["/Users/madhuram/AixionLab", "/Users/madhuram/Documents/ACT", "/Volumes/TradeBot"],
+    "scanned_dirs": 272,
+    "skipped_count": 0,
+    "total_proposals": 13,
+    "poket_worktree_count": 18,
+    "mahabharata_found": true,
+    "mahabharata_path": "/Volumes/TradeBot/Mahabharatam/Mahabharata",
+    "mahabharata_repo_identity": "local:repo_b72eddf1c7ff",
+    "tradebot_found": true,
+    "tradebot_repo_identity": "github.com/ramgolladi1503-sys/tradebot"
+  },
+  "automated_tests": {
+    "backend_passed": 70,
+    "backend_skipped": 24,
+    "backend_warnings": 1,
+    "android_unit_suites": 54,
+    "android_unit_tests": 220,
+    "android_unit_failures": 0,
+    "android_unit_errors": 0,
+    "android_unit_skipped": 0,
+    "final_apk_sha256": "3728b85f9b0502e5df78e840c559b48c803e34653252768944202924c1c44a9d"
+  },
+  "real_pixel_owner_decisions": {
+    "device": "Pixel 10 Pro Fold (61191FDCG000KZ)",
+    "adb_tap_used": false,
+    "confirmed_count": 9,
+    "rejected_count": 4,
+    "confirmed_names": [
+      "KBA-snapshot",
+      "Loreverse-Recovery-Backup-20261219",
+      "Loriverse",
+      "Mahabharata",
+      "aixion-agent-os",
+      "marvel",
+      "poket",
+      "poket-agile-sandbox",
+      "rbfn-optionmate-research-pr"
+    ],
+    "rejected_names": [
+      "aixion-codex-current-head-20261030",
+      "aixion-engineering-observatory",
+      "aixion-job-agent-pr1",
+      "aixionlab-demo-showcase-20261031"
+    ],
+    "unauth_http": 401
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "read_only_scan_only": true,
+    "adb_reverse_cleaned_up": true,
+    "isolated_backend_stopped": true,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}

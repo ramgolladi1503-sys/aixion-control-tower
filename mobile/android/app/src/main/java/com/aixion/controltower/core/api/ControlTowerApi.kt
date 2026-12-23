@@ -37,6 +37,10 @@ import com.aixion.controltower.core.api.dto.AgentCreateRequestDto
 import com.aixion.controltower.core.api.dto.AgentCredentialStatusDto
 import com.aixion.controltower.core.api.dto.AgentRegistrationResponseDto
 import com.aixion.controltower.core.api.dto.ExternalAgentDto
+import com.aixion.controltower.core.api.dto.DiscoveryConfirmedProjectListResponseDto
+import com.aixion.controltower.core.api.dto.DiscoveryProjectDetailDto
+import com.aixion.controltower.core.api.dto.DiscoveryProposalDecisionResponseDto
+import com.aixion.controltower.core.api.dto.DiscoveryProposalListResponseDto
 import com.aixion.controltower.core.api.dto.HandoffDecisionRequestDto
 import com.aixion.controltower.core.api.dto.HandoffEventsResponseDto
 import com.aixion.controltower.core.api.dto.HandoffListResponseDto
@@ -173,6 +177,29 @@ interface ControlTowerApi {
         @Path("handoffId") handoffId: String,
         @Body payload: HandoffDecisionRequestDto
     ): HandoffRecordDto
+
+    @GET("discovery/proposals")
+    suspend fun listDiscoveryProposals(
+        @Query("status_filter") statusFilter: String? = null
+    ): DiscoveryProposalListResponseDto
+
+    @POST("discovery/proposals/{proposalId}/confirm")
+    suspend fun confirmDiscoveryProposal(
+        @Path("proposalId") proposalId: String
+    ): DiscoveryProposalDecisionResponseDto
+
+    @POST("discovery/proposals/{proposalId}/reject")
+    suspend fun rejectDiscoveryProposal(
+        @Path("proposalId") proposalId: String
+    ): DiscoveryProposalDecisionResponseDto
+
+    @GET("discovery/projects")
+    suspend fun listDiscoveryProjects(): DiscoveryConfirmedProjectListResponseDto
+
+    @GET("discovery/projects/{projectId}")
+    suspend fun getDiscoveryProjectDetail(
+        @Path("projectId") projectId: String
+    ): DiscoveryProjectDetailDto
 
     @GET("ideas")
     suspend fun listIdeas(): List<IdeaDto>

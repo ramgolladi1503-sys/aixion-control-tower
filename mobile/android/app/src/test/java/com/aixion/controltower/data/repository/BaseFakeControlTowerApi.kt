@@ -28,6 +28,10 @@ import com.aixion.controltower.core.api.dto.ConnectorTemplateListDto
 import com.aixion.controltower.core.api.dto.DecisionRequestDto
 import com.aixion.controltower.core.api.dto.DeviceRegistrationDto
 import com.aixion.controltower.core.api.dto.DeviceRegistrationRequestDto
+import com.aixion.controltower.core.api.dto.DiscoveryConfirmedProjectListResponseDto
+import com.aixion.controltower.core.api.dto.DiscoveryProjectDetailDto
+import com.aixion.controltower.core.api.dto.DiscoveryProposalDecisionResponseDto
+import com.aixion.controltower.core.api.dto.DiscoveryProposalListResponseDto
 import com.aixion.controltower.core.api.dto.ExternalAgentDto
 import com.aixion.controltower.core.api.dto.HandoffDecisionRequestDto
 import com.aixion.controltower.core.api.dto.HandoffEventsResponseDto
@@ -101,6 +105,11 @@ open class BaseFakeControlTowerApi : ControlTowerApi {
     override suspend fun getHandoff(handoffId: String): HandoffRecordDto = unsupported()
     override suspend fun listHandoffEvents(handoffId: String): HandoffEventsResponseDto = HandoffEventsResponseDto(handoffId, "UNKNOWN")
     override suspend fun decideHandoff(handoffId: String, payload: HandoffDecisionRequestDto): HandoffRecordDto = unsupported()
+    override suspend fun listDiscoveryProposals(statusFilter: String?): DiscoveryProposalListResponseDto = DiscoveryProposalListResponseDto()
+    override suspend fun confirmDiscoveryProposal(proposalId: String): DiscoveryProposalDecisionResponseDto = unsupported()
+    override suspend fun rejectDiscoveryProposal(proposalId: String): DiscoveryProposalDecisionResponseDto = unsupported()
+    override suspend fun listDiscoveryProjects(): DiscoveryConfirmedProjectListResponseDto = DiscoveryConfirmedProjectListResponseDto()
+    override suspend fun getDiscoveryProjectDetail(projectId: String): DiscoveryProjectDetailDto = unsupported()
     override suspend fun listIdeas(): List<IdeaDto> = emptyList()
     override suspend fun createIdea(payload: IdeaCreateDto): IdeaDto = unsupported()
     override suspend fun listWorkOrders(): List<WorkOrderDto> = emptyList()
