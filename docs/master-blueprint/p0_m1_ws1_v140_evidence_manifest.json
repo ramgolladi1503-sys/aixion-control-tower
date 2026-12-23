@@ -1,0 +1,36 @@
+{
+  "milestone": "P0-M1-WS1-V140",
+  "version": "v1.40",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "2c9b2a3d242872d0036108ff844798cf5cc669f9",
+  "staging_endpoint": "https://staging-poket.aixionlab.com/",
+  "staging_tunnel_name": "poket-staging",
+  "staging_tunnel_id": "36892121-f43a-4047-9f6a-8e3217cb85b8",
+  "staging_origin": "http://127.0.0.1:18088",
+  "cost_usd": 0,
+  "is_24_7_production": false,
+  "persistent_public_endpoint_status": "PARTIAL_LIVE",
+  "live_checks": {
+    "public_https_health_http": 200,
+    "ssl_verify_result": 0,
+    "unauth_approvals_http": 401,
+    "unauth_projects_http": 401,
+    "after_backend_restart_http": 200,
+    "after_tunnel_restart_http": 200,
+    "live_bridge_status_state": "CONNECTED",
+    "tls_issuer": "Let's Encrypt YE2",
+    "tls_not_after": "Mar 22 19:53:13 2027 GMT"
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE",
+    "prod_hostname_http": 530
+  },
+  "open_gates": {
+    "PIXEL_CELLULAR_STAGING_POC": "NOT_RUN",
+    "LIVE_AGENT_APPROVAL_NEW_URL": "NOT_RUN",
+    "A3_UNFOLDED_BRANDED_LOGIN": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  }
+}

@@ -29,6 +29,19 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+try:
+    from .connectivity import (
+        BridgeConnectivitySupervisor,
+        ConnectionState,
+        validate_endpoint_url,
+    )
+except ImportError:  # pragma: no cover - direct script execution fallback
+    from connectivity import (
+        BridgeConnectivitySupervisor,
+        ConnectionState,
+        validate_endpoint_url,
+    )
+
 BRIDGE_VERSION = "0.1.0-dev-unsigned"
 BUILD_CHANNEL = "dev-unsigned"
 DEV_BUILD_NOTICE = "UNSIGNED DEVELOPMENT BUILD — NOT FOR PRODUCTION"
@@ -767,7 +780,10 @@ def _render_pairing_page(api_base: str | None) -> str:
 """
 
 
-def _make_handler(api_base: str | None) -> type[BaseHTTPRequestHandler]:
+def _make_handler(
+    api_base: str | None,
+    supervisor: BridgeConnectivitySupervisor | None = None,
+) -> type[BaseHTTPRequestHandler]:
     class BridgeHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             # Never emit request headers or potential bearer tokens.
@@ -797,6 +813,27 @@ def _make_handler(api_base: str | None) -> type[BaseHTTPRequestHandler]:
                 self._send_json(HTTPStatus.OK, detect_tools())
                 return
             if parsed.path == "/api/status":
+                if supervisor is not None and "probe=1" in (parsed.query or ""):
+                    supervisor.probe_once()
+                if supervisor is not None:
+                    snap = supervisor.snapshot()
+                    connectivity_info: dict[str, Any] = {
+                        "state": snap.state.value,
+                        "endpoint_url": snap.endpoint_url,
+                        "attempt": snap.attempt,
+                        "last_status_code": snap.last_status_code,
+                        "last_error": snap.last_error,
+                        "pending_reconciled_ids": snap.pending_reconciled_ids,
+                    }
+                else:
+                    connectivity_info = {
+                        "state": ConnectionState.DISCONNECTED.value,
+                        "endpoint_url": None,
+                        "attempt": 0,
+                        "last_status_code": None,
+                        "last_error": None,
+                        "pending_reconciled_ids": [],
+                    }
                 self._send_json(
                     HTTPStatus.OK,
                     {
@@ -807,6 +844,7 @@ def _make_handler(api_base: str | None) -> type[BaseHTTPRequestHandler]:
                         "production_ready": False,
                         "warning": DEV_BUILD_NOTICE,
                         "api_base_configured": bool(api_base),
+                        "connectivity": connectivity_info,
                         "pairing_contract": PAIRING_CONTRACT,
                         "global_configs_modified": False,
                     },
@@ -906,11 +944,12 @@ def create_server(
             f"Refusing non-loopback bind host {host!r}. Only loopback hosts "
             f"{sorted(SUPPORTED_LOOPBACK_HOSTS)} are permitted."
         )
+    validated_base: str | None = None
+    supervisor: BridgeConnectivitySupervisor | None = None
     if api_base:
-        parsed_api = urlparse(api_base)
-        if parsed_api.scheme not in {"http", "https"} or not parsed_api.netloc:
-            raise ValueError(f"Invalid --api-base URL: {api_base!r}")
-    return ThreadingHTTPServer((host, port), _make_handler(api_base))
+        validated_base = validate_endpoint_url(api_base)
+        supervisor = BridgeConnectivitySupervisor(validated_base)
+    return ThreadingHTTPServer((host, port), _make_handler(validated_base, supervisor))
 
 
 def _build_parser() -> argparse.ArgumentParser:

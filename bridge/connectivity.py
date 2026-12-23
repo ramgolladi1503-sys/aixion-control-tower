@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import enum
 import json
+import os
 import random
 import ssl
 import threading
@@ -20,6 +21,14 @@ from urllib.parse import urlparse, urlunparse
 
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 REDACTED = "[REDACTED]"
+MACOS_SYSTEM_CA_BUNDLE = "/etc/ssl/cert.pem"
+
+
+def _default_ssl_context() -> ssl.SSLContext:
+    """Create a strict TLS context using system CAs on macOS Python builds."""
+    if not os.environ.get("SSL_CERT_FILE") and os.path.isfile(MACOS_SYSTEM_CA_BUNDLE):
+        return ssl.create_default_context(cafile=MACOS_SYSTEM_CA_BUNDLE)
+    return ssl.create_default_context()
 
 
 class ConnectionState(str, enum.Enum):
@@ -153,7 +162,7 @@ class BridgeConnectivitySupervisor:
         self._agent_token = agent_token
         self.backoff = backoff or BackoffPolicy()
         self.timeout_seconds = timeout_seconds
-        self._ssl_context = ssl_context or ssl.create_default_context()
+        self._ssl_context = ssl_context or _default_ssl_context()
         self._on_reconcile = on_reconcile
 
         self._lock = threading.Lock()
@@ -169,7 +178,10 @@ class BridgeConnectivitySupervisor:
         return tuple(s for s in (self._agent_token,) if s)
 
     def _auth_headers(self) -> dict[str, str]:
-        headers = {"Accept": "application/json"}
+        headers = {
+            "Accept": "application/json",
+            "User-Agent": "PoketBridge/0.1",
+        }
         if self._agent_id and self._agent_token:
             headers["X-Aixion-Agent-Id"] = self._agent_id
             headers["X-Aixion-Agent-Token"] = self._agent_token
@@ -192,7 +204,11 @@ class BridgeConnectivitySupervisor:
 
     def _http_get_json(self, path: str, *, include_auth: bool = True) -> tuple[int, Any]:
         url = f"{self.endpoint_url.rstrip('/')}/{path.lstrip('/')}"
-        headers = self._auth_headers() if include_auth else {"Accept": "application/json"}
+        headers = (
+            self._auth_headers()
+            if include_auth
+            else {"Accept": "application/json", "User-Agent": "PoketBridge/0.1"}
+        )
         req = urllib.request.Request(url, headers=headers, method="GET")
         with urllib.request.urlopen(
             req,
