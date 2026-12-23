@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "name": "Poket_Master_Product_Architecture_v1_8_AppendOnly.docx",
+      "sha256": "a5fa897aa39cdaf719481671e5a27279e7680b08522be2ea6ca499ea5fc07c55",
+      "bytes": 1942356
+    },
+    {
+      "name": "POKET_MASTER_BLUEPRINT_STATUS_REGISTER_v1_8.md",
+      "sha256": "2ffd074e667318f0a2a40a8978c9a1c4c8b108270faa4beaa752094ec39abe8e",
+      "bytes": 13270
+    },
+    {
+      "name": "POKET_NEW_CHAT_CONTINUITY_HANDOFF_v1_8.md",
+      "sha256": "ff5c415078a73a9c6a9a889b9d2f472822797de7577a4bbc1baca186f3ac6992",
+      "bytes": 11757
+    },
+    {
+      "name": "POKET_PK08C_ZERO_COST_CI_PREFLIGHT_AND_MASTER_SYNC.md",
+      "sha256": "e48d37d14434dcb1207a469f79236b600ca94a113e53293bef58ca6dcdc0aacf",
+      "bytes": 3751
+    }
+  ]
+}
