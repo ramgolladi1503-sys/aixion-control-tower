@@ -15,6 +15,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 
 from .agent_auth import agent_auth_repository
 from .agent_pairing_routes import router as agent_pairing_router
+from .handoff_routes import router as handoff_router
 from .agent_routes import router as agent_router
 from .agent_run_routes import router as agent_run_router
 from .agent_task_routes import propagate_approval_decision_to_agent_task, router as agent_task_router
@@ -790,6 +791,7 @@ app.include_router(role_router)
 app.include_router(invite_router)
 app.include_router(session_router)
 app.include_router(agent_pairing_router)
+app.include_router(handoff_router)
 app.include_router(agent_router)
 app.include_router(agent_task_router)
 app.include_router(agent_run_router)

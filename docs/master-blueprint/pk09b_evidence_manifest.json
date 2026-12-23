@@ -1,0 +1,66 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.16-pk09b",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "f94ddf851493ba1bf6911cd0c616eb43e25cd96e",
+  "pk09b_status": "PARTIAL_BLOCKED",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "feature_flag": {
+    "env_var": "AIXION_HANDOFF_ROUTES_ENABLED",
+    "default": false,
+    "disabled_http": 404
+  },
+  "automated_tests": {
+    "command": "pytest -q tests/test_handoff_routes.py tests/test_handoff_envelope.py tests/*pairing* tests/*delivery* tests/*governed* tests/*context* tests/*agent_auth*",
+    "passed": 67,
+    "skipped": 24,
+    "skip_reason": "PostgreSQL-only tests without AIXION_DATABASE_URL",
+    "warnings": 1,
+    "duration_seconds": 1.73
+  },
+  "live_pilot": {
+    "isolated_backend": "127.0.0.1:18088",
+    "handoff_id": "hoff_f3035a4147e6",
+    "envelope_hash": "sha256:f7a72817508aab27c47f661e7cfd8c007c80d3990638acb4a00e8eddb3861180",
+    "context_packet_hash": "sha256:b66a93a0aed949c5d2bbd4fc36cc589bcd47acbda22e170e953890bef396a4c7",
+    "source_commit_sha": "f94ddf851493ba1bf6911cd0c616eb43e25cd96e",
+    "source_provider": "ANTIGRAVITY",
+    "source_provider_version": "1.6.3",
+    "source_session_id": "bc1fa2fa-4d0d-4031-aa13-5c07ad677d89",
+    "target_provider": "CODEX",
+    "target_provider_version": "0.167.0",
+    "target_session_id": "01a2a252-cde4-7b50-8e23-ea66fa56a307",
+    "created_files": ["handoff_result.txt"],
+    "result_hash": "sha256:6b5dcf57e2bafcda22336317cf4fbfd5d9fb7d0b3eb0866664e81b64d429d0ca",
+    "permission_hook_status": "PERMISSION_HOOK_NOT_EXERCISED",
+    "human_pixel_decision_observed": false,
+    "provider_self_accept_http": 401,
+    "tampered_result_hash_http": 409,
+    "final_state": "HUMAN_REVIEW_PENDING",
+    "review_independence": "INDEPENDENT",
+    "merged": false,
+    "released": false,
+    "event_ids": [
+      "hev_a76f6b1cd0bb",
+      "hev_d051508be9c4",
+      "hev_ed6273c04b7e",
+      "hev_443ffcd5a08b",
+      "hev_668ff0d8f998"
+    ],
+    "event_types": [
+      "handoff.prepared",
+      "handoff.target_acknowledged",
+      "handoff.target_running",
+      "handoff.result_submitted",
+      "handoff.human_review_pending"
+    ]
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "isolated_backend_stopped": true,
+    "temp_seed_deleted": true,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}
