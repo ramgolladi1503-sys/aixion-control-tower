@@ -1,0 +1,92 @@
+{
+  "milestone": "A1_FINAL_FCM_LOCKSCREEN_ACCEPTANCE",
+  "blueprint_version": "v1.31",
+  "date_utc": "2026-12-23",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_commit": "f99b11ff7a70133cdc63ea1f8bb082a2f511ce0b",
+  "a1_status": "PASS_VERIFIED",
+  "code_changes_required": false,
+  "environment": {
+    "public_staging_url": "https://inductile-saberlike-elfriede.ngrok-free.dev",
+    "local_port": 18088,
+    "db_mode": "disposable_sqlite",
+    "outbox_dispatch_mode": "inline",
+    "push_dispatch_enabled": true,
+    "fcm_project_id": "poket-control-tower",
+    "unauth_approvals_http": 401,
+    "pixel_wifi_during_test": 0,
+    "pixel_wifi_restored": 1,
+    "adb_reverse_empty": true,
+    "pixel_locked_during_delivery": true,
+    "live_port_8000_untouched": true,
+    "cloudflared_running": false,
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "paid_spend_usd": 0
+  },
+  "android": {
+    "package": "com.aixion.controltower.debug",
+    "apk_sha256": "a1b59e0898831757e9acefbf7f7ea9f2b1570dbfbaf0fa593a96924b3e10a8f2",
+    "firebase_config_enabled": true,
+    "post_notifications_granted": true,
+    "channel_id": "aixion_agent_tasks",
+    "channel_importance": 4,
+    "lockscreen_visibility": "VISIBILITY_PRIVATE",
+    "device_registration_id": "device_9f65cfad7403",
+    "notification_record_id": 1178675917,
+    "logcat_push_received_ist": "2026-12-24T01:45:41.427+05:30",
+    "logcat_notif_posted_ist": "2026-12-24T01:45:41.743+05:30",
+    "logcat_systemui_tap_launch_ist": "2026-12-24T01:46:05.740+05:30",
+    "systemui_real_calling_uid": 10259
+  },
+  "approval": {
+    "agent_id": "agent_adc759012f52",
+    "project_id": "project_e4eab986b477",
+    "approval_id": "approval_31da2b81e353",
+    "notification_ids": [
+      "notification_be08974226b0",
+      "notification_1a91f292503b"
+    ],
+    "manual_fcm_send_used": false,
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "push_error": null,
+    "founder_saw_lockscreen_banner_before_opening_app": true,
+    "founder_confirmed_deeplink_to_exact_approval": true,
+    "created_review_fingerprint": "sha256:review-v1:1506dd271424474955f508c470d197009bfdbfa86a471bd91219075b7a935142",
+    "final_review_fingerprint": "sha256:review-v1:b87b1215dfa26177c97463c3355074d8012614efa21c14d8936684dfd95e71dd",
+    "final_status": "APPROVED",
+    "hook_decision": "auto_approve",
+    "marker_content": "A1F_AUTOMATIC_FCM_LOCKSCREEN_OK",
+    "agy_exit_code": 0,
+    "replay_approve_http": 409,
+    "conflicting_deny_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401,
+    "audit_events": [
+      "audit_f8d6b752a59f: approval.created_by_agent",
+      "audit_fc9f2eaaa2f6: approval.decision",
+      "audit_83a6f9316589: approval.delivery_claimed",
+      "audit_30ebb9003bcb: agent.token_revoked"
+    ]
+  },
+  "cleanup": {
+    "ngrok_stopped": true,
+    "uvicorn_stopped": true,
+    "staging_dir_removed": true,
+    "port_18088_free": true,
+    "port_8000_free": true,
+    "pixel_wifi_restored": true,
+    "no_marker_outside_temp": true
+  },
+  "prior_preserved_gates": {
+    "a2_postgres_and_pairing": "PASS_VERIFIED (v1.29, 86f2e4529c9872fd5ad5491a2170dc2f72336738)",
+    "a1_codex_timeout_public_https": "PASS (v1.30, f99b11ff7a70133cdc63ea1f8bb082a2f511ce0b)",
+    "pk08_hosted_ci": "PARTIAL_BLOCKED (unchanged)"
+  },
+  "redaction": {
+    "secrets_committed": false,
+    "fcm_tokens_redacted": true,
+    "service_account_json_committed": false,
+    "passwords_committed": false
+  }
+}
