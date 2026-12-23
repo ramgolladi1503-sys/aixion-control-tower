@@ -1,0 +1,57 @@
+{
+  "milestone": "P0-M1-WS1",
+  "version": "v1.39",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "08cfc9698806a0ac8bb90bd90d5a67c5ab7eb4ae",
+  "verdict": "PASS_ISOLATED_SLICE",
+  "persistent_public_endpoint_status": "BLOCKED_OWNER_INFRA_APPROVAL",
+  "daily_use_ready": false,
+  "protected_paths_untouched": {
+    "main": true,
+    "integ/b04-v4-remote": true,
+    "feat/poket-delivery-slice-v1": true,
+    "port_8000": "FREE",
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "production_hostname": "aixioncontroltower.aixionlab.com"
+  },
+  "tests": {
+    "bridge_pytest": {
+      "passed": 17,
+      "failed": 0,
+      "suites": [
+        "bridge/tests/test_connectivity_ws1.py",
+        "bridge/tests/test_poket_bridge.py"
+      ]
+    },
+    "backend_p0_m1_pytest": {
+      "passed": 2,
+      "failed": 0,
+      "suites": [
+        "backend/tests/test_p0_m1_reliability_security.py"
+      ]
+    },
+    "android_unit_tests": {
+      "suites": 54,
+      "tests": 223,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "open_gates": {
+    "PERSISTENT_PUBLIC_ENDPOINT": "BLOCKED_OWNER_INFRA_APPROVAL",
+    "A3_UNFOLDED_BRANDED_LOGIN": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "artifacts": [
+    "docs/p0-m1/CONNECTIVITY_OPTIONS.md",
+    "bridge/connectivity.py",
+    "bridge/tests/test_connectivity_ws1.py",
+    "mobile/android/app/src/main/java/com/aixion/controltower/core/api/BackendConnectionConfig.kt",
+    "mobile/android/app/src/test/java/com/aixion/controltower/core/api/BackendConnectionConfigTest.kt",
+    "docs/master-blueprint/P0_M1_WS1_CONNECTIVITY_REPORT.md",
+    "docs/master-blueprint/v1_39/POKET_MASTER_BLUEPRINT_STATUS_REGISTER_v1_39.md",
+    "docs/master-blueprint/v1_39/POKET_NEW_CHAT_CONTINUITY_HANDOFF_v1_39.md"
+  ]
+}

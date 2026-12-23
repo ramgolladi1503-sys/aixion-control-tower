@@ -51,4 +51,29 @@ class BackendConnectionConfigTest {
             BackendConnectionConfig.debugBuildCommand("http://192.168.1.20:8000")
         )
     }
+
+    @Test
+    fun validateEndpointUrlAcceptsHttpsAndLoopbackHttp() {
+        assertEquals(
+            "https://staging-poket.example.com/",
+            BackendConnectionConfig.validateEndpointUrl("https://staging-poket.example.com")
+        )
+        assertEquals(
+            "http://127.0.0.1:18088/",
+            BackendConnectionConfig.validateEndpointUrl("http://127.0.0.1:18088")
+        )
+    }
+
+    @Test
+    fun validateEndpointUrlRejectsInsecureRemoteAndCredentials() {
+        assertThrows(IllegalArgumentException::class.java) {
+            BackendConnectionConfig.validateEndpointUrl("http://staging-poket.example.com/")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackendConnectionConfig.validateEndpointUrl("https://user:pass@staging-poket.example.com/")
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            BackendConnectionConfig.validateEndpointUrl("https://staging-poket.example.com/?token=abc")
+        }
+    }
 }
