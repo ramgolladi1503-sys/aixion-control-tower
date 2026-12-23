@@ -1,0 +1,91 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.24-pk10f",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "2bacf9e765f65e2a26daaabdfab3ca705a4a0c19",
+  "pk10f_status": "PARTIAL_BLOCKED",
+  "pk10f_substatus": "PIXEL_OWNER_VISUAL_CONFIRMATION_PENDING",
+  "open_gates": {
+    "pk09d_pending_hook_timeout_fail_closed": "OPEN_UNVERIFIED",
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED",
+    "postgres_only_integration_suite": "POSTGRES_NOT_EXECUTED_ENVIRONMENT_BLOCKED"
+  },
+  "coverage_diagnostics": {
+    "confirmed_projects": 14,
+    "confirmed_worktrees": 31,
+    "candidates": 555,
+    "parsed": 554,
+    "categories": {
+      "EXACT_CONFIRMED_WORKTREE": 1,
+      "DESCENDANT_OF_CONFIRMED_WORKTREE": 0,
+      "ANCESTOR_OF_ONE_CONFIRMED_WORKTREE": 348,
+      "ANCESTOR_OF_MULTIPLE_WORKTREES": 0,
+      "WITHIN_ALLOWLIST_NONCONFIRMED_GIT_REPO": 0,
+      "WITHIN_ALLOWLIST_NO_MATCHING_REPO": 124,
+      "MISSING_OR_MOVED_CWD": 0,
+      "OUTSIDE_ALLOWLIST": 81,
+      "INVALID_OR_UNREADABLE_METADATA": 1
+    },
+    "blocked_reasons": {
+      "NO_SESSION_META_HEADER": 1
+    },
+    "ancestor_of_one_project": {
+      "Mahabharata": 348
+    },
+    "missing_detail": {
+      "inside_allowlist": 0,
+      "outside_allowlist": 9
+    },
+    "verified_count_before": 1,
+    "verified_count_after": 1,
+    "matcher_code_changed": false
+  },
+  "tests": {
+    "sqlite_unit_http": {
+      "passed": 62,
+      "skipped": 3,
+      "failed": 0,
+      "errors": 0
+    },
+    "postgres_only_with_plugin": {
+      "passed": 9,
+      "skipped": 21,
+      "failed": 0,
+      "errors": 0,
+      "classification": "POSTGRES_NOT_EXECUTED_ENVIRONMENT_BLOCKED",
+      "pk10e_21_errors_root_cause": "pytest_plugins inside non-root test module ignored during multi-file glob run; cleanly skips when plugin loaded via -p tests.postgres_external_agent_auth_fixtures and AIXION_TEST_POSTGRES_DSN unset"
+    },
+    "android_unit_pk10e_reused": {
+      "suites": 54,
+      "tests": 221,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "apk_sha256": "d69be81d924292e045ab8fdcaf770e0e6657bd326d2fd0b67dd5cac35cf9b56d"
+    }
+  },
+  "pixel_verification": {
+    "device_serial": "61191FDCG000KZ",
+    "package": "com.aixion.controltower.debug",
+    "isolated_backend_unauth_status": 401,
+    "api_sessions_total": 554,
+    "api_sessions_associated_verified": 1,
+    "api_sessions_leak_users_path": false,
+    "api_sessions_leak_volumes_path": false,
+    "ui_tree_verified_cards": [
+      "poket-agile-sandbox: Historical/discovered — not proven running (1 verified association); CODEX [01a299a8] · 2026-12-21 17:31:41Z · DISCOVERED (EXACT_CANONICAL_WORKTREE)",
+      "rbfn-optionmate-research-pr: Unknown (0 verified associations)"
+    ],
+    "owner_explicit_visual_acknowledgment": false,
+    "cleanup_complete": true
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "only_line1_session_meta_read": true,
+    "prompts_or_transcripts_stored": false,
+    "base_instructions_stored": false,
+    "absolute_cwd_in_sessions_api": false,
+    "protected_branches_untouched": true
+  }
+}
