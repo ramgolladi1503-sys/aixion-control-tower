@@ -1,0 +1,72 @@
+{
+  "milestone": "A3_STAGE2_FINAL_UNIFIED_ACCEPTANCE",
+  "blueprint_version": "v1.36",
+  "date_utc": "2026-12-23",
+  "branch": "feat/poket-a3-stage2-integration-v1",
+  "base_commit": "da3525d8b0272af725a65925389ee735260ac08e",
+  "a3_status": "PARTIAL_BLOCKED",
+  "gates": {
+    "A3_STAGE2A_UI": "PASS_VERIFIED_FOLDED",
+    "A3_STAGE2B_BRIDGE_PKG": "PASS_VERIFIED_DEV_MAC",
+    "A3_INSTALLED_CODEX_NATIVE": "PASS_VERIFIED",
+    "A3_UNIFIED_AGY_FCM": "PARTIAL_BLOCKED_NO_LIVE_FOUNDER_TAP_FAIL_CLOSED_VERIFIED",
+    "A3_FOLDED_UNFOLDED": "PARTIAL_BLOCKED_UNFOLDED_BRANDED_LOGIN_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "pkg": {
+    "path": "/tmp/poket_a3f_bridge_dist/PoketBridge-0.1.0-dev-unsigned.pkg",
+    "sha256": "8bbaa3060a5bcdc6128b394d91d38c112b1251705e6d10f36305f66a44e8fcd3",
+    "signed": false,
+    "notarized": false,
+    "bridge_pytest": "10 passed in 1.35s",
+    "lifecycle_absent_and_existing": "PASS"
+  },
+  "codex_installed_bridge_proof": {
+    "verdict": "PASS_VERIFIED",
+    "cli_version": "codex-cli 0.180.0",
+    "approval_id": "approval_98382862ade1",
+    "review_fingerprint": "sha256:review-v1:11239d4f075872dfa8bb497759794a7d5d682a4e2bc07c5bdf4e02242552d8a2",
+    "elapsed_seconds": 7.97,
+    "final_status": "EXPIRED",
+    "hook_decision": "deny",
+    "correlation_id": "dbbc31eff41d701d",
+    "marker_exists": false,
+    "late_approve_http": 409,
+    "replay_approve_http": 409,
+    "conflicting_deny_http": 409,
+    "stale_fp_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401
+  },
+  "agy_installed_bridge_fcm_proof": {
+    "verdict": "FAIL_CLOSED_TIMEOUT_VERIFIED_AWAITING_LIVE_TAP",
+    "device_registration_id": "device_64729764c868",
+    "approval_id": "approval_c875c5f367df",
+    "notification_id": "notification_57c7711728a1",
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "push_error": null,
+    "android_push_received_ist": "2026-12-24T03:37:43.561+05:30",
+    "android_notif_posted_ist": "2026-12-24T03:37:43.852+05:30",
+    "android_notif_record_id": 793528928,
+    "final_status": "EXPIRED",
+    "hook_decision": "deny",
+    "correlation_id": "ad87b70c246a9e66",
+    "marker_exists": false,
+    "late_approve_http": 409,
+    "conflict_deny_http": 409,
+    "revoke_http": 200,
+    "post_revoke_probe_http": 401
+  },
+  "cleanup": {
+    "daemons_stopped": true,
+    "temp_dirs_removed": true,
+    "hooks_uninstalled": true,
+    "port_18088_free": true,
+    "port_8000_free": true,
+    "cloudflared_running": false,
+    "pixel_wifi_restored": true,
+    "production_untouched": true,
+    "paid_spend_usd": 0
+  }
+}

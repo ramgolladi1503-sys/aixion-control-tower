@@ -357,7 +357,6 @@ def install_hooks(
         filtered = [entry for entry in perm_list if not _is_poket_codex_entry(entry)]
         filtered.append(
             {
-                "matcher": "*",
                 "hooks": [
                     {
                         "type": "command",
