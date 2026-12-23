@@ -1,0 +1,70 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.15-pk09a",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "475aea9873e7de04b0c4a546883209165188b9c9",
+  "pk09a_status": "PASS_LIVE_HANDOFF",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "provider_capabilities": {
+    "ANTIGRAVITY": {
+      "version": "1.6.3",
+      "hook_event": "PreToolUse",
+      "supports_liveness_heartbeat": true,
+      "supports_non_interactive_exec": true
+    },
+    "CODEX": {
+      "version": "0.167.0",
+      "hook_event": "PermissionRequest",
+      "supports_liveness_heartbeat": false,
+      "supports_non_interactive_exec": true,
+      "note": "Never use PreToolUse on Codex; PermissionRequest only fires on escalated prompts."
+    }
+  },
+  "automated_tests": {
+    "command": "pytest -q tests/test_handoff_envelope.py tests/*pairing* tests/*delivery* tests/*governed* tests/*context* tests/*agent_auth*",
+    "passed": 65,
+    "skipped": 24,
+    "warnings": 1,
+    "duration_seconds": 1.4
+  },
+  "live_handoff_probe": {
+    "mode": "read_only_cli_subprocess",
+    "mocked": false,
+    "handoff_id": "hoff_5976416c52a3",
+    "envelope_hash": "sha256:ba622cb451d5bcf483d1b538b0c2e0cc91017f667393226746dfbc5415b2ba85",
+    "context_packet_hash": "sha256:1ecb320ff077ab159bde19d334bf89d67e0c53a3e8b502158808483dce1bfc5c",
+    "source_commit_sha": "475aea9873e7de04b0c4a546883209165188b9c9",
+    "source_provider": "ANTIGRAVITY",
+    "source_provider_version": "1.6.3",
+    "source_session_id": "39620dfc-edd6-47b6-ba05-1e2c03ead961",
+    "target_provider": "CODEX",
+    "target_provider_version": "0.167.0",
+    "target_session_id": "01a2a244-7d53-7ea0-8a25-bb54d8c43ca0",
+    "result_hash": "sha256:ebc0bc8483903a74740b53c633fa346f288ed7d85b81bab5c34c9e09d9b4dd0d",
+    "final_state": "HUMAN_REVIEW_PENDING",
+    "review_independence": "INDEPENDENT",
+    "event_ids": [
+      "hev_c6e8171aa03d",
+      "hev_695ad677ca3c",
+      "hev_7a288eae48f0",
+      "hev_520ab5aa6a43",
+      "hev_7d4cd7f285b7"
+    ],
+    "event_types": [
+      "handoff.prepared",
+      "handoff.target_acknowledged",
+      "handoff.target_running",
+      "handoff.result_submitted",
+      "handoff.human_review_pending"
+    ],
+    "human_acceptance_simulated": false,
+    "codex_permission_request_hook_triggered": false
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "global_provider_configs_modified": false,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}
