@@ -721,6 +721,41 @@ def get_handoff(db_path: Path | str, handoff_id: str) -> HandoffRecord | None:
     return _row_to_record(row) if row else None
 
 
+def list_handoffs(
+    db_path: Path | str,
+    *,
+    workspace_id: str,
+    state: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> tuple[list[HandoffRecord], int]:
+    """Workspace-scoped paginated listing ordered newest-first."""
+    bounded_limit = max(1, min(100, int(limit)))
+    bounded_offset = max(0, int(offset))
+    state_filter = state.strip().upper() if state else None
+    if state_filter is not None and state_filter not in HANDOFF_STATES:
+        raise HandoffError("INVALID_STATE_FILTER", f"Unsupported handoff state filter: {state}")
+
+    with sqlite3.connect(db_path, timeout=15.0) as conn:
+        conn.row_factory = sqlite3.Row
+        _ensure_tables(conn)
+        rows = conn.execute(
+            "SELECT * FROM provider_handoffs ORDER BY updated_at DESC, rowid DESC"
+        ).fetchall()
+
+    matched: list[HandoffRecord] = []
+    for row in rows:
+        rec = _row_to_record(row)
+        if rec.envelope.workspace_id != workspace_id:
+            continue
+        if state_filter is not None and rec.state != state_filter:
+            continue
+        matched.append(rec)
+
+    total = len(matched)
+    return matched[bounded_offset : bounded_offset + bounded_limit], total
+
+
 def list_handoff_events(db_path: Path | str, handoff_id: str) -> list[dict[str, Any]]:
     with sqlite3.connect(db_path, timeout=15.0) as conn:
         conn.row_factory = sqlite3.Row

@@ -34,6 +34,7 @@ from integrations.handoff_envelope import (  # noqa: E402
     decide_handoff,
     get_handoff,
     list_handoff_events,
+    list_handoffs,
     request_human_review,
     start_target_run,
     submit_target_result,
@@ -109,6 +110,7 @@ def _public_record(record: HandoffRecord, event_id: str | None = None) -> dict[s
         "context_packet_hash": env.context_packet_hash,
         "source_commit_sha": env.source_commit_sha,
         "envelope_hash": env.envelope_hash,
+        "scoped_objective": env.scoped_objective,
         "allowed_artifacts": list(env.allowed_artifacts),
         "expires_at": env.expires_at,
         "review_independence": record.review_independence,
@@ -336,6 +338,38 @@ def decide_handoff_endpoint(
     except HandoffError as exc:
         raise _map_handoff_error(exc) from exc
     return _public_record(record, event_id=ev_id)
+
+
+@router.get("")
+def list_handoffs_endpoint(
+    state: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+    user: AuthUser = Depends(require_user),
+) -> dict[str, Any]:
+    _require_enabled()
+    if limit < 1 or limit > 100 or offset < 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="limit must be 1..100 and offset must be >= 0",
+        )
+    ws_id = workspace_id_for_user(user)
+    try:
+        items, total = list_handoffs(
+            _db_path(),
+            workspace_id=ws_id,
+            state=state,
+            limit=limit,
+            offset=offset,
+        )
+    except HandoffError as exc:
+        raise _map_handoff_error(exc) from exc
+    return {
+        "handoffs": [_public_record(r) for r in items],
+        "total": total,
+        "limit": limit,
+        "offset": offset,
+    }
 
 
 @router.get("/{handoff_id}")

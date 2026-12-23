@@ -37,6 +37,10 @@ import com.aixion.controltower.core.api.dto.AgentCreateRequestDto
 import com.aixion.controltower.core.api.dto.AgentCredentialStatusDto
 import com.aixion.controltower.core.api.dto.AgentRegistrationResponseDto
 import com.aixion.controltower.core.api.dto.ExternalAgentDto
+import com.aixion.controltower.core.api.dto.HandoffDecisionRequestDto
+import com.aixion.controltower.core.api.dto.HandoffEventsResponseDto
+import com.aixion.controltower.core.api.dto.HandoffListResponseDto
+import com.aixion.controltower.core.api.dto.HandoffRecordDto
 import com.aixion.controltower.core.api.dto.PairingCodeRedeemRequestDto
 import com.aixion.controltower.core.api.dto.PairingCodeRedeemResponseDto
 import com.aixion.controltower.core.api.dto.PendingRetryRequestDto
@@ -150,6 +154,25 @@ interface ControlTowerApi {
 
     @POST("agents/pairing-codes/redeem")
     suspend fun redeemPairingCode(@Body payload: PairingCodeRedeemRequestDto): PairingCodeRedeemResponseDto
+
+    @GET("handoffs")
+    suspend fun listHandoffs(
+        @Query("state") state: String? = null,
+        @Query("limit") limit: Int = 20,
+        @Query("offset") offset: Int = 0
+    ): HandoffListResponseDto
+
+    @GET("handoffs/{handoffId}")
+    suspend fun getHandoff(@Path("handoffId") handoffId: String): HandoffRecordDto
+
+    @GET("handoffs/{handoffId}/events")
+    suspend fun listHandoffEvents(@Path("handoffId") handoffId: String): HandoffEventsResponseDto
+
+    @POST("handoffs/{handoffId}/decision")
+    suspend fun decideHandoff(
+        @Path("handoffId") handoffId: String,
+        @Body payload: HandoffDecisionRequestDto
+    ): HandoffRecordDto
 
     @GET("ideas")
     suspend fun listIdeas(): List<IdeaDto>

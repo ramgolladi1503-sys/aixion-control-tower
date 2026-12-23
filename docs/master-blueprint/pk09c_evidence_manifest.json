@@ -1,0 +1,77 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.17-pk09c",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "6e11c7db9e646ed9b4cc708ec1ced18c43ba72da",
+  "pk09c_status": "PASS_LIVE_PIXEL_HANDOFF_REVIEW",
+  "codex_permission_hook_status": "PERMISSION_HOOK_NOT_EXERCISED",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "automated_tests": {
+    "backend_passed": 67,
+    "backend_skipped": 24,
+    "backend_skip_reason": "PostgreSQL-only tests without AIXION_DATABASE_URL",
+    "backend_warnings": 1,
+    "android_unit_suites": 53,
+    "android_unit_tests": 217,
+    "android_unit_failures": 0,
+    "android_unit_errors": 0,
+    "android_unit_skipped": 0,
+    "final_apk_sha256": "840da91e373781ca71fd32963d1744048c65605d318058b68f6c0335eca035d7"
+  },
+  "real_pixel_decisions": {
+    "device": "Pixel 10 Pro Fold (61191FDCG000KZ)",
+    "isolated_backend": "127.0.0.1:18088",
+    "adb_tap_used": false,
+    "hoff_32d207024868": {
+      "state": "ACCEPTED",
+      "decided_by": "user_pk08g_owner",
+      "merged": false,
+      "released": false,
+      "review_independence": "INDEPENDENT",
+      "result_hash": "sha256:6d00d4a243bb2362e63873fcd5a746812ac38fddce6108283218b7321ddfb652",
+      "source_commit_sha": "6e11c7db9e646ed9b4cc708ec1ced18c43ba72da",
+      "source_session_id": "a903660c-7681-48f1-b0eb-bcceea2fde85",
+      "target_session_id": "01a2a25b-4de2-7df0-b58f-a32c1d5355a0",
+      "event_ids": [
+        "hev_31a8cbbeb4af",
+        "hev_5f5d7e910e39",
+        "hev_931a0bee1846",
+        "hev_ebfade91a5d0",
+        "hev_aad13f56d928",
+        "hev_83ee35065134"
+      ],
+      "replay_conflict_http": 409,
+      "stale_hash_http": 409
+    },
+    "hoff_9b78238d8564": {
+      "state": "REJECTED",
+      "decided_by": "user_pk08g_owner",
+      "merged": false,
+      "released": false,
+      "review_independence": "INDEPENDENT",
+      "result_hash": "sha256:b930e88ea3dde6233fe32f81e01c55876c4bbb5612578db077e5ea9f4dcf416a",
+      "source_commit_sha": "6e11c7db9e646ed9b4cc708ec1ced18c43ba72da",
+      "source_session_id": "a903660c-7681-48f1-b0eb-bcceea2fde85",
+      "target_session_id": "01a2a25a-9f61-77b2-9f3e-1041dc4dd900",
+      "event_ids": [
+        "hev_f6399f53bca5",
+        "hev_baefd4046717",
+        "hev_724bdb01302b",
+        "hev_18681774a196",
+        "hev_ebbd98d07b25",
+        "hev_d9d7e4bd8486"
+      ],
+      "replay_conflict_http": 409,
+      "stale_hash_http": 409
+    }
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "adb_reverse_cleaned_up": true,
+    "isolated_backend_stopped": true,
+    "temp_agent_creds_deleted": true,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}

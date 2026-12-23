@@ -243,6 +243,10 @@ fun ApprovalInboxContent(
         }
 
         if (!state.hasError && selectedSection == ApprovalInboxSection.NEEDS_REVIEW) item {
+            HandoffReviewPanel(refreshSignal = 0)
+        }
+
+        if (!state.hasError && selectedSection == ApprovalInboxSection.NEEDS_REVIEW) item {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(TowerSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(TowerSpacing.sm)

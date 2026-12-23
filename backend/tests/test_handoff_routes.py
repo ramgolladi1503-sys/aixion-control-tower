@@ -190,8 +190,13 @@ def test_full_http_handoff_lifecycle_and_security_guards(handoff_env, monkeypatc
     assert cr.json()["state"] == "PREPARED"
     assert cr.json()["merged"] is False and cr.json()["released"] is False
 
-    # 2. Cross-workspace GET rejected 403
+    # 2. Cross-workspace GET rejected 403; workspace-scoped list hides cross-tenant records
     assert client.get(f"/handoffs/{hid}", headers=other_hdrs).status_code == 403
+    lst_a = client.get("/handoffs?state=PREPARED&limit=10&offset=0", headers=owner_hdrs)
+    assert lst_a.status_code == 200
+    assert lst_a.json()["total"] == 1 and lst_a.json()["handoffs"][0]["handoff_id"] == hid
+    lst_b = client.get("/handoffs?state=PREPARED&limit=10&offset=0", headers=other_hdrs)
+    assert lst_b.status_code == 200 and lst_b.json()["total"] == 0
 
     # 3. Revoked agent ack rejected 401
     r_rev = client.post(

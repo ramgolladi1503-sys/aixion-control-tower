@@ -29,6 +29,10 @@ import com.aixion.controltower.core.api.dto.DecisionRequestDto
 import com.aixion.controltower.core.api.dto.DeviceRegistrationDto
 import com.aixion.controltower.core.api.dto.DeviceRegistrationRequestDto
 import com.aixion.controltower.core.api.dto.ExternalAgentDto
+import com.aixion.controltower.core.api.dto.HandoffDecisionRequestDto
+import com.aixion.controltower.core.api.dto.HandoffEventsResponseDto
+import com.aixion.controltower.core.api.dto.HandoffListResponseDto
+import com.aixion.controltower.core.api.dto.HandoffRecordDto
 import com.aixion.controltower.core.api.dto.PairingCodeRedeemRequestDto
 import com.aixion.controltower.core.api.dto.PairingCodeRedeemResponseDto
 import com.aixion.controltower.core.api.dto.IdeaCreateDto
@@ -93,6 +97,10 @@ open class BaseFakeControlTowerApi : ControlTowerApi {
     override suspend fun revokeExternalAgentToken(agentId: String): ExternalAgentDto = unsupported()
 
     override suspend fun redeemPairingCode(payload: PairingCodeRedeemRequestDto): PairingCodeRedeemResponseDto = unsupported()
+    override suspend fun listHandoffs(state: String?, limit: Int, offset: Int): HandoffListResponseDto = HandoffListResponseDto()
+    override suspend fun getHandoff(handoffId: String): HandoffRecordDto = unsupported()
+    override suspend fun listHandoffEvents(handoffId: String): HandoffEventsResponseDto = HandoffEventsResponseDto(handoffId, "UNKNOWN")
+    override suspend fun decideHandoff(handoffId: String, payload: HandoffDecisionRequestDto): HandoffRecordDto = unsupported()
     override suspend fun listIdeas(): List<IdeaDto> = emptyList()
     override suspend fun createIdea(payload: IdeaCreateDto): IdeaDto = unsupported()
     override suspend fun listWorkOrders(): List<WorkOrderDto> = emptyList()
