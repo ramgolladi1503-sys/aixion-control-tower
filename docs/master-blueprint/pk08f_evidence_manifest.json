@@ -1,0 +1,50 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.11-pk08f",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "3faa596f87f64743f604bd190dfc760000fd3c72",
+  "pk08f_status": "PASS_LIVE_PAIRING_AND_REVOCATION",
+  "pk08_hosted_ci_status": "PARTIAL_BLOCKED",
+  "device": {
+    "model": "Pixel 10 Pro Fold",
+    "transport": "usb_temporary_adb_reverse_18088_removed_after_test",
+    "apk_sha256": "5ed8d841ad9b84ca8e8f7923f4d0b5f192ac1fd1ebec4b9b43b52476355f80fc"
+  },
+  "isolated_backend": {
+    "bind": "127.0.0.1:18088",
+    "pid": 66757,
+    "db_path": "/tmp/poket_pk08f_live/pk08f.sqlite3",
+    "stopped_after_test": true,
+    "b04_port_8000_touched": false
+  },
+  "live_outcomes": {
+    "pairing_id": "pair_7cf7b9ea9aa6",
+    "agent_id": "agent_e1400b7ac392",
+    "redeem_http": 200,
+    "mac_claim_1": "PAIRED_HAS_TOKEN_TRUE",
+    "mac_claim_2": "CLAIMED_HAS_TOKEN_FALSE",
+    "invalid_code_http": 404,
+    "cross_workspace_http": 403,
+    "expired_code_http": 409,
+    "replay_code_http": 409,
+    "cancel_revoke_kept_paired": true,
+    "confirm_revoke_http": 200,
+    "revoked_token_protected_http": 401,
+    "repeat_revoke_http": 200
+  },
+  "backend_regression": {
+    "passed": 76,
+    "failed": 0,
+    "warnings": 1
+  },
+  "privacy_notes": [
+    "No plaintext pairing codes, passwords, or agent tokens printed or committed.",
+    "On-device screenshots containing a personal media PiP overlay were excluded from Git after visual inspection."
+  ],
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "adb_reverse_cleaned_up": true,
+    "secrets_committed": false
+  }
+}
