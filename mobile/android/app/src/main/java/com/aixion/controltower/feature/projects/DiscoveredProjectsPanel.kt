@@ -285,7 +285,7 @@ private fun ConfirmedProjectDetailCard(detail: DiscoveryProjectDetailDto) {
         )
         if (detail.observed_sessions.isEmpty()) {
             Text(
-                text = "Not verified / Unavailable — Codex CLI 0.167.0 has no non-interactive session list; Antigravity 1.6.3 lists text metadata only without cross-project binding.",
+                text = "0 verified associations · Antigravity 1.6.3: UNASSOCIATED (agy conversations list emits no canonical workspace path; titles dropped) · Codex CLI 0.167.0: UNAVAILABLE (no documented non-interactive session list; ~/.codex not read).",
                 color = palette.inkMuted,
                 style = MaterialTheme.typography.bodySmall
             )

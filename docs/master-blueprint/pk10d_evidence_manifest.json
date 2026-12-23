@@ -1,0 +1,56 @@
+{
+  "manifest_version": 1,
+  "checkpoint": "2026-12-23-v1.22-pk10d",
+  "branch": "feat/poket-delivery-slice-v1",
+  "base_sha": "76e70433c29e4cd45ceceef08b2f9ea15b80ab47",
+  "pk10d_status": "PASS_READ_ONLY_UNASSOCIATED_DISCOVERY",
+  "open_gates": {
+    "pk09d_pending_hook_timeout_fail_closed": "OPEN_UNVERIFIED",
+    "pk08_github_hosted_pr_ci": "PARTIAL_BLOCKED"
+  },
+  "live_session_refresh": {
+    "observed_at": "2026-12-23T16:21:49.360991+00:00",
+    "associated_verified_count": 0,
+    "unassociated_count": 26,
+    "ambiguous_count": 0,
+    "malformed_lines_skipped": 0,
+    "idempotent_duplicate_refresh_total": 26,
+    "titles_stored": false,
+    "providers": [
+      {
+        "provider": "ANTIGRAVITY",
+        "version": "1.6.3",
+        "mechanism": "agy conversations list --limit 0 --sort age",
+        "exit_code": 0,
+        "association_status": "UNASSOCIATED",
+        "observed_count": 26
+      },
+      {
+        "provider": "CODEX",
+        "version": "0.167.0",
+        "mechanism": "none_documented",
+        "association_status": "UNAVAILABLE",
+        "private_store_read": false
+      }
+    ]
+  },
+  "automated_tests": {
+    "backend_passed": 73,
+    "backend_skipped": 24,
+    "backend_warnings": 1,
+    "android_unit_suites": 54,
+    "android_unit_tests": 221,
+    "android_unit_failures": 0,
+    "android_unit_errors": 0,
+    "android_unit_skipped": 0,
+    "apk_sha256": "b33737ac90040d4070c677ecac58983296c50e13c4da4d369ffc6ad27daa1d6c"
+  },
+  "safeguards_verified": {
+    "all_repos_private": true,
+    "cost_usd": 0,
+    "private_provider_stores_read": false,
+    "prompts_or_titles_stored": false,
+    "secrets_committed": false,
+    "protected_branches_untouched": true
+  }
+}

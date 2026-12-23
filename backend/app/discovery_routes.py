@@ -31,6 +31,10 @@ from integrations.project_discovery import (  # noqa: E402
     list_proposals,
     scan_allowlisted_roots,
 )
+from integrations.session_discovery import (  # noqa: E402
+    list_workspace_sessions,
+    refresh_provider_sessions_readonly,
+)
 
 router = APIRouter(prefix="/discovery", tags=["discovery"])
 
@@ -158,3 +162,22 @@ def get_project_detail_endpoint(
         )
     except DiscoveryError as exc:
         raise _map_error(exc) from exc
+
+
+@router.post("/sessions/refresh")
+def refresh_sessions_endpoint(
+    user: AuthUser = Depends(require_roles(UserRole.OWNER, UserRole.MAINTAINER)),
+) -> dict[str, Any]:
+    _require_enabled()
+    return refresh_provider_sessions_readonly(
+        db_path=_db_path(),
+        workspace_id=workspace_id_for_user(user),
+    )
+
+
+@router.get("/sessions")
+def list_sessions_endpoint(
+    user: AuthUser = Depends(require_user),
+) -> dict[str, Any]:
+    _require_enabled()
+    return list_workspace_sessions(_db_path(), workspace_id=workspace_id_for_user(user))
