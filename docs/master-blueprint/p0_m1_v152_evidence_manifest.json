@@ -2,7 +2,7 @@
   "milestone": "P0-M1-V152",
   "version": "v1.52",
   "branch": "feat/poket-p0-m1-remote-control-tower",
-  "base_sha": "9f34da35718323129e61b1810e5128203715ffaf",
+  "base_sha": "34760d551e15db2c0dedd49821c546112a399a39",
   "package": {
     "build_script": "bridge/macos/build_self_contained_pkg.sh",
     "artifact": "PoketBridge-0.2.0-dev-unsigned-arm64.pkg",
@@ -18,35 +18,43 @@
     "signed": false,
     "notarized": false
   },
-  "hermetic_smoke_test": {
-    "env": "env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/tmp",
-    "cwd": "/tmp",
-    "embedded_python": "3.12.16",
-    "openssl": "OpenSSL 3.5.9 29 Sep 2026",
-    "detect_ok": true,
-    "live_staging_state": "CONNECTED",
-    "live_staging_http": 200,
-    "hook_imports_ok": true
+  "mac2": {
+    "hostname": "Madhuris-MacBook-Air.local",
+    "arch": "arm64",
+    "macos": "27.0.1 (26A434)",
+    "ssh_host_key_ed25519": "SHA256:DQIIaY0uFmQpMUQPeZGdt+4PD76zV/kN1T+Zf6Yc1Sg",
+    "system_python": "3.9.6",
+    "homebrew": "ABSENT",
+    "agy": "ABSENT",
+    "codex": "ABSENT",
+    "embedded_python": "/usr/local/poket-bridge/runtime/bin/python3 (3.12.16, OpenSSL 3.5.9)",
+    "pkg_receipt_version": "0.2.0",
+    "staging_probe_runs": [
+      { "run": 1, "port": 55492, "state": "CONNECTED", "http": 200 },
+      { "run": 2, "port": 55495, "state": "CONNECTED", "http": 200 }
+    ],
+    "unauth_approvals_http": 401,
+    "hook_imports_ok": true,
+    "gatekeeper": "assessments enabled",
+    "global_configs_untouched": true,
+    "poket_launchagents": 0
   },
-  "mac2_ssh": {
-    "target": "madhu@192.168.29.216",
-    "known_hosts_ed25519": "SHA256:DQIIaY0uFmQpMUQPeZGdt+4PD76zV/kN1T+Zf6Yc1Sg",
-    "batchmode_result": "Permission denied (publickey,password,keyboard-interactive)"
-  },
-  "tests": { "bridge_pytest": { "passed": 18, "failed": 0 } },
+  "cosmetic_findings": [
+    "poket_bridge.py detect reports bridge_version=0.1.0-dev-unsigned while VERSION file is 0.2.0-dev-unsigned-arm64"
+  ],
   "production_isolation": {
     "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
     "port_8000": "FREE"
   },
   "gates": {
     "SELF_CONTAINED_PKG_BUILD": "PASS",
-    "MAC2_PACKAGE_SHA": "NOT_RUN",
-    "MAC2_CLEAN_INSTALL": "NOT_RUN",
-    "MAC2_NO_EXTERNAL_PYTHON": "NOT_RUN",
-    "MAC2_STAGING_CONNECTIVITY": "NOT_RUN",
+    "MAC2_PACKAGE_SHA": "PASS",
+    "MAC2_CLEAN_INSTALL": "PASS_VERIFIED",
+    "MAC2_NO_EXTERNAL_PYTHON": "PASS_VERIFIED",
+    "MAC2_STAGING_CONNECTIVITY": "PASS_VERIFIED",
     "MAC2_GENUINE_AGENT_APPROVAL_AND_RESUME": "NOT_RUN",
     "MAC2_REVOCATION_AND_RESTORE": "NOT_RUN",
-    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "PARTIAL_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
   }
 }
