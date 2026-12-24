@@ -2,15 +2,18 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import re
+import secrets
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from .auth import require_user
+from .auth import require_owner, require_user
+from .auth_rate_limits import consume_auth_rate_limit
 from .application_repository_access import workspace_id_for_request
 from .application_repositories import ApplicationRepositories
 from .models import AuditEvent, AuthUser, DeviceRegistration, Notification, NotificationStatus, now_utc
@@ -23,6 +26,16 @@ from .workspace_membership_repository import PostgresWorkspaceMembershipReposito
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 logger = logging.getLogger(__name__)
 AuthDependency = Depends(require_user)
+OwnerDependency = Depends(require_owner)
+DIAGNOSTIC_PUSH_FLAG = "POKET_STAGING_DIAGNOSTIC_PUSH_ENABLED"
+DIAGNOSTIC_PUSH_TITLE = "Poket staging diagnostic"
+DIAGNOSTIC_PUSH_BODY = "Test notification — no action required"
+DIAGNOSTIC_PUSH_KIND = "DIAGNOSTIC_TEST"
+DIAGNOSTIC_PUSH_ENTITY_TYPE = "diagnostic_test"
+DIAGNOSTIC_RATE_LIMIT_DEVICE_WINDOW_SECONDS = 600
+DIAGNOSTIC_RATE_LIMIT_DEVICE_MAX = 1
+DIAGNOSTIC_RATE_LIMIT_OWNER_DAILY_WINDOW_SECONDS = 86_400
+DIAGNOSTIC_RATE_LIMIT_OWNER_DAILY_MAX = 5
 FCM_SEND_URL = "https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
 FCM_SCOPE = "https://www.googleapis.com/auth/firebase.messaging"
 FCM_TIMEOUT_SECONDS = 15.0
@@ -243,6 +256,155 @@ def unregister_device(
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
+class DiagnosticTestPushRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    device_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class DiagnosticTestPushResponse(BaseModel):
+    correlation_id: str
+    device_id: str
+    provider_status: Literal["PROVIDER_ACCEPTED", "FAILED", "SKIPPED"]
+    error_category: str | None = None
+    device_invalidated: bool = False
+    handset_delivery_confirmed: Literal[False] = False
+    note: str = "Provider acceptance does not confirm handset receipt."
+
+
+def _diagnostic_push_enabled() -> bool:
+    """Strictly fail-closed flag check for staging diagnostic push."""
+    raw = os.getenv(DIAGNOSTIC_PUSH_FLAG, "").strip().lower()
+    return raw in {"1", "true", "yes", "y", "on"}
+
+
+@router.post("/test-push", response_model=DiagnosticTestPushResponse)
+def send_diagnostic_test_push(
+    payload: DiagnosticTestPushRequest,
+    user: AuthUser = OwnerDependency,
+    http_request: Request = None,  # type: ignore[assignment]
+) -> DiagnosticTestPushResponse:
+    """Disabled-by-default, owner-only, staging-only diagnostic FCM probe.
+
+    Emits a fixed non-actionable DIAGNOSTIC_TEST payload to one owner-scoped
+    device registration with zero approval, agent, or notification-row side
+    effects. Provider acceptance never implies handset-visible receipt.
+    """
+    settings = get_settings()
+    if settings.is_production or settings.profile == "production":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Diagnostic test push is disabled in production",
+        )
+    if not _diagnostic_push_enabled():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Diagnostic test push is disabled",
+        )
+    _require_sqlite_notification_runtime()
+
+    workspace_id = workspace_id_for_user(user)
+    with store.atomic():
+        device = store.device_registrations.get(payload.device_id)
+        if device is None or device.user_id != user.id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Device registration not found",
+            )
+        if workspace_id is not None and device.workspace_id != workspace_id:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Device registration not found",
+            )
+        attempted_token = device.token
+        attempted_platform = device.platform
+        attempted_workspace_id = device.workspace_id
+
+    retry_after = consume_auth_rate_limit(
+        bucket="diagnostic_push_owner_device",
+        identifier=f"{user.id}:{payload.device_id}",
+        limit=DIAGNOSTIC_RATE_LIMIT_DEVICE_MAX,
+        window_seconds=DIAGNOSTIC_RATE_LIMIT_DEVICE_WINDOW_SECONDS,
+    )
+    if retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Diagnostic push rate limit exceeded for this device",
+            headers={"Retry-After": str(retry_after)},
+        )
+    daily_retry_after = consume_auth_rate_limit(
+        bucket="diagnostic_push_owner_daily",
+        identifier=user.id,
+        limit=DIAGNOSTIC_RATE_LIMIT_OWNER_DAILY_MAX,
+        window_seconds=DIAGNOSTIC_RATE_LIMIT_OWNER_DAILY_WINDOW_SECONDS,
+    )
+    if daily_retry_after is not None:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Diagnostic push daily limit exceeded",
+            headers={"Retry-After": str(daily_retry_after)},
+        )
+
+    correlation_id = f"diag_{secrets.token_hex(6)}"
+    error = _send_fcm_to_token(
+        token=attempted_token,
+        title=DIAGNOSTIC_PUSH_TITLE,
+        body=DIAGNOSTIC_PUSH_BODY,
+        data={
+            "notification_id": correlation_id,
+            "entity_type": DIAGNOSTIC_PUSH_ENTITY_TYPE,
+            "entity_id": correlation_id,
+            "notification_kind": DIAGNOSTIC_PUSH_KIND,
+        },
+        ttl_seconds=60,
+    )
+
+    device_invalidated = False
+    if error == "FCM_TOKEN_UNREGISTERED":
+        with store.atomic():
+            current = store.device_registrations.get(payload.device_id)
+            if current is not None and current.token == attempted_token:
+                store.device_registrations.pop(payload.device_id, None)
+                store.audit_events.append(
+                    AuditEvent(
+                        event_type="notification.device_token_invalidated",
+                        actor="system:fcm",
+                        entity_id=payload.device_id,
+                        workspace_id=attempted_workspace_id,
+                        details={
+                            "platform": attempted_platform,
+                            "source": "diagnostic_test_push",
+                            "correlation_id": correlation_id,
+                        },
+                    )
+                )
+                device_invalidated = True
+                try:
+                    store.persist()
+                except Exception:
+                    store.device_registrations[payload.device_id] = current
+                    store.audit_events.pop()
+                    device_invalidated = False
+                    logger.warning(
+                        "Diagnostic push token cleanup persistence failed correlation_id=%s",
+                        correlation_id,
+                    )
+
+    if error is None:
+        provider_status: Literal["PROVIDER_ACCEPTED", "FAILED", "SKIPPED"] = "PROVIDER_ACCEPTED"
+    elif error == "SKIPPED_FCM_PROJECT_ID_NOT_CONFIGURED":
+        provider_status = "SKIPPED"
+    else:
+        provider_status = "FAILED"
+
+    return DiagnosticTestPushResponse(
+        correlation_id=correlation_id,
+        device_id=payload.device_id,
+        provider_status=provider_status,
+        error_category=error,
+        device_invalidated=device_invalidated,
+    )
+
+
 @router.post("/{notification_id}/read", response_model=Notification)
 def mark_notification_read(
     notification_id: str,
@@ -397,12 +559,17 @@ def _send_fcm_to_token(
         else max(1, min(int(ttl_seconds), FCM_MAX_TTL_SECONDS))
     )
     kind = data.get("notification_kind")
-    if kind == "DECISION_CONFIRMED":
-        push_body = "Decision recorded. Open the app to view status."
-    elif kind == "APPROVAL_REQUIRED" or kind is None:
-        push_body = PUSH_BODY
+    if data.get("notification_kind") == DIAGNOSTIC_PUSH_KIND:
+        push_title = DIAGNOSTIC_PUSH_TITLE
+        push_body = DIAGNOSTIC_PUSH_BODY
     else:
-        push_body = "Update available. Open the app to view status."
+        push_title = PUSH_TITLE
+        if kind == "DECISION_CONFIRMED":
+            push_body = "Decision recorded. Open the app to view status."
+        elif kind == "APPROVAL_REQUIRED" or kind is None:
+            push_body = PUSH_BODY
+        else:
+            push_body = "Update available. Open the app to view status."
     payload: dict[str, Any] = {
         "message": {
             "token": token,
@@ -412,7 +579,7 @@ def _send_fcm_to_token(
             # FCM notification messages can be displayed directly by Android without
             # invoking onMessageReceived. Keep lock-screen copy generic; authenticated
             # app fetches expose approval details after the user opens the app.
-            "data": {**data, "title": PUSH_TITLE, "body": push_body},
+            "data": {**data, "title": push_title, "body": push_body},
         },
     }
     try:

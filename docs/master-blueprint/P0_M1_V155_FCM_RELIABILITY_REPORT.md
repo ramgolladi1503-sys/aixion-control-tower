@@ -100,6 +100,12 @@
   - Disk free: `7,838,216 KiB` (`7.48 GiB`); `BACKEND_PID=98817`, `CLOUDFLARED_PID=58689`, local/public `/health=200`, unauth `/approvals=401`, `~/.cloudflared/config.yml` SHA-256 unchanged, `PORT_8000_FREE`.
 - **Minimal separate authorization needed:** Either **(a)** authorize one harmless real staging approval/notification through the existing owner-authenticated approval flow (no agent execution) to trigger the real FCM sender, or **(b)** authorize adding a small owner-authenticated staging-only `POST /notifications/test-push` endpoint.
 
+## Option B — Diagnostic Endpoint Implementation (`V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION=CODE_TESTED`)
+- Added disabled-by-default `POST /notifications/test-push` in `backend/app/notifications.py` (`POKET_STAGING_DIAGNOSTIC_PUSH_ENABLED=false` fail-closed; production rejected even when flag true; `require_owner`; `extra="forbid"` `device_id`-only request; durable SQLite rate limits `1/device/10m` and `5/owner/24h`; fixed non-actionable `DIAGNOSTIC_TEST` payload; zero approval/task/notification-row side effects; compare-and-delete only on structured `FCM_TOKEN_UNREGISTERED`).
+- See `docs/master-blueprint/v1_55/V155_DIAGNOSTIC_PUSH_SECURITY_NOTE.md` (includes Android `ControlTowerMessagingService.kt` non-actionable compatibility note).
+- Isolated tests (`backend/tests/test_v155_diagnostic_push.py` + regressions): `AIXION_DB_PATH=/tmp/v155_diag_test.db pytest tests/test_v155_diagnostic_push.py tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`67 passed, 4 skipped in 1.34s`**.
+- **NOT deployed / NOT restarted / ZERO live FCM sends.** Staging remains PID `98817` (`DEVICES=3`, `NOTIFS=16`, `AUDITS=65` unchanged).
+
 ## Gate States
 
 | Gate | Status | Notes |
@@ -114,8 +120,10 @@
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
 | `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` (`EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, staging URL + debug cert verified) |
 | `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | In-place `adb install -r` on Pixel 10 Pro Fold (pure LTE, no logout) auto-refreshed `device_4039c92a884a` at `2026-12-24T20:45:32.222835Z` |
-| `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent in this run (`TEST_PATH_BLOCKED`) |
-| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | No existing non-approval, non-seed staging test-push route; 0 pushes sent, 0 rows deleted |
+| `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent (`TEST_PATH_BLOCKED`) |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | Option B endpoint implemented, **not deployed** yet; 0 live sends, 0 deletions |
+| `V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION` | **`CODE_TESTED`** | `POST /notifications/test-push` disabled by default; `67 passed, 4 skipped` |
+| `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`NOT_RUN`** | Requires separate staging deploy/restart approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

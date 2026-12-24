@@ -160,6 +160,21 @@
     "pre_invalidated_audit_count": 0,
     "disk_avail_kb": 7838216
   },
+  "option_b_diagnostic_endpoint": {
+    "status": "CODE_TESTED",
+    "route": "POST /notifications/test-push",
+    "flag": "POKET_STAGING_DIAGNOSTIC_PUSH_ENABLED",
+    "default_enabled": false,
+    "production_rejected": true,
+    "auth": "require_owner",
+    "rate_limit_device": "1 per 600s",
+    "rate_limit_owner_daily": "5 per 86400s",
+    "test_command": "AIXION_DB_PATH=/tmp/v155_diag_test.db pytest tests/test_v155_diagnostic_push.py tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q",
+    "test_result": "67 passed, 4 skipped in 1.34s",
+    "staging_deployed": false,
+    "live_fcm_sends": 0,
+    "approvals_created": 0
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
@@ -173,6 +188,8 @@
     "PIXEL_FOREGROUND_REFRESH": "PASS_VERIFIED",
     "PIXEL_FCM_DELIVERY": "NOT_VERIFIED",
     "PIXEL_FCM_UNREGISTERED_CLEANUP": "TEST_PATH_BLOCKED",
+    "V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION": "CODE_TESTED",
+    "V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY": "NOT_RUN",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
     "PUBLIC_DISTRIBUTION": "BLOCKED"
