@@ -465,6 +465,8 @@ fun ApprovalDetailContent(
                 onFullDiffCheckedChange = { fullDiffReviewed = it },
                 decisionInFlight = decisionInFlight,
                 decisionNeedsReconciliation = decisionNeedsReconciliation,
+                lastActionMessage = lastActionMessage,
+                lastActionApprovalId = lastActionApprovalId,
                 onReconcileDecision = onReconcileDecision,
                 onApprove = {
                     if (requiresRiskConfirmation) {
@@ -735,6 +737,8 @@ private fun ReviewAndDecisionFooter(
     onFullDiffCheckedChange: (Boolean) -> Unit,
     decisionInFlight: Boolean,
     decisionNeedsReconciliation: Boolean,
+    lastActionMessage: String? = null,
+    lastActionApprovalId: String? = null,
     onReconcileDecision: () -> Unit,
     onApprove: () -> Unit,
     onDeny: () -> Unit,
@@ -760,6 +764,26 @@ private fun ReviewAndDecisionFooter(
                 .padding(horizontal = horizontalPadding, vertical = TowerSpacing.sm),
             verticalArrangement = Arrangement.spacedBy(TowerSpacing.xs)
         ) {
+            if (lastActionMessage != null && lastActionApprovalId == approval.id && !decisionInFlight && !decisionNeedsReconciliation) {
+                val isError = lastActionMessage.contains("409") ||
+                    lastActionMessage.contains("401") ||
+                    lastActionMessage.contains("blocked", ignoreCase = true) ||
+                    lastActionMessage.contains("unavailable", ignoreCase = true) ||
+                    lastActionMessage.contains("failed", ignoreCase = true) ||
+                    lastActionMessage.contains("rejected", ignoreCase = true) ||
+                    lastActionMessage.contains("no longer live", ignoreCase = true) ||
+                    lastActionMessage.contains("expired", ignoreCase = true)
+                Text(
+                    text = lastActionMessage,
+                    color = if (isError) palette.danger else palette.ink,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("approval-footer-last-action")
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                )
+            }
             if (decisionNeedsReconciliation) {
                 Text(
                     text = "Previous decision response was lost. Check server status before retrying.",

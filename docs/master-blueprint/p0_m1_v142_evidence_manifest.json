@@ -1,0 +1,41 @@
+{
+  "milestone": "P0-M1-V142",
+  "version": "v1.42",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "396dc605da2336e93679576408abe96f06ec8d47",
+  "staging_endpoint": "https://staging-poket.aixionlab.com/",
+  "apk_sha256": "6119b306a22542f28d6997b41ce57fa5e187924f7dbbf808e0c031c06cfa5225",
+  "root_cause_v141_409": "approval_ttl=600s vs invocation_lease_ttl=60s without heartbeat; backend correctly failed closed 409 when lease expired before owner tap.",
+  "tests": {
+    "android_unit_tests": { "suites": 54, "tests": 223, "failures": 0, "errors": 0, "skipped": 0 },
+    "bridge_pytest": { "passed": 17, "failed": 0 },
+    "backend_p0_m1_pytest": { "passed": 2, "failed": 0 }
+  },
+  "live_approval": {
+    "approval_id": "approval_8452f177678e",
+    "notification_id": "notification_ab80ee1968ff",
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "heartbeat_count": 1,
+    "heartbeat_elapsed_s": 16.95,
+    "heartbeat_http": 200,
+    "final_decision": "APPROVED",
+    "decision_elapsed_s": 30.13,
+    "claim_status_note": "inline script called /claim (404) instead of /consume; marker_written=false",
+    "replay_409": 409,
+    "conflict_409": 409,
+    "revoke_status": 200,
+    "post_revoke_status": 401
+  },
+  "gates": {
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_LTE": "PASS_VERIFIED",
+    "HUMAN_APPROVE_AND_RESUME": "PARTIAL_VERIFIED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "screenshots": [
+    "docs/evidence/p0-m1-v142/pixel_v142_approved_lte.png"
+  ]
+}

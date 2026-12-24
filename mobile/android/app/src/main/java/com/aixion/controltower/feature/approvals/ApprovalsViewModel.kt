@@ -440,10 +440,25 @@ class ApprovalsViewModel internal constructor(
         }
 
         if (error is HttpException && error.code() == 409) {
-            val message = if (latest.status == ApprovalStatus.REQUESTED || latest.status == ApprovalStatus.PENDING_REVIEW) {
-                "Approval changed or its review fingerprint was rejected (HTTP 409). Reload and review the current request before deciding. No retry was sent."
-            } else {
-                "This approval is now ${latest.status.name} (HTTP 409). No decision retry was sent."
+            val serverDetail = runCatching {
+                val rawBody = error.response()?.errorBody()?.string().orEmpty()
+                if (rawBody.isNotBlank()) {
+                    com.google.gson.JsonParser.parseString(rawBody)
+                        .asJsonObject
+                        .get("detail")
+                        ?.takeIf { it.isJsonPrimitive }
+                        ?.asString
+                        ?.trim()
+                } else {
+                    null
+                }
+            }.getOrNull()
+            val message = when {
+                !serverDetail.isNullOrBlank() -> "$serverDetail (HTTP 409). No retry was sent."
+                latest.status == ApprovalStatus.REQUESTED || latest.status == ApprovalStatus.PENDING_REVIEW ->
+                    "Approval changed or its review fingerprint was rejected (HTTP 409). Reload and review the current request before deciding. No retry was sent."
+                else ->
+                    "This approval is now ${latest.status.name} (HTTP 409). No decision retry was sent."
             }
             _state.value = _state.value.copy(
                 decisionInFlight = false,
