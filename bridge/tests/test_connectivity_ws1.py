@@ -195,7 +195,7 @@ def test_tls_mismatch_fails_closed_without_retry(monkeypatch):
     def _raise_tls(*args, **kwargs):
         raise ssl.SSLCertVerificationError("hostname mismatch")
 
-    monkeypatch.setattr("urllib.request.urlopen", _raise_tls)
+    monkeypatch.setattr("urllib.request.OpenerDirector.open", _raise_tls)
     sleeps = []
     res = sup.wait_for_connection(max_attempts=4, sleep_fn=sleeps.append)
     assert not res.ok
@@ -211,3 +211,48 @@ def test_cancel_stops_wait_for_connection():
     res = sup.wait_for_connection(max_attempts=5)
     assert not res.ok
     assert res.error == "Cancelled"
+
+
+def test_redirect_fails_closed_without_forwarding_credentials():
+    seen_redirect_target = []
+
+    class TargetHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def do_GET(self):
+            seen_redirect_target.append(dict(self.headers))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"status":"ok"}')
+
+    target = ThreadingHTTPServer(("127.0.0.1", 0), TargetHandler)
+    threading.Thread(target=target.serve_forever, daemon=True).start()
+    target_port = target.server_address[1]
+
+    class RedirectHandler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):  # noqa: A002
+            return
+
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{target_port}/steal")
+            self.end_headers()
+
+    redir = ThreadingHTTPServer(("127.0.0.1", 0), RedirectHandler)
+    threading.Thread(target=redir.serve_forever, daemon=True).start()
+    try:
+        sup = BridgeConnectivitySupervisor(
+            f"http://127.0.0.1:{redir.server_address[1]}/",
+            agent_id="agent_redir",
+            agent_token="aixion_agent_secret_should_not_leak",
+        )
+        res = sup.probe_once()
+        assert not res.ok
+        assert res.status_code == 302
+        assert seen_redirect_target == []
+    finally:
+        redir.shutdown()
+        redir.server_close()
+        target.shutdown()
+        target.server_close()

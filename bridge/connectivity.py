@@ -24,6 +24,13 @@ REDACTED = "[REDACTED]"
 MACOS_SYSTEM_CA_BUNDLE = "/etc/ssl/cert.pem"
 
 
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Fail closed on HTTP redirects so agent credentials never leave the configured origin."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
+        return None
+
+
 def _default_ssl_context() -> ssl.SSLContext:
     """Create a strict TLS context using system CAs on macOS Python builds."""
     if not os.environ.get("SSL_CERT_FILE") and os.path.isfile(MACOS_SYSTEM_CA_BUNDLE):
@@ -210,11 +217,11 @@ class BridgeConnectivitySupervisor:
             else {"Accept": "application/json", "User-Agent": "PoketBridge/0.1"}
         )
         req = urllib.request.Request(url, headers=headers, method="GET")
-        with urllib.request.urlopen(
-            req,
-            timeout=self.timeout_seconds,
-            context=self._ssl_context,
-        ) as resp:
+        opener = urllib.request.build_opener(
+            urllib.request.HTTPSHandler(context=self._ssl_context),
+            _NoRedirectHandler(),
+        )
+        with opener.open(req, timeout=self.timeout_seconds) as resp:
             status = int(resp.status)
             raw = resp.read().decode("utf-8", errors="replace")
             return status, json.loads(raw) if raw.strip() else {}

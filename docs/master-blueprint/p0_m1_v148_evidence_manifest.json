@@ -1,0 +1,44 @@
+{
+  "milestone": "P0-M1-V148",
+  "version": "v1.48",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "68a3f3bceca37f216f5e3f4d624d7955a6f1c0bb",
+  "security_hardening": {
+    "fix": "Added _NoRedirectHandler to bridge/connectivity.py so agent credentials are never forwarded across HTTP redirects.",
+    "staging_modes_0700_0600": true,
+    "launchagent_inline_secrets": 0,
+    "unauth_endpoints_http": { "/auth/me": 401, "/projects": 401, "/approvals": 401, "bad_bearer": 401 }
+  },
+  "android_b2": {
+    "airplane_mode_enabled": true,
+    "offline_banner_accurate": true,
+    "offline_banner_text": "No internet connection. Check your connection.",
+    "wifi_restored": 1,
+    "airplane_mode_restored": 0,
+    "ux_defect_found": "Stale offline banner remains visible on Login screen after connectivity returns until manual action."
+  },
+  "tests": {
+    "bridge_pytest": { "passed": 18, "failed": 0 },
+    "backend_pytest": { "passed": 5, "failed": 0 }
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE"
+  },
+  "gates": {
+    "WS3_SECURITY_HARDENING": "PASS_BOUNDED",
+    "ANDROID_NETWORK_RECOVERY": "PARTIAL",
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "PASS_VERIFIED",
+    "WS2_FAILURE_INJECTION": "PASS_VERIFIED",
+    "NOTIFICATION_KIND_LIVE_PIXEL": "PASS_VERIFIED",
+    "PACKAGING_CHECKS": "PASS",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "screenshots": [
+    "docs/evidence/p0-m1-v148/pixel_v148_b2_offline.png",
+    "docs/evidence/p0-m1-v148/pixel_v148_b2_reconnected.png"
+  ]
+}
