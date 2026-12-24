@@ -1,0 +1,32 @@
+{
+  "milestone": "P0-M1-V150",
+  "version": "v1.50",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "2be1a5b0ea4c12cd766f538f92edf8181bcdd3d2",
+  "additional_cost_usd": 0,
+  "decisions": {
+    "track_a_founder_daily_use": "CONDITIONAL_GO",
+    "track_b_second_mac_private_beta": "NO_GO",
+    "track_c_public_distribution": "BLOCKED"
+  },
+  "artifacts_verified": {
+    "staging_endpoint": "https://staging-poket.aixionlab.com/",
+    "staging_health_http": 200,
+    "ssl_verify_result": 0,
+    "unauth_approvals_http": 401,
+    "dev_pkg_sha256": "bd361a7c24de0909bb78985ac330142f1ba386cce23c2f33749e77d21d042cc8",
+    "installed_apk_sha256": "0862859e2344becb5751e07a2253d802bf1232c511a190c502beacf36d2e6fa5",
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE",
+    "tracked_secret_files": 0
+  },
+  "tests": {
+    "bridge_pytest": { "passed": 18, "failed": 0 },
+    "backend_pytest": { "passed": 5, "failed": 0 },
+    "android_unit_tests_from_v149": { "suites": 55, "tests": 229, "failures": 0, "errors": 0, "skipped": 0 }
+  },
+  "open_gates": {
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  }
+}
