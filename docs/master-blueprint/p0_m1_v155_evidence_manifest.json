@@ -1,29 +1,19 @@
 {
-  "milestone": "P0-M1 v1.55",
+  "milestone": "P0-M1 v1.55 (validation continuation)",
   "date_utc": "2026-12-24",
   "repository": "ramgolladi1503-sys/aixion-control-tower",
   "branch": "feat/poket-p0-m1-remote-control-tower",
-  "baseline_commit": "0cc058a3971ebf8b4b3d70129ceebc4d1c7c7675",
-  "code_changes": [
-    "backend/app/notifications.py",
-    "backend/tests/test_v155_fcm_reliability.py",
-    "mobile/android/app/src/main/java/com/aixion/controltower/notifications/PushDeviceRegistrationRepository.kt",
-    "mobile/android/app/src/main/java/com/aixion/controltower/ControlTowerApp.kt",
-    "mobile/android/app/src/test/java/com/aixion/controltower/notifications/PushDeviceRegistrationRefreshTest.kt"
+  "prior_commit": "8d5e890e395d7498ad8ff69843c98974544b0c48",
+  "baseline_v154_commit": "0cc058a3971ebf8b4b3d70129ceebc4d1c7c7675",
+  "validation_changes": [
+    "backend/tests/test_notifications.py"
   ],
-  "root_cause": {
-    "backend_unregistered_detection": "FCM HTTP v1 returns UNREGISTERED inside error.details[].errorCode while error.status is NOT_FOUND; prior code checked only error.status.",
-    "android_refresh_lifecycle": "registerCurrentDevice() ran only on login and NotificationPermissionPanel, not on authenticated foreground reopen after APK update or onNewToken.",
-    "expired_approval_retry_guard": "dispatch_one_due_push() did not skip expired/non-pending APPROVAL_REQUIRED notifications."
-  },
   "tests": {
-    "backend_v155_and_regressions": {
-      "command": "AIXION_DB_PATH=/tmp/v155_unit_test.db pytest tests/test_v155_fcm_reliability.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q",
-      "result": "14 passed, 4 skipped in 0.72s",
-      "status": "CODE_TESTED"
-    },
-    "backend_test_notifications_preexisting": {
-      "note": "1 pre-existing failure: test_agent_task_approval_push_targets_the_linked_approval expects older FCM data dict without notification_kind."
+    "backend_isolated_suite": {
+      "command": "AIXION_DB_PATH=/tmp/v155_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q",
+      "result": "61 passed, 4 skipped in 1.21s",
+      "leaked_v155_rows_in_runtime_db": 0,
+      "status": "UNIT_TESTS_PASS"
     },
     "android_compile_debug_kotlin": {
       "status": "CODE_TESTED",
@@ -31,15 +21,31 @@
     },
     "android_unit_tests": {
       "status": "NOT_RUN",
-      "blocker": "Local Gradle cache missing kotlinx-coroutines-bom:1.8.1.pom and kotlin-gradle-plugin-1.9.25-gradle82.jar"
+      "disk_free": "8.6Gi (96% used)",
+      "missing_cache_entries": [
+        "~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/",
+        "~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-gradle-plugin/1.9.25/"
+      ]
     }
   },
+  "staging_inspection_readonly": {
+    "launchagent": "com.aixion.poket-staging-backend",
+    "pid": 59187,
+    "elapsed": "11:32:13",
+    "running_code": "pre-v1.55 (no --reload)",
+    "device_registrations_count": 3,
+    "device_registrations": [
+      {"id": "device_2e62f7d9acbb", "updated_at": "2026-12-24T08:26:08.842677Z", "token_sha12": "8931daeed965"},
+      {"id": "device_4039c92a884a", "updated_at": "2026-12-24T19:06:26.979991Z", "token_sha12": "feb4bb58160e"},
+      {"id": "device_f8f5907ece46", "updated_at": "2026-12-24T08:00:06.336548Z", "token_sha12": "0ce4776619c0"}
+    ]
+  },
   "gates": {
-    "BACKEND_FCM_RELIABILITY": "CODE_TESTED",
+    "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
     "ANDROID_FCM_REFRESH_UNIT_TESTS": "NOT_RUN",
-    "STAGING_ROLLOUT": "NOT_RUN",
-    "PIXEL_VERIFICATION": "NOT_RUN",
+    "STAGING_ROLLOUT": "STAGING_NOT_DEPLOYED",
+    "PIXEL_VERIFICATION": "PIXEL_NOT_VERIFIED",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
     "PUBLIC_DISTRIBUTION": "BLOCKED"

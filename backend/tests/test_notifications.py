@@ -416,6 +416,7 @@ def test_agent_task_approval_push_targets_the_linked_approval(monkeypatch: Any) 
         "notification_id": notification.id,
         "entity_type": "approval_request",
         "entity_id": "approval_123",
+        "notification_kind": "STATUS_UPDATE",
     }
 
 
