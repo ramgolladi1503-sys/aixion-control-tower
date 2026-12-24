@@ -26,6 +26,7 @@ mkdir -p "${DIST_DIR}" \
   "${PAYLOAD_DIR}/integrations/codex"
 
 cp "${BRIDGE_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/poket_bridge.py"
+cp "${BRIDGE_DIR}/connectivity.py" "${PAYLOAD_DIR}/connectivity.py"
 cp "${BRIDGE_DIR}/__init__.py" "${PAYLOAD_DIR}/__init__.py"
 cp "${BRIDGE_DIR}/install.sh" "${PAYLOAD_DIR}/install.sh"
 cp "${BRIDGE_DIR}/web/index.html" "${PAYLOAD_DIR}/web/index.html"
@@ -94,6 +95,7 @@ cat > "${DIST_DIR}/release-manifest.json" <<EOF
   "hooks_bundled": true,
   "bundled_files": [
     "poket_bridge.py",
+    "connectivity.py",
     "__init__.py",
     "install.sh",
     "web/index.html",

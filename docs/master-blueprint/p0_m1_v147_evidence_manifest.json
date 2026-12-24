@@ -1,0 +1,38 @@
+{
+  "milestone": "P0-M1-V147",
+  "version": "v1.47",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "5add0c6d4ff41e49981fe520fcb2a1a921120832",
+  "host": { "os": "macOS 27.0 (26A428)", "arch": "arm64", "developer_id_identity": false },
+  "clean_vm_available": false,
+  "package": {
+    "artifact": "PoketBridge-0.1.0-dev-unsigned.pkg",
+    "version": "0.1.0-dev-unsigned",
+    "sha256": "bd361a7c24de0909bb78985ac330142f1ba386cce23c2f33749e77d21d042cc8",
+    "signed": false,
+    "notarized": false,
+    "defect_fixed": "Bundled missing bridge/connectivity.py into /usr/local/poket-bridge/"
+  },
+  "standalone_payload_check": {
+    "empty_pythonpath": true,
+    "detect_ok": true,
+    "live_staging_status": "CONNECTED",
+    "live_staging_http": 200
+  },
+  "tests": { "bridge_pytest": { "passed": 17, "failed": 0 } },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE"
+  },
+  "gates": {
+    "PACKAGING_CHECKS": "PASS",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "PASS_VERIFIED",
+    "WS2_FAILURE_INJECTION": "PASS_VERIFIED",
+    "NOTIFICATION_KIND_LIVE_PIXEL": "PASS_VERIFIED",
+    "ANDROID_NETWORK_RECOVERY": "PARTIAL",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  }
+}
