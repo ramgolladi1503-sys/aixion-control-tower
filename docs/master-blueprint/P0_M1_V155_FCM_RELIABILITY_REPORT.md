@@ -31,9 +31,22 @@
 | `~/.gradle/wrapper` | `145M` | Yes (re-downloaded) | Low |
 | `/tmp/poket_v152_bridge_dist` | `21M` | Yes (rebuild script) | Low (verify SHA if kept) |
 
-## Phase B — Android Tests (`NOT_RUN`)
-- `:app:compileDebugKotlin` previously passed on `temurin-17.jdk` + `ANDROID_HOME=$HOME/Library/Android/sdk`.
-- `PushDeviceRegistrationRefreshTest` and debug APK build remain **`NOT_RUN`** because `~/.gradle/caches` is `0B` and disk is `96%` full (`8.6Gi` free). No broad downloads or cache wipes performed.
+## Phase B — Android Unit Tests (`PASS_VERIFIED` — Option 1, `2026-12-24T20:17:32Z–20:22:33Z`)
+- **Command:**
+  `JAVA_HOME="$(/usr/libexec/java_home -v 17)" ANDROID_HOME="$HOME/Library/Android/sdk" ./gradlew :app:testDebugUnitTest --tests 'com.aixion.controltower.notifications.PushDeviceRegistrationRefreshTest' --no-daemon --console=plain`
+- **Result:** `BUILD SUCCESSFUL in 4m 47s` (`EXIT_CODE=0`, `ELAPSED_S=301`, `25 actionable tasks: 3 executed, 22 up-to-date`).
+- **XML Report:** `mobile/android/app/build/test-results/testDebugUnitTest/TEST-com.aixion.controltower.notifications.PushDeviceRegistrationRefreshTest.xml`
+- **Counts:** **`5 tests, 0 failures, 0 errors, 0 skipped`** (`0.129s`):
+  - `permissionDeniedUnregistersActiveDevice` (`0.101s`) — PASS
+  - `skipsRefreshWhenFreshAndVersionMatches` (`0.001s`) — PASS
+  - `refreshesWhenAppVersionChanges` (`0.021s`) — PASS
+  - `refreshesWhenStaleOrPendingToken` (`0.001s`) — PASS
+  - `offlineReopenFailsSafelyThenRecoversOnline` (`0.002s`) — PASS
+- **Disk guard (`5.0 GiB` / `5,242,880 KiB` floor, zero deletions):**
+  - Before: `9,009,984 KiB` (`8.59 GiB`)
+  - Minimum during run: `6,860,992 KiB` (`6.54 GiB`)
+  - After: `7,928,360 KiB` (`7.56 GiB`) (postflight `7,923,444 KiB`)
+- **APK build:** Not executed under Option 1 authorization.
 
 ## Phase C — Backend Regression, Staging Health & Rollback Integrity
 - **Isolated backend suite:** `AIXION_DB_PATH=/tmp/v155_final_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`61 passed, 4 skipped in 1.55s`**.
@@ -67,8 +80,8 @@
 | `PRODUCTION_ISOLATION` | **`PASS_VERIFIED`** | `config.yml` SHA-256 unchanged, `PORT_8000_FREE` |
 | `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`3` devices) |
 | `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
-| `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`NOT_RUN`** | `~/.gradle/caches` is `0B`; `8.6Gi` free disk (`96%` used) |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | Plan ready; awaiting Gradle repair + operator approvals |
+| `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
+| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK build + Pixel install + live test require separate operator approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

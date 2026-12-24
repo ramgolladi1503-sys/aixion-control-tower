@@ -9,16 +9,11 @@
 
 ## v1.55 Validation Summary
 - **Backend (`UNIT_TESTS_PASS`):** Fixed obsolete assertion in `backend/tests/test_notifications.py:415-420` (missing `"notification_kind": "STATUS_UPDATE"`). Full isolated suite: **`61 passed, 4 skipped in 1.21s`**, **`LEAKED_V155_ROWS_IN_RUNTIME_DB=0`**.
-- **Android (`CODE_TESTED` compile / `NOT_RUN` unit tests):** `:app:compileDebugKotlin` passed on JDK 17. `~/.gradle/caches` is **`0B` (empty)** with `8.6Gi` free disk (`96%` used), blocking `:app:compileDebugUnitTestKotlin`.
-- **Staging (`PASS_VERIFIED`):** Live on PID `98817` (`3s` ready); local/public `/health` `200`, unauth `/approvals` `401`, `3/3` device rows untouched, `0600` backup `PRAGMA integrity_check: ok`.
+- **Android (`PASS_VERIFIED` unit tests):** Option 1 executed `PushDeviceRegistrationRefreshTest` (`5/5` passed, `0` failures, `0` errors, `0` skipped, `EXIT_CODE=0`, `4m 47s`). Disk stayed above `5.0 GiB` floor (`8.59 GiB` → min `6.54 GiB` → `7.56 GiB`; **zero deletions**). No APK built yet.
+- **Staging (`PASS_VERIFIED`):** Live on PID `98817` (`cloudflared` PID `58689` untouched); local/public `/health` `200`, unauth `/approvals` `401`, `0600` backup `PRAGMA integrity_check: ok`.
 - **Backend regressions (`UNIT_TESTS_PASS`):** `61 passed, 4 skipped in 1.55s` in isolated `/tmp/v155_final_val.db`.
-- **Pixel (`NOT_RUN`):** Bounded reversible acceptance plan documented in `P0_M1_V155_FCM_RELIABILITY_REPORT.md`; requires operator approval for APK install and one cellular approval push.
+- **Pixel (`NOT_RUN`):** Requires separate operator approval for staging debug APK build/install and one cellular test approval/notification.
 - **`A3_CLEAN_MAC_PKG=PASS_VERIFIED`** preserved from v1.54.
 
-## Phase A Disk Inventory (STOPPED — Zero Deletions Performed)
-- See `docs/master-blueprint/v1_55/V155_INTERNAL_DISK_INVENTORY.md`.
-- Disk free: `8.6Gi` (`96%` used, 0 APFS snapshots). `~/.gradle/caches` is `0B` (mtime `Dec 25 01:12`). Active wrapper `gradle-8.10.2-bin` (`145M`) intact.
-- Repos reachable: `repo.maven.apache.org` (`200`), `plugins.gradle.org` (`200`), `dl.google.com/dl/android/maven2/` (`404` root index, TLS OK).
-
 ## One Next Operator Action
-Choose **Option 1** (authorize one bounded Gradle restore directly with `8.6Gi` free, floor `5.0Gi`) or **Option 2** (approve removing the 4 clean superseded worktrees `poket-v4-wt`, `poket-ui-v2-wt`, `poket-cm-ui-wt`, `poket-a3-stage2-wt` = `~543 MiB` first, then run the bounded Gradle restore).
+Authorize building the staging debug APK with v1.55 `PushDeviceRegistrationRepository` foreground refresh (and separately installing it on the Pixel 10 Pro Fold for live verification).
