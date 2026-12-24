@@ -314,6 +314,39 @@
     "disk_free_kb": 10514296,
     "production_changes": "NONE"
   },
+  "v155_live_stale_token_cleanup": {
+    "status": "PASS_VERIFIED",
+    "timestamp_window_utc": "2026-12-24T22:23:08Z..2026-12-24T22:23:11Z",
+    "results": [
+      {
+        "target_device_id": "device_2e62f7d9acbb",
+        "correlation_id": "diag_0ed75be8d5e1",
+        "http_status": 200,
+        "provider_status": "FAILED",
+        "error_category": "FCM_TOKEN_UNREGISTERED",
+        "device_invalidated": true,
+        "audit_id": "audit_433d08c2caa5"
+      },
+      {
+        "target_device_id": "device_f8f5907ece46",
+        "correlation_id": "diag_3b9d68164144",
+        "http_status": 200,
+        "provider_status": "FAILED",
+        "error_category": "FCM_TOKEN_UNREGISTERED",
+        "device_invalidated": true,
+        "audit_id": "audit_c4ae17f7ca0f"
+      }
+    ],
+    "device_count_before": 3,
+    "device_count_after": 1,
+    "audit_count_before": 65,
+    "audit_count_after": 67,
+    "notification_count_unchanged": 16,
+    "approval_count_unchanged": 11,
+    "healthy_device_preserved": true,
+    "healthy_device_id": "device_4039c92a884a",
+    "healthy_token_sha12": "feb4bb58160e"
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
@@ -328,7 +361,7 @@
     "V155_PIXEL_DIAGNOSTIC_APK_INSTALL": "PASS_VERIFIED",
     "PIXEL_FOREGROUND_REFRESH": "PASS_VERIFIED",
     "PIXEL_FCM_DELIVERY": "PASS_VERIFIED",
-    "PIXEL_FCM_UNREGISTERED_CLEANUP": "READY_FOR_SEPARATE_TEST_AUTHORIZATION",
+    "PIXEL_FCM_UNREGISTERED_CLEANUP": "PASS_VERIFIED",
     "V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION": "CODE_TESTED",
     "V155_ANDROID_DIAGNOSTIC_HANDLER": "CODE_TESTED",
     "V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY": "PASS_VERIFIED",

@@ -27,7 +27,7 @@
 | `V155_DIAGNOSTIC_APK_BUILD` | **`PASS_VERIFIED`** | Offline Gradle `8.10.2` (`1m 10s`, `12,989,983` B, SHA-256 `38caca2b...`, `5/5` DEX hits) |
 | `V155_PIXEL_DIAGNOSTIC_APK_INSTALL` | **`PASS_VERIFIED`** | `adb install -r` → `Success`; session preserved, `POST_NOTIFICATIONS: granted=true`, `NO_CRASHES_DETECTED` |
 | `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`PASS_VERIFIED`** | Live on PID `11327` (`2026-12-24T22:08:01Z`), `0600` backup `ok`, unauth `POST /notifications/test-push=401`, `0` sends |
-| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`READY_FOR_SEPARATE_TEST_AUTHORIZATION`** | Deployed and ready; awaiting separate approval for one controlled live diagnostic push |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`PASS_VERIFIED`** | Both stale rows (`device_2e62f7d9acbb`, `device_f8f5907ece46`) returned structured `FCM_TOKEN_UNREGISTERED` and auto-purged (`3→1`, `audit_event` `65→67`); healthy `device_4039c92a884a` preserved |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Preserved from v1.54 |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

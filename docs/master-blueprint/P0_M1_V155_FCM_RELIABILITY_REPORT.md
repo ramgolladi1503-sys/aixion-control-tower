@@ -136,6 +136,11 @@
   - Sanitized response: `correlation_id="diag_7d733f6a089d"`, `provider_status="PROVIDER_ACCEPTED"`, `error_category=null`, `device_invalidated=false`, `handset_delivery_confirmed=false`.
   - Passive OS observation (`adb shell dumpsys notification --noredact`): **`NotificationRecord` matched exact `tag=poket_diag_diag_7d733f6a089d`**, `importance=3`, `contentIntent=null` (no approval deep link, no actions), `vis=0`, `android.title="Poket staging diagnostic"`, `android.text="Test notification — no action required"`, `when=1798150878600` (`~2.7s` end-to-end latency over pure LTE).
   - DB pre == post (`INTEGRITY=ok`): `device_registration=3`, `notification=16`, `approval_request=11`, `audit_event=65`, `invalidated=0`. Target `device_4039c92a884a` (`token_sha12=feb4bb58160e`) intact. Disk free `10,514,296 KiB` (`10.03 GiB`).
+- **Live stale-token structured `UNREGISTERED` auto-purge (`PIXEL_FCM_UNREGISTERED_CLEANUP=PASS_VERIFIED` — `2026-12-24T22:23:08Z–22:23:11Z`):**
+  - `device_2e62f7d9acbb` (`diag_0ed75be8d5e1`, `HTTP 200`): `provider_status="FAILED"`, **`error_category="FCM_TOKEN_UNREGISTERED"`**, **`device_invalidated=true`**, audited via `audit_433d08c2caa5` (`actor="system:fcm"`, `source="diagnostic_test_push"`).
+  - `device_f8f5907ece46` (`diag_3b9d68164144`, `HTTP 200`): `provider_status="FAILED"`, **`error_category="FCM_TOKEN_UNREGISTERED"`**, **`device_invalidated=true`**, audited via `audit_c4ae17f7ca0f` (`actor="system:fcm"`, `source="diagnostic_test_push"`).
+  - DB counts: `device_registration`: **`3 → 1`**, `audit_event`: **`65 → 67`** (`+2` invalidation events), `notification`: `16 → 16`, `approval_request`: `11 → 11`.
+  - Healthy device preserved: **`device_4039c92a884a`** (`token_sha12="feb4bb58160e"`) is now the sole active registration on staging.
 
 ## Gate States
 
@@ -158,7 +163,7 @@
 | `V155_DIAGNOSTIC_APK_BUILD` | **`PASS_VERIFIED`** | Offline Gradle `8.10.2` (`1m 10s`, `12,989,983` B, SHA-256 `38caca2b...`, `5/5` DEX hits) |
 | `V155_PIXEL_DIAGNOSTIC_APK_INSTALL` | **`PASS_VERIFIED`** | `adb -s 61191FDCG000KZ install -r` → `Success`; session preserved, `POST_NOTIFICATIONS: granted=true`, no crashes |
 | `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`PASS_VERIFIED`** | Live on PID `11327` (`2026-12-24T22:08:01Z`), staging-only flag enabled, unauth `POST /notifications/test-push=401`, `0` sends |
-| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`READY_FOR_SEPARATE_TEST_AUTHORIZATION`** | Deployed and ready; awaiting separate approval for one controlled live diagnostic push |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`PASS_VERIFIED`** | Both stale rows (`device_2e62f7d9acbb`, `device_f8f5907ece46`) returned structured `FCM_TOKEN_UNREGISTERED` and auto-purged (`3→1`, `audit_event` `65→67`); healthy `device_4039c92a884a` preserved |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |
