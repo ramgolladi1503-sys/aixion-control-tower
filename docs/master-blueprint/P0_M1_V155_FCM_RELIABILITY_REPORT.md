@@ -46,7 +46,11 @@
   - Before: `9,009,984 KiB` (`8.59 GiB`)
   - Minimum during run: `6,860,992 KiB` (`6.54 GiB`)
   - After: `7,928,360 KiB` (`7.56 GiB`) (postflight `7,923,444 KiB`)
-- **APK build:** Not executed under Option 1 authorization.
+- **APK build (`V155_DEBUG_APK_BUILD=BLOCKED` — `2026-12-24T20:27:20Z–20:27:40Z`):**
+  - Command: `JAVA_HOME="$(/usr/libexec/java_home -v 17)" ANDROID_HOME="$HOME/Library/Android/sdk" ./gradlew :app:assembleDebug -PAIXION_API_BASE_URL=https://staging-poket.aixionlab.com/ -PAIXION_FIREBASE_CONFIG_ENABLED=true --no-daemon --console=plain`
+  - Result: **`EXIT_CODE=1`** (`BUILD FAILED in 16s`, `ELAPSED_S=20`, no retry performed).
+  - Exact error: `Failed to create Jar file /Users/madhuram/.gradle/caches/8.10.2/generated-gradle-jars/gradle-api-8.10.2.jar` (atomic rename from `~/.gradle/.tmp/` failed while `~/.gradle/caches` was recreated empty mid-session at `01:57 IST`).
+  - Disk guard: Before `7,927,788 KiB` (`7.56 GiB`) → min `7,893,460 KiB` (`7.53 GiB`) → after `7,924,684 KiB` (`7.56 GiB`, postflight `7,923,796 KiB`). No APK installed; existing prior `app-debug.apk` untouched.
 
 ## Phase C — Backend Regression, Staging Health & Rollback Integrity
 - **Isolated backend suite:** `AIXION_DB_PATH=/tmp/v155_final_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`61 passed, 4 skipped in 1.55s`**.
@@ -81,7 +85,8 @@
 | `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`3` devices) |
 | `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK build + Pixel install + live test require separate operator approval |
+| `V155_DEBUG_APK_BUILD` | **`BLOCKED`** | `EXIT_CODE=1` in `16s` (`gradle-api-8.10.2.jar` rename failure; `~/.gradle/caches` emptied mid-session) |
+| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK build blocked; Pixel install + live test require separate operator approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

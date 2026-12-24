@@ -62,6 +62,22 @@
     "deletions_performed": 0,
     "apk_built": false
   },
+  "v155_debug_apk_build": {
+    "status": "BLOCKED",
+    "start_utc": "2026-12-24T20:27:20Z",
+    "end_utc": "2026-12-24T20:27:40Z",
+    "elapsed_seconds": 20,
+    "gradle_build_time": "16s",
+    "exit_code": 1,
+    "command": "./gradlew :app:assembleDebug -PAIXION_API_BASE_URL=https://staging-poket.aixionlab.com/ -PAIXION_FIREBASE_CONFIG_ENABLED=true --no-daemon --console=plain",
+    "error": "Failed to create Jar file /Users/madhuram/.gradle/caches/8.10.2/generated-gradle-jars/gradle-api-8.10.2.jar (rename from ~/.gradle/.tmp failed)",
+    "disk_before_kb": 7927788,
+    "disk_min_kb": 7893460,
+    "disk_after_kb": 7924684,
+    "disk_postflight_kb": 7923796,
+    "retries_performed": 0,
+    "apk_installed": false
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
@@ -71,6 +87,7 @@
     "ROLLBACK_READY": "PASS_VERIFIED",
     "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
     "ANDROID_FCM_REFRESH_UNIT_TESTS": "PASS_VERIFIED",
+    "V155_DEBUG_APK_BUILD": "BLOCKED",
     "PIXEL_VERIFICATION": "NOT_RUN",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
