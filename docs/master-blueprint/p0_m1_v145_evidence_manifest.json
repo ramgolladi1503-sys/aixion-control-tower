@@ -1,0 +1,79 @@
+{
+  "milestone": "P0-M1-V145",
+  "version": "v1.45",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "738fba77c36ed8b0dd34202fe2b775a40a7aeb1c",
+  "staging_endpoint": "https://staging-poket.aixionlab.com/",
+  "is_24_7_production": false,
+  "failure_injection": {
+    "run_at_utc": "2026-12-24T08:13:55.462459+00:00",
+    "scenarios": {
+      "S1_backend_restart_while_pending": {
+        "status": "PASS",
+        "approval_id": "approval_bdf5e4c30f50",
+        "fingerprint_survived": true,
+        "hb_pre": 200,
+        "hb_post": 200,
+        "decision_http": 200,
+        "consume_http": 200
+      },
+      "S5_replay_conflict_double_consume": {
+        "status": "PASS",
+        "replay_http": 409,
+        "conflict_http": 409,
+        "double_consume_http": 409,
+        "delivery_claim_rows": 1
+      },
+      "S6_post_terminal_heartbeat_rejected": {
+        "status": "PASS",
+        "heartbeat_http": 409,
+        "detail": "Approval invocation is no longer live"
+      },
+      "S2_tunnel_restart_bridge_reconnect": {
+        "status": "PASS",
+        "bridge_state": "CONNECTED",
+        "approval_survived": true,
+        "last_status_code": 200
+      },
+      "S4_mid_session_token_revocation": {
+        "status": "PASS",
+        "revoke_http": 200,
+        "hb_http": 401,
+        "decision_poll_http": 401,
+        "consume_http": 401,
+        "bridge_state": "AUTH_REQUIRED",
+        "retries_after_401": 0
+      },
+      "S3_expired_lease_fail_closed": {
+        "status": "PASS",
+        "approval_id": "approval_ce765e859d61",
+        "approval_status_before": "EXPIRED",
+        "late_approve_http": 409,
+        "detail": "Approval cannot transition from EXPIRED to APPROVED"
+      }
+    }
+  },
+  "tests": {
+    "bridge_pytest": {
+      "passed": 17,
+      "failed": 0
+    },
+    "backend_pytest": {
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE"
+  },
+  "gates": {
+    "WS2_FAILURE_INJECTION": "PASS_VERIFIED",
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "PASS_VERIFIED",
+    "NOTIFICATION_KIND_SEMANTICS": "PASS_TESTED",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  }
+}
