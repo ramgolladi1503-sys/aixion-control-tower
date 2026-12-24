@@ -1,0 +1,40 @@
+{
+  "milestone": "P0-M1-V146",
+  "version": "v1.46",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "20991264a32ab7da043b09cce662ce0b181cca9c",
+  "staging_endpoint": "https://staging-poket.aixionlab.com/",
+  "apk_sha256": "ac24fa4f0f608ce801949d3236ce0bbbad11204026dcaa213a01a82adcbcd6e2",
+  "live_notification_kind_proof": {
+    "approval_id": "approval_dc62ce7353c3",
+    "approval_required_text": "Approval needed. Open the app to review.",
+    "decision_confirmed_text": "Decision recorded. Open the app to view status.",
+    "private_title_leaked": false,
+    "risk_guard_blocked_secret_filename_http": 409
+  },
+  "network_recovery": {
+    "b1_lte_login": "PASS",
+    "b1_wifi_restored": 1
+  },
+  "secret_hygiene": {
+    "tracked_secret_files": 0
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE"
+  },
+  "gates": {
+    "NOTIFICATION_KIND_LIVE_PIXEL": "PASS_VERIFIED",
+    "ANDROID_NETWORK_RECOVERY": "PARTIAL",
+    "ANDROID_REPLAY_RECOVERY": "PASS_VERIFIED",
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "PASS_VERIFIED",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "screenshots": [
+    "docs/evidence/p0-m1-v146/pixel_v146_b1_home_lte.png",
+    "docs/evidence/p0-m1-v146/pixel_v146_b1_home_wifi_recovered.png"
+  ]
+}
