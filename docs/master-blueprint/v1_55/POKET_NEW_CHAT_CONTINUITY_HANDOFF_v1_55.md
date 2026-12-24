@@ -15,5 +15,10 @@
 - **Pixel (`NOT_RUN`):** Bounded reversible acceptance plan documented in `P0_M1_V155_FCM_RELIABILITY_REPORT.md`; requires operator approval for APK install and one cellular approval push.
 - **`A3_CLEAN_MAC_PKG=PASS_VERIFIED`** preserved from v1.54.
 
+## Phase A Disk Inventory (STOPPED — Zero Deletions Performed)
+- See `docs/master-blueprint/v1_55/V155_INTERNAL_DISK_INVENTORY.md`.
+- Disk free: `8.6Gi` (`96%` used, 0 APFS snapshots). `~/.gradle/caches` is `0B` (mtime `Dec 25 01:12`). Active wrapper `gradle-8.10.2-bin` (`145M`) intact.
+- Repos reachable: `repo.maven.apache.org` (`200`), `plugins.gradle.org` (`200`), `dl.google.com/dl/android/maven2/` (`404` root index, TLS OK).
+
 ## One Next Operator Action
-Free disk space on Mac 1 (above `8.6Gi` free) and approve repopulating `~/.gradle/caches` so `PushDeviceRegistrationRefreshTest` and a staging debug APK build can run before scheduling Pixel verification.
+Choose **Option 1** (authorize one bounded Gradle restore directly with `8.6Gi` free, floor `5.0Gi`) or **Option 2** (approve removing the 4 clean superseded worktrees `poket-v4-wt`, `poket-ui-v2-wt`, `poket-cm-ui-wt`, `poket-a3-stage2-wt` = `~543 MiB` first, then run the bounded Gradle restore).
