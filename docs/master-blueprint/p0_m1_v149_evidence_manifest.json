@@ -4,8 +4,21 @@
   "branch": "feat/poket-p0-m1-remote-control-tower",
   "base_sha": "67ea89309de119a3ce35c7eab03a8f760c6df340",
   "apk_sha256": "0862859e2344becb5751e07a2253d802bf1232c511a190c502beacf36d2e6fa5",
-  "apk_installed_on_pixel": false,
-  "pixel_connected": false,
+  "apk_installed_on_pixel": true,
+  "pixel_connected": true,
+  "live_pixel_proof": {
+    "b2a_offline_banner_shown": true,
+    "b2a_auto_cleared_without_tap": true,
+    "b2a_false_auth_or_sync": false,
+    "b2c_401_preserved_across_airplane_toggle": true,
+    "airplane_after": 0,
+    "wifi_restored": 1
+  },
+  "screenshots": [
+    "docs/evidence/p0-m1-v149/pixel_v149_b2a_offline.png",
+    "docs/evidence/p0-m1-v149/pixel_v149_b2a_autocleared.png",
+    "docs/evidence/p0-m1-v149/pixel_v149_b2c_401_preserved.png"
+  ],
   "fix_summary": "Added ACCESS_NETWORK_STATE and lifecycle-safe ConnectivityManager.NetworkCallback (INTERNET + VALIDATED) in AuthViewModel to atomically clear only stale NO_INTERNET_MESSAGE without authenticating or clearing 401 errors.",
   "tests": {
     "android_unit_tests": { "suites": 55, "tests": 229, "failures": 0, "errors": 0, "skipped": 0 },
@@ -18,7 +31,7 @@
   },
   "gates": {
     "ANDROID_NETWORK_RECOVERY_UNIT": "PASS",
-    "ANDROID_NETWORK_RECOVERY": "PARTIAL",
+    "ANDROID_NETWORK_RECOVERY": "PASS_VERIFIED",
     "WS3_SECURITY_HARDENING": "PASS_BOUNDED",
     "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
     "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",

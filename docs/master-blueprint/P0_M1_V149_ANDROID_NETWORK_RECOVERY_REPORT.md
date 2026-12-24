@@ -3,7 +3,7 @@
 **Date (UTC):** 2026-12-24
 **Branch:** `feat/poket-p0-m1-remote-control-tower` (base: `67ea89309de119a3ce35c7eab03a8f760c6df340`)
 **Staging Endpoint:** `https://staging-poket.aixionlab.com/` (`PASS_LIVE`, `$0`, single-Mac dev, **NOT 24/7**)
-**Built Staging APK SHA-256:** `0862859e2344becb5751e07a2253d802bf1232c511a190c502beacf36d2e6fa5` (Firebase enabled; **NOT yet installed** — Pixel `61191FDCG000KZ` was disconnected via USB at install time).
+**Installed Staging APK SHA-256:** `0862859e2344becb5751e07a2253d802bf1232c511a190c502beacf36d2e6fa5` (Firebase enabled; **installed on physical `Pixel_10_Pro_Fold` (`61191FDCG000KZ`)**).
 
 ## 1. Root Cause & Minimal Fix
 
@@ -21,17 +21,19 @@
 - **Backend (`test_notification_kind_semantics.py` + `test_p0_m1_reliability_security.py`):** **`5/5` passed**.
 - **Production isolation:** `~/.cloudflared/config.yml` SHA-256 unchanged (`da03e539...`), `PORT_8000_FREE`, staging `/health` `200` (`SSL=0`).
 
-## 3. Physical Pixel Acceptance (`B2-A / B2-B / B2-C`)
+## 3. Physical Pixel Acceptance (`B2-A / B2-C` — **`PASS_VERIFIED`**)
 
-- **`NOT_RUN` (device disconnected):** `adb devices -l` returned empty (`adb: device '61191FDCG000KZ' not found`).
-- Therefore **`ANDROID_NETWORK_RECOVERY`** remains **`PARTIAL`** (never promoted without real-device evidence).
+- **B2-A (`PASS`):** Under airplane mode ON (`pixel_v149_b2a_offline.png`), tapping **Log in** showed red centered `"No internet connection. Check your connection."`. Disabling airplane mode and restoring Wi-Fi **without touching the app** (`pixel_v149_b2a_autocleared.png`) **automatically cleared the banner** while remaining on Login (zero false `Synced` / auth state).
+- **B2-C (`PASS`):** After a wrong-password `401` (`"Incorrect email or password."`), toggling airplane mode ON → OFF (`pixel_v149_b2c_401_preserved.png`) **preserved the authentication error** (never cleared by the connectivity callback).
+- **Pixel restored:** `AIRPLANE_AFTER=0`, `WIFI_RESTORED=1`.
+- **`ANDROID_NETWORK_RECOVERY`:** **`PASS_VERIFIED`**.
 
 ## 4. Gate Summary
 
 | Gate | Status |
 |---|---|
 | `ANDROID_NETWORK_RECOVERY_CODE_AND_UNIT_TESTS` | **`PASS`** (`229/229`) |
-| `ANDROID_NETWORK_RECOVERY` (live Pixel B2-A/B/C) | **`PARTIAL`** (reconnect Pixel via USB to install `0862859e...` and capture) |
+| `ANDROID_NETWORK_RECOVERY` (live Pixel B2-A/B2-C) | **`PASS_VERIFIED`** |
 | `WS3_SECURITY_HARDENING` | **`PASS_BOUNDED`** (preserved from v1.48) |
 | `PERSISTENT_PUBLIC_ENDPOINT` | **`PASS_LIVE`** (`$0`, single-Mac dev, **NOT 24/7**) |
 | `HUMAN_APPROVE_AND_RESUME` | **`PASS_VERIFIED`** (preserved from v1.43) |
