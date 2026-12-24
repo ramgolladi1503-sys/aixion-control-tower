@@ -88,6 +88,18 @@
   - Post-launch (+2s, **no logout / no login**): **`device_4039c92a884a` `updated=2026-12-24T20:45:32.222835Z` `sha12=feb4bb58160e`** (idempotent single row — `POST_DEVICE_COUNT=3`, no duplicate created).
 - **Not executed (requires separate authorization):** No live approval/push triggered, so the two stale pre-update rows (`device_2e62f7d9acbb`, `device_f8f5907ece46`) remain untouched until the next real authorized push exercises v1.55 structured `UNREGISTERED` auto-purge.
 
+## Controlled Staging FCM Acceptance — Phase 0 Decision Gate (`TEST_PATH_BLOCKED` — `2026-12-24T20:56Z`)
+- **Finding:** Inspected all callers of `create_notification()` / `dispatch_push()` across `backend/app/`.
+  - `backend/app/notifications.py` exposes only `GET /notifications`, `POST /notifications/devices`, `DELETE /notifications/devices/{device_id}`, and `POST /notifications/{notification_id}/read`.
+  - `create_notification()` is called only from `agent_task_notifications.py` (agent/approval events) and `main.py:1126` (demo seeding of fake Tradebot approval/project/test-run rows).
+- **Decision:** Stopped cleanly as **`TEST_PATH_BLOCKED`**. **Zero** pushes sent, **zero** approvals created, **zero** DB rows mutated, **zero** credentials extracted.
+- **Preflight baseline recorded (redacted):**
+  - `PRE_DEVICE_COUNT=3`: `device_2e62f7d9acbb` (`8931daeed965`), `device_4039c92a884a` (`feb4bb58160e`), `device_f8f5907ece46` (`0ce4776619c0`).
+  - `PRE_NOTIFICATION_COUNT=16`, `PRE_AUDIT_COUNT=65`, `PRE_INVALIDATED_AUDIT_COUNT=0`.
+  - Pixel 10 Pro Fold (`61191FDCG000KZ`): `Wi-Fi is disabled`, `POST_NOTIFICATIONS: granted=true`, `lastUpdateTime=2026-12-25 02:15:30`.
+  - Disk free: `7,838,216 KiB` (`7.48 GiB`); `BACKEND_PID=98817`, `CLOUDFLARED_PID=58689`, local/public `/health=200`, unauth `/approvals=401`, `~/.cloudflared/config.yml` SHA-256 unchanged, `PORT_8000_FREE`.
+- **Minimal separate authorization needed:** Either **(a)** authorize one harmless real staging approval/notification through the existing owner-authenticated approval flow (no agent execution) to trigger the real FCM sender, or **(b)** authorize adding a small owner-authenticated staging-only `POST /notifications/test-push` endpoint.
+
 ## Gate States
 
 | Gate | Status | Notes |
@@ -102,7 +114,8 @@
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
 | `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` (`EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, staging URL + debug cert verified) |
 | `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | In-place `adb install -r` on Pixel 10 Pro Fold (pure LTE, no logout) auto-refreshed `device_4039c92a884a` at `2026-12-24T20:45:32.222835Z` |
-| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`NOT_RUN`** | No live push/approval triggered; stale rows will auto-purge on next authorized push |
+| `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent in this run (`TEST_PATH_BLOCKED`) |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | No existing non-approval, non-seed staging test-push route; 0 pushes sent, 0 rows deleted |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

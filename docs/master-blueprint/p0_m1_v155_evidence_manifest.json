@@ -148,6 +148,18 @@
     "device_count_after": 3,
     "live_approval_triggered": false
   },
+  "controlled_fcm_acceptance_phase0": {
+    "status": "TEST_PATH_BLOCKED",
+    "reason": "No existing authorized, harmless, non-approval/non-seed staging notification route calls create_notification()/dispatch_push().",
+    "attempts_sent": 0,
+    "approvals_created": 0,
+    "db_rows_mutated": 0,
+    "pre_device_count": 3,
+    "pre_notification_count": 16,
+    "pre_audit_count": 65,
+    "pre_invalidated_audit_count": 0,
+    "disk_avail_kb": 7838216
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
@@ -159,7 +171,8 @@
     "ANDROID_FCM_REFRESH_UNIT_TESTS": "PASS_VERIFIED",
     "V155_DEBUG_APK_BUILD": "PASS_VERIFIED",
     "PIXEL_FOREGROUND_REFRESH": "PASS_VERIFIED",
-    "PIXEL_FCM_UNREGISTERED_CLEANUP": "NOT_RUN",
+    "PIXEL_FCM_DELIVERY": "NOT_VERIFIED",
+    "PIXEL_FCM_UNREGISTERED_CLEANUP": "TEST_PATH_BLOCKED",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
     "PUBLIC_DISTRIBUTION": "BLOCKED"
