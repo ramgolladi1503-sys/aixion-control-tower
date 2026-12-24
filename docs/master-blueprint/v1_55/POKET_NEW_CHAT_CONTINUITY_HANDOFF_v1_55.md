@@ -9,11 +9,11 @@
 
 ## v1.55 Validation Summary
 - **Backend (`UNIT_TESTS_PASS`):** Fixed obsolete assertion in `backend/tests/test_notifications.py:415-420` (missing `"notification_kind": "STATUS_UPDATE"`). Full isolated suite: **`61 passed, 4 skipped in 1.21s`**, **`LEAKED_V155_ROWS_IN_RUNTIME_DB=0`**.
-- **Android (`PASS_VERIFIED` unit tests / `BLOCKED` APK build):** `PushDeviceRegistrationRefreshTest` passed **`5/5`**. Isolated `GRADLE_USER_HOME=/tmp/poket_v155_gradle_home_20261224T2030Z` (`0700`, `0B` final, left intact) failed (`EXIT_CODE=1`, `20s`, `0` retries) with `SocketTimeoutException` downloading `gradle-8.10.2-bin.zip` from `services.gradle.org`. Disk stayed at `~7.56 GiB`.
+- **Android (`PASS_VERIFIED` unit tests & APK build):** `PushDeviceRegistrationRefreshTest` passed **`5/5`**. Direct cached `Gradle 8.10.2` `:app:assembleDebug` in isolated `/tmp/poket_v155_gradle_home_20261224T2030Z` (`1.0G`, intact, `0` deletions) succeeded (`EXIT_CODE=0`, `5m 54s`, disk min `5.67 GiB`). Fresh APK: `12,986,886` B, SHA-256 **`9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`**, `com.aixion.controltower.debug`, `AIXION_API_BASE_URL=https://staging-poket.aixionlab.com/`, `CN=Android Debug`.
 - **Staging (`PASS_VERIFIED`):** Live on PID `98817` (`cloudflared` PID `58689` untouched); local/public `/health` `200`, unauth `/approvals` `401`, `0600` backup `PRAGMA integrity_check: ok`.
 - **Backend regressions (`UNIT_TESTS_PASS`):** `61 passed, 4 skipped in 1.55s` in isolated `/tmp/v155_final_val.db`.
-- **Pixel (`NOT_RUN`):** Blocked behind APK build + separate operator approvals.
+- **Pixel (`NOT_RUN`):** Awaiting separate explicit operator approval to install the APK on Pixel 10 Pro Fold and run a controlled cellular LTE FCM verification.
 - **`A3_CLEAN_MAC_PKG=PASS_VERIFIED`** preserved from v1.54.
 
 ## One Next Operator Action
-Authorize running `:app:assembleDebug` **once** by invoking the already-cached `~/.gradle/wrapper/dists/gradle-8.10.2-bin/*/gradle-8.10.2/bin/gradle` directly with `GRADLE_USER_HOME=/tmp/poket_v155_gradle_home_20261224T2030Z` (skips the wrapper download completely, guarded by the `5.0 GiB` disk floor).
+Authorize installing `/Users/madhuram/AixionLab/poket-p0-m1-wt/mobile/android/app/build/outputs/apk/debug/app-debug.apk` (SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`) on the Pixel 10 Pro Fold and running one controlled cellular LTE FCM verification (without logout).

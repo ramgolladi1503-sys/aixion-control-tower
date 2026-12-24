@@ -57,6 +57,17 @@
   - Exact error: `Downloading https://services.gradle.org/distributions/gradle-8.10.2-bin.zip failed: timeout (10000ms)` (`SocketTimeoutException: Connect timed out`).
   - Disk guard: Before `7,925,344 KiB` (`7.56 GiB`) → min `7,925,076 KiB` → after `7,926,404 KiB` (postflight `7,925,820 KiB`).
   - Note: `~/.gradle/wrapper/dists/gradle-8.10.2-bin` (`145M`) is already cached locally; invoking that cached `gradle` binary directly with `GRADLE_USER_HOME=/tmp/poket_v155_gradle_home_20261224T2030Z` avoids the wrapper download.
+- **Direct cached Gradle 8.10.2 APK build (`V155_DEBUG_APK_BUILD=PASS_VERIFIED` — `2026-12-24T20:37:29Z–20:43:29Z`):**
+  - Executable: `/Users/madhuram/.gradle/wrapper/dists/gradle-8.10.2-bin/a04bxjujx95o3nb99gddekhwo/gradle-8.10.2/bin/gradle` (`Gradle 8.10.2`, JVM `17.0.19`)
+  - Isolated `GRADLE_USER_HOME`: `/tmp/poket_v155_gradle_home_20261224T2030Z` (`0700`, final size `1.0G`, left intact, **0 deletions**)
+  - Command: `"$GRADLE_BIN" :app:assembleDebug -PAIXION_API_BASE_URL=https://staging-poket.aixionlab.com/ -PAIXION_FIREBASE_CONFIG_ENABLED=true --no-daemon --console=plain`
+  - Result: **`EXIT_CODE=0`**, `BUILD SUCCESSFUL in 5m 54s` (`ELAPSED_S=360`, `39 actionable tasks: 13 executed, 26 up-to-date`).
+  - Freshness: `PRE_EPOCH=1798109386` (prior v1.49 APK) → **`POST_EPOCH=1798145003`** (`2026-12-25T02:13:23 IST`).
+  - Artifact: `/Users/madhuram/AixionLab/poket-p0-m1-wt/mobile/android/app/build/outputs/apk/debug/app-debug.apk` (`12,986,886` bytes, SHA-256 **`9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`**).
+  - `aapt` badging: `package='com.aixion.controltower.debug'`, `versionCode='1'`, `versionName='0.1.0'`, `sdkVersion:'26'`, `targetSdkVersion:'35'`, `application-debuggable`.
+  - `apksigner`: `Verifies`, `CN=Android Debug`, cert SHA-256 `8c8897c9667834e4a0699c633bff52eb8c524db9e68d6f3d943c2f9b4c00ade7`.
+  - `BuildConfig`: `DEBUG=true`, `APPLICATION_ID="com.aixion.controltower.debug"`, `AIXION_API_BASE_URL="https://staging-poket.aixionlab.com/"`, `processDebugGoogleServices` `UP-TO-DATE`.
+  - Disk guard (`5.0 GiB` floor, not triggered): Before `7,914,216 KiB` (`7.55 GiB`) → min `5,950,156 KiB` (`5.67 GiB`) → after `5,950,156 KiB` (`5.67 GiB`, postflight `5,919,764 KiB` / `5.65 GiB`). Not installed on Pixel.
 
 ## Phase C — Backend Regression, Staging Health & Rollback Integrity
 - **Isolated backend suite:** `AIXION_DB_PATH=/tmp/v155_final_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`61 passed, 4 skipped in 1.55s`**.
@@ -91,8 +102,8 @@
 | `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`3` devices) |
 | `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
-| `V155_DEBUG_APK_BUILD` | **`BLOCKED`** | `EXIT_CODE=1` in `16s` (`gradle-api-8.10.2.jar` rename failure; `~/.gradle/caches` emptied mid-session) |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK build blocked; Pixel install + live test require separate operator approval |
+| `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` (`EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, staging URL + debug cert verified) |
+| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK built locally; Pixel install + cellular LTE test require separate operator approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |
