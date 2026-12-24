@@ -122,6 +122,13 @@
   - Command: `adb -s 61191FDCG000KZ install -r mobile/android/app/build/outputs/apk/debug/app-debug.apk` (SHA-256 `38caca2b93422e30fdd26a7d4014799b2735fb97244ec022e69b943e1813cd23`, signer `CN=Android Debug` / `8c8897c9...`) → **`Success`**.
   - Post-install: `lastUpdateTime=2026-12-25 03:27:10`, `POST_NOTIFICATIONS: granted=true`, `MainActivity` launched cleanly, **`HAS_LOGIN_SCREEN=False, HAS_AUTH_SHELL=True`** (session preserved), **`NO_CRASHES_DETECTED`**.
   - Disk: `10,720,736 KiB` (`10.22 GiB`) → `10,695,876 KiB` (`10.20 GiB`). `LIVE_FCM_SENDS=0`, `STAGING_RESTART=NOT_RUN`, `PRODUCTION_CHANGES=NONE`.
+- **Option B staging-only deployment (`V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY=PASS_VERIFIED` — `2026-12-24T22:08:01Z`):**
+  - Durable backup (`0600`, online SQLite API, `PRAGMA integrity_check=ok`): `/Users/madhuram/.poket-staging/backups/poket_staging.pre_option_b_20261224T220801Z.db` (`212,992` bytes, SHA-256 `bd1d6121472c3a5a7756a1f41dc1cc9c1cd1e440053585cb30b0b1ba454d0e42`) + `run-staging-backend.sh.pre_option_b_20261224T220801Z`.
+  - Flag scope: Added only `export POKET_STAGING_DIAGNOSTIC_PUSH_ENABLED=true` to `~/.poket-staging/run-staging-backend.sh` (`0700`, staging-only).
+  - Controlled restart: `PRE_PID=98817` → **`POST_PID=11327`** (ready in `3s`, single listener `127.0.0.1:18088`, `CLOUDFLARED_PID=58689` untouched).
+  - No-send validation: `LOCAL_HEALTH=200`, `PUBLIC_HEALTH=200`, `LOCAL_UNAUTH_APPROVALS=401`, `PUBLIC_UNAUTH_APPROVALS=401`, `LOCAL_UNAUTH_TEST_PUSH=401`, `PUBLIC_UNAUTH_TEST_PUSH=401`, `backend.err.log` empty.
+  - DB counts unchanged (`INTEGRITY=ok`): `device_registration=3`, `notification=16`, `approval_request=11`, `audit_event=65`, `invalidated=0`.
+  - `LIVE_FCM_SENDS=0`, `PIXEL_ACTIONS=0`, `PRODUCTION_CHANGES=NONE`, disk free `11,130,452 KiB` (`10.61 GiB`).
 
 ## Gate States
 
@@ -143,7 +150,8 @@
 | `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed |
 | `V155_DIAGNOSTIC_APK_BUILD` | **`PASS_VERIFIED`** | Offline Gradle `8.10.2` (`1m 10s`, `12,989,983` B, SHA-256 `38caca2b...`, `5/5` DEX hits) |
 | `V155_PIXEL_DIAGNOSTIC_APK_INSTALL` | **`PASS_VERIFIED`** | `adb -s 61191FDCG000KZ install -r` → `Success`; session preserved, `POST_NOTIFICATIONS: granted=true`, no crashes |
-| `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`NOT_RUN`** | Requires separate staging deploy/restart approval |
+| `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`PASS_VERIFIED`** | Live on PID `11327` (`2026-12-24T22:08:01Z`), staging-only flag enabled, unauth `POST /notifications/test-push=401`, `0` sends |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`READY_FOR_SEPARATE_TEST_AUTHORIZATION`** | Deployed and ready; awaiting separate approval for one controlled live diagnostic push |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

@@ -4,7 +4,7 @@
 - **Repository:** `ramgolladi1503-sys/aixion-control-tower` (private, `$0` spend)
 - **Active Branch:** `feat/poket-p0-m1-remote-control-tower`
 - **Worktree:** `/Users/madhuram/AixionLab/poket-p0-m1-wt`
-- **Staging:** `https://staging-poket.aixionlab.com/` (`127.0.0.1:18088`, LaunchAgent PID **`98817`**, restarted `2026-12-24T20:00:27Z` with v1.55; `cloudflared` PID `58689` untouched)
+- **Staging:** `https://staging-poket.aixionlab.com/` (`127.0.0.1:18088`, LaunchAgent PID **`11327`**, restarted `2026-12-24T22:08:01Z` with Option B `POKET_STAGING_DIAGNOSTIC_PUSH_ENABLED=true` staging-only; `cloudflared` PID `58689` untouched)
 - **Protected Production (untouched):** `aixioncontroltower.aixionlab.com`, port `8000` (`PORT_8000_FREE`), `~/.cloudflared/config.yml` SHA-256 `da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`.
 
 ## v1.55 Validation Summary
@@ -14,9 +14,9 @@
 - **Backend regressions (`UNIT_TESTS_PASS`):** `61 passed, 4 skipped in 1.55s` in isolated `/tmp/v155_final_val.db`.
 - **Pixel diagnostic APK install (`V155_PIXEL_DIAGNOSTIC_APK_INSTALL=PASS_VERIFIED`):** Installed `app-debug.apk` (SHA-256 `38caca2b...`, signer `8c8897c9...`) in-place via `adb -s 61191FDCG000KZ install -r` → `Success` (`lastUpdateTime=2026-12-25 03:27:10`, `POST_NOTIFICATIONS: granted=true`, `Wi-Fi is disabled`, `HAS_LOGIN_SCREEN=False`, `HAS_AUTH_SHELL=True`, `NO_CRASHES_DETECTED`). `LIVE_FCM_SENDS=0`, `STAGING_RESTART=NOT_RUN`, `PRODUCTION_CHANGES=NONE`.
 - **Diagnostic APK build (`V155_DIAGNOSTIC_APK_BUILD=PASS_VERIFIED`):** Offline direct Gradle `8.10.2`, `12,989,983` B, `5/5` DEX hits.
-- **Option B diagnostic endpoint (`V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION=CODE_TESTED` / `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY=NOT_RUN`):** `67 passed, 4 skipped`.
-- **Pixel (`PIXEL_FOREGROUND_REFRESH=PASS_VERIFIED` / `PIXEL_FCM_DELIVERY=NOT_VERIFIED` / `PIXEL_FCM_UNREGISTERED_CLEANUP=TEST_PATH_BLOCKED`).**
+- **Option B staging deploy (`V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY=PASS_VERIFIED`):** Live on PID `11327` (`3s` ready), `0600` backup `bd1d6121...` (`integrity=ok`), local/public `/health=200`, unauth `/approvals=401`, unauth `POST /notifications/test-push=401`, DB counts unchanged (`3/16/11/65/0`), `LIVE_FCM_SENDS=0`, `PIXEL_ACTIONS=0`, `PRODUCTION_CHANGES=NONE`.
+- **Pixel (`PIXEL_FOREGROUND_REFRESH=PASS_VERIFIED` / `PIXEL_FCM_DELIVERY=NOT_VERIFIED` / `PIXEL_FCM_UNREGISTERED_CLEANUP=READY_FOR_SEPARATE_TEST_AUTHORIZATION`).**
 - **`A3_CLEAN_MAC_PKG=PASS_VERIFIED`** preserved from v1.54.
 
 ## One Next Operator Action
-Separately approve deploying Option B to staging (`com.aixion.poket-staging-backend` restart with `POKET_STAGING_DIAGNOSTIC_PUSH_ENABLED=true` on staging only), then approve one controlled live diagnostic push per target device.
+Separately authorize **one controlled live diagnostic FCM send per target device** (`POST /notifications/test-push` against `device_4039c92a884a` for Pixel LTE receipt + `device_2e62f7d9acbb` & `device_f8f5907ece46` to observe structured `UNREGISTERED` auto-purge).
