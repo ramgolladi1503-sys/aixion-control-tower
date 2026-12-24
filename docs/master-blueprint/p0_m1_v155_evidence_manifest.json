@@ -40,12 +40,33 @@
       {"id": "device_f8f5907ece46", "updated_at": "2026-12-24T08:00:06.336548Z", "token_sha12": "0ce4776619c0"}
     ]
   },
+  "staging_rollout": {
+    "status": "PASS_VERIFIED",
+    "launchagent": "com.aixion.poket-staging-backend",
+    "restart_utc": "2026-12-24T20:00:27Z",
+    "pre_pid": 59187,
+    "post_pid": 98817,
+    "ready_after_seconds": 3,
+    "cloudflared_pid_unchanged": 58689,
+    "local_health_http": 200,
+    "public_health_http": 200,
+    "local_unauth_approvals_http": 401,
+    "public_unauth_approvals_http": 401,
+    "rollback_backup": "~/.poket-staging/backups/poket_staging.pre_v155_20261224T200019Z.db",
+    "rollback_backup_bytes": 212992,
+    "device_registrations_unchanged_count": 3,
+    "approvals_or_pushes_triggered": 0
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
     "ANDROID_FCM_REFRESH_UNIT_TESTS": "NOT_RUN",
-    "STAGING_ROLLOUT": "STAGING_NOT_DEPLOYED",
-    "PIXEL_VERIFICATION": "PIXEL_NOT_VERIFIED",
+    "STAGING_ROLLOUT": "PASS_VERIFIED",
+    "STAGING_HEALTH": "PASS_VERIFIED",
+    "STAGING_AUTH_NEGATIVE": "PASS_VERIFIED",
+    "PRODUCTION_ISOLATION": "PASS_VERIFIED",
+    "ROLLBACK_READY": "PASS_VERIFIED",
+    "PIXEL_VERIFICATION": "NOT_RUN",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
     "PUBLIC_DISTRIBUTION": "BLOCKED"

@@ -49,6 +49,15 @@
 5. **Stale-token cleanup check (next separately authorized approval only):** Confirm `notification.device_token_invalidated` audit events only for tokens Firebase explicitly returns `UNREGISTERED` for, and healthy `device_4039c92a884a` remains active.
 6. **Rollback criteria:** Any `/health` != `200`, unexpected `5xx` in staging logs, or purge of healthy `device_4039c92a884a`.
 
+### Staging Rollout Execution (`PASS_VERIFIED` — `2026-12-24T20:00:27Z`)
+- **Rollback backup (`0600`):** `/Users/madhuram/.poket-staging/backups/poket_staging.pre_v155_20261224T200019Z.db` (`212,992` bytes).
+- **Code loaded:** Confirmed `_classify_fcm_error_response()` (line 339) and `_is_expired_actionable_approval()` (line 617) in `/Users/madhuram/AixionLab/poket-p0-m1-wt/backend/app/notifications.py` (`cwd` of LaunchAgent PID).
+- **Restart:** `launchctl kickstart -k gui/$(id -u)/com.aixion.poket-staging-backend` (`PRE_PID=59187` → `POST_PID=98817`, `READY_AFTER_SECONDS=3`, single listener on `127.0.0.1:18088`).
+- **`cloudflared` untouched:** `CLOUDFLARED_PID=58689` before and after.
+- **Smoke checks:** `LOCAL_HEALTH=200`, `PUBLIC_HEALTH=200`, `LOCAL_UNAUTH_APPROVALS=401`, `PUBLIC_UNAUTH_APPROVALS=401`, `backend.err.log` empty.
+- **Device registrations unchanged (`3/3`):** `device_2e62f7d9acbb` (`8931daeed965`), `device_4039c92a884a` (`feb4bb58160e`), `device_f8f5907ece46` (`0ce4776619c0`). Zero approvals/pushes triggered.
+- **Production isolation:** `~/.cloudflared/config.yml` SHA-256 unchanged (`da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`), `PORT_8000_FREE`.
+
 ## Gate States
 
 | Gate | Status | Notes |
@@ -56,8 +65,11 @@
 | `BACKEND_FCM_RELIABILITY` | **`UNIT_TESTS_PASS`** | `61 passed, 4 skipped in 1.21s` (isolated DB, 0 leaked rows) |
 | `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`NOT_RUN`** | Missing local Gradle cache entries; `8.6Gi` free disk |
-| `STAGING_ROLLOUT` | **`STAGING_NOT_DEPLOYED`** | Awaiting operator approval to restart PID `59187` |
-| `PIXEL_VERIFICATION` | **`PIXEL_NOT_VERIFIED`** | Awaiting Gradle repair + APK build + operator approval |
+| `STAGING_ROLLOUT` | **`PASS_VERIFIED`** | Restarted `PRE_PID=59187` → `POST_PID=98817` (`2026-12-24T20:00:27Z`); ready in `3s` |
+| `STAGING_HEALTH` | **`PASS_VERIFIED`** | Local & public `/health` → `200` |
+| `STAGING_AUTH_NEGATIVE` | **`PASS_VERIFIED`** | Local & public unauth `/approvals` → `401` |
+| `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` DB backup + `git checkout 0cc058a -- backend/app/notifications.py` |
+| `PIXEL_VERIFICATION` | **`NOT_RUN`** | Deferred until Gradle repair + APK build + operator approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |
