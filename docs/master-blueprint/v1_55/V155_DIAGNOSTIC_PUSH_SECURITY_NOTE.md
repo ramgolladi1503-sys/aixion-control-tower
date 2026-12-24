@@ -19,7 +19,7 @@
 - `body`: `"Test notification — no action required"`
 - `data`: `notification_id`, `entity_type: "diagnostic_test"`, `entity_id`, `notification_kind: "DIAGNOSTIC_TEST"`
 - **Side effects:** Zero approval, agent task, lease, or notification DB rows created.
-- **Android compatibility note:** Release-one `ControlTowerMessagingService.kt` routes only `entity_type == "approval_request"`, so it safely ignores `entity_type == "diagnostic_test"` (no approval deep link or action buttons). Handset-visible banner display for `DIAGNOSTIC_TEST` would require a separate Android opt-in change; **even without a banner, deploying this route lets staging safely exercise FCM v1 `UNREGISTERED` auto-purge.**
+- **Android compatibility (updated):** Added `DiagnosticNotificationClassifier.kt` and wired it into `ControlTowerMessagingService.kt` (`V155_ANDROID_DIAGNOSTIC_HANDLER=CODE_TESTED`, `4/4` `DiagnosticNotificationClassifierTest` + `4/4` `ApprovalNotificationPreviewTest` passed). Exact match `entity_type == "diagnostic_test"` AND `notification_kind == "DIAGNOSTIC_TEST"` with valid `diag_*` correlation ID posts a fixed non-actionable notification on separate channel `aixion_staging_diagnostic` (`IMPORTANCE_DEFAULT`, tag `poket_diag_<correlation_id>`, **no `contentIntent` approval deep link, no action buttons**, respects `POST_NOTIFICATIONS`). Approval flow routing is unchanged. Note: handset-visible display requires rebuilding & installing a new debug APK (not yet authorized).
 
 ## Token Invalidation Safety
 - Reuses `_send_fcm_to_token()` and `_classify_fcm_error_response()`.

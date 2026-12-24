@@ -106,6 +106,11 @@
 - Isolated tests (`backend/tests/test_v155_diagnostic_push.py` + regressions): `AIXION_DB_PATH=/tmp/v155_diag_test.db pytest tests/test_v155_diagnostic_push.py tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`67 passed, 4 skipped in 1.34s`**.
 - **NOT deployed / NOT restarted / ZERO live FCM sends.** Staging remains PID `98817` (`DEVICES=3`, `NOTIFS=16`, `AUDITS=65` unchanged).
 
+## Android Diagnostic Notification Handler (`V155_ANDROID_DIAGNOSTIC_HANDLER=CODE_TESTED`)
+- Added `DiagnosticNotificationClassifier.kt` + wired `ControlTowerMessagingService.kt` to display exact `entity_type == "diagnostic_test"` AND `notification_kind == "DIAGNOSTIC_TEST"` (with valid `diag_*` correlation ID) on separate channel `aixion_staging_diagnostic` (fixed title/body, no approval deep link or action buttons, respects `POST_NOTIFICATIONS`). Existing approval routing unchanged.
+- Targeted unit tests (`DiagnosticNotificationClassifierTest` + `ApprovalNotificationPreviewTest` via direct cached Gradle `8.10.2`, no APK build): **`8 tests, 8 passed, 0 failures, 0 errors, 0 skipped`** (`BUILD SUCCESSFUL in 1m 36s`, `EXIT_CODE=0`, disk min `5,621,496 KiB` / `5.36 GiB`).
+- Not yet built into an APK or installed on Pixel; data-only background behavior requires live device verification after separate build/install approvals.
+
 ## Gate States
 
 | Gate | Status | Notes |
@@ -123,6 +128,7 @@
 | `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent (`TEST_PATH_BLOCKED`) |
 | `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | Option B endpoint implemented, **not deployed** yet; 0 live sends, 0 deletions |
 | `V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION` | **`CODE_TESTED`** | `POST /notifications/test-push` disabled by default; `67 passed, 4 skipped` |
+| `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed (no APK build/install) |
 | `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`NOT_RUN`** | Requires separate staging deploy/restart approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |

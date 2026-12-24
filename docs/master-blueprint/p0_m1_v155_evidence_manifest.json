@@ -175,6 +175,27 @@
     "live_fcm_sends": 0,
     "approvals_created": 0
   },
+  "android_diagnostic_handler": {
+    "status": "CODE_TESTED",
+    "files": [
+      "mobile/android/app/src/main/java/com/aixion/controltower/notifications/DiagnosticNotificationClassifier.kt",
+      "mobile/android/app/src/main/java/com/aixion/controltower/notifications/ControlTowerMessagingService.kt",
+      "mobile/android/app/src/test/java/com/aixion/controltower/notifications/DiagnosticNotificationClassifierTest.kt"
+    ],
+    "tests_command": "$GRADLE_BIN :app:testDebugUnitTest --tests 'com.aixion.controltower.notifications.DiagnosticNotificationClassifierTest' --tests 'com.aixion.controltower.notifications.ApprovalNotificationPreviewTest' --no-daemon --console=plain",
+    "exit_code": 0,
+    "gradle_build_time": "1m 36s",
+    "tests": 8,
+    "passed": 8,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "disk_before_kb": 6692672,
+    "disk_min_kb": 5621496,
+    "disk_after_kb": 5621496,
+    "apk_built": false,
+    "apk_installed": false
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
@@ -189,6 +210,7 @@
     "PIXEL_FCM_DELIVERY": "NOT_VERIFIED",
     "PIXEL_FCM_UNREGISTERED_CLEANUP": "TEST_PATH_BLOCKED",
     "V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION": "CODE_TESTED",
+    "V155_ANDROID_DIAGNOSTIC_HANDLER": "CODE_TESTED",
     "V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY": "NOT_RUN",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",

@@ -23,6 +23,7 @@
 | `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent (`TEST_PATH_BLOCKED`) |
 | `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | Option B endpoint implemented, **not deployed** yet; 0 live sends, 0 deletions |
 | `V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION` | **`CODE_TESTED`** | Disabled-by-default `POST /notifications/test-push`; `67 passed, 4 skipped in 1.34s` |
+| `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed (`1m 36s`, no APK build/install) |
 | `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`NOT_RUN`** | Requires separate staging deploy/restart approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Preserved from v1.54 |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |

@@ -1,11 +1,16 @@
 package com.aixion.controltower.notifications
 
+import android.Manifest
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.aixion.controltower.MainActivity
 import com.aixion.controltower.R
 import com.aixion.controltower.core.auth.SecureStringPreferences
@@ -40,6 +45,39 @@ class ControlTowerMessagingService : FirebaseMessagingService() {
         // into Android logcat, where routine diagnostics can expose private work.
         Log.i(TAG, "Push received")
 
+        val notificationKind = message.data["notification_kind"]
+        // Handle explicit non-actionable staging diagnostic pushes before approval routing.
+        if (entityType == DiagnosticNotificationClassifier.ENTITY_TYPE ||
+            notificationKind == DiagnosticNotificationClassifier.NOTIFICATION_KIND
+        ) {
+            val hasPermission = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            when (
+                val decision = DiagnosticNotificationClassifier.classify(
+                    entityType = entityType,
+                    notificationKind = notificationKind,
+                    entityId = entityId,
+                    notificationId = notificationId,
+                    hasNotificationPermission = hasPermission
+                )
+            ) {
+                is DiagnosticDisplayDecision.Show -> {
+                    Log.i(TAG, "Diagnostic push accepted for display")
+                    showDiagnosticNotification(decision)
+                }
+                DiagnosticDisplayDecision.PermissionDenied -> {
+                    Log.i(TAG, "Diagnostic push ignored (permission not granted)")
+                }
+                DiagnosticDisplayDecision.Ignored -> {
+                    Log.i(TAG, "Malformed or mismatched diagnostic push ignored")
+                }
+            }
+            return
+        }
+
         val approvalLink = NotificationDeepLink.fromPayload(
             entityType = entityType,
             entityId = entityId,
@@ -50,7 +88,6 @@ class ControlTowerMessagingService : FirebaseMessagingService() {
             return
         }
         val approvedLink = approvalLink as NotificationDeepLink.ApprovalRequest
-        val notificationKind = message.data["notification_kind"]
         // Push copy can include private project/task text. The preview policy is
         // intentionally generic while the detail remains available after unlock.
         val preview = ApprovalNotificationPreview.fromUntrustedPush(
@@ -66,6 +103,33 @@ class ControlTowerMessagingService : FirebaseMessagingService() {
             entityId = approvedLink.entityId,
             notificationId = approvedLink.notificationId
         )
+    }
+
+    private fun showDiagnosticNotification(decision: DiagnosticDisplayDecision.Show) {
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            manager.getNotificationChannel(decision.channelId) == null
+        ) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    decision.channelId,
+                    DiagnosticNotificationClassifier.CHANNEL_NAME,
+                    NotificationManager.IMPORTANCE_DEFAULT
+                ).apply {
+                    description = "Non-actionable staging diagnostic notifications."
+                }
+            )
+        }
+        val notification = NotificationCompat.Builder(this, decision.channelId)
+            .setSmallIcon(R.drawable.ic_stat_aixion)
+            .setContentTitle(decision.title)
+            .setContentText(decision.body)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .build()
+        manager.notify(decision.notificationTag, decision.notificationTag.hashCode(), notification)
     }
 
     private fun showNotification(
