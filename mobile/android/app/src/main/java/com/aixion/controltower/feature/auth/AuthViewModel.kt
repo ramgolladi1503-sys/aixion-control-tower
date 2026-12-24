@@ -1,6 +1,11 @@
 package com.aixion.controltower.feature.auth
 
 import android.app.Application
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.aixion.controltower.core.api.ApiClient
@@ -9,6 +14,7 @@ import com.aixion.controltower.data.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class AuthUiState(
@@ -37,8 +43,47 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableStateFlow(AuthUiState())
     val state: StateFlow<AuthUiState> = _state.asStateFlow()
 
+    private val connectivityManager: ConnectivityManager? =
+        application.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+    private var networkCallbackRegistered = false
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            val validated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+            if (validated) {
+                onValidatedConnectivityAvailable()
+            }
+        }
+    }
+
     init {
+        registerConnectivityCallback()
         refreshSession()
+    }
+
+    internal fun onValidatedConnectivityAvailable() {
+        _state.update(::clearStaleOfflineMessageOnNetworkRestored)
+    }
+
+    private fun registerConnectivityCallback() {
+        val manager = connectivityManager ?: return
+        if (networkCallbackRegistered) return
+        runCatching {
+            val request = NetworkRequest.Builder()
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                .addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+                .build()
+            manager.registerNetworkCallback(request, networkCallback)
+            networkCallbackRegistered = true
+        }
+    }
+
+    override fun onCleared() {
+        if (networkCallbackRegistered) {
+            runCatching { connectivityManager?.unregisterNetworkCallback(networkCallback) }
+            networkCallbackRegistered = false
+        }
+        super.onCleared()
     }
 
     fun updateEmail(value: String) {
@@ -294,5 +339,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.registerPushDeviceIfAllowed()
         }
+    }
+}
+
+internal fun clearStaleOfflineMessageOnNetworkRestored(current: AuthUiState): AuthUiState {
+    return if (!current.authenticated && current.message == AuthFailure.NO_INTERNET_MESSAGE) {
+        current.copy(message = null)
+    } else {
+        current
     }
 }
