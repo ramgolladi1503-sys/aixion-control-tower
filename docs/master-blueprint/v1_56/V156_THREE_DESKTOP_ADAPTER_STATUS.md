@@ -28,7 +28,7 @@
 - **Official Mechanism Distinction:**
   - **Claude Code agentic loops (CLI / IDE / Code tab):** Documented `PreToolUse` / `PermissionRequest` hooks in `.claude/settings.json` (`type: "command"` or HTTP; MCP tools named `mcp__<server>__<action>`).
   - **Classic Claude Desktop chat / MCP approvals:** Configured via `claude_desktop_config.json`; **not** documented to invoke `.claude/settings.json` hooks.
-- **Current Poket Gap:** No Claude approval hook adapter exists yet (only read-only `integrations/claude/review_diff.py`). Both `~/.claude` and `~/Library/Application Support/Claude` are now protected by `bridge/poket_bridge.py` and `bridge/desktop_operator.py`.
+- **Current Poket Adapter (Option A implemented locally):** `integrations/claude/aixion_claude_hook.py` + `integrations/claude/hooks.example.json` + `integrations/claude/test_claude_hook.py` (`UNIT_TESTS_PASS`, `23 passed` alongside HTTP/operator suites). Enforces `0600` config, pinned `ScopeContract`, secret rejection, one-time `/consume`, and fail-closed no-retry on ambiguous POST. **Zero global `~/.claude/settings.json` edits; no live GUI test run yet (`CODE_PRESENT_GUI_NOT_VERIFIED`).** Both `~/.claude` and `~/Library/Application Support/Claude` are protected by `bridge/poket_bridge.py` and `bridge/desktop_operator.py`.
 - **Target Approve / Deny Workflows (Pending Adapter + Authorization):**
   - Approve: disposable workspace `PreToolUse` / `PermissionRequest` write → Pixel Approve → exact session creates marker.
   - Deny: same → Pixel Deny → marker absent.

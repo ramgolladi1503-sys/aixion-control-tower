@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|Bash|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /ABSOLUTE/PATH/TO/aixion-control-tower/integrations/claude/aixion_claude_hook.py --config /ABSOLUTE/PATH/TO/PROTECTED/claude-workspace.json",
+            "timeout": 960
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 /ABSOLUTE/PATH/TO/aixion-control-tower/integrations/claude/aixion_claude_hook.py --config /ABSOLUTE/PATH/TO/PROTECTED/claude-workspace.json",
+            "timeout": 960
+          }
+        ]
+      }
+    ]
+  }
+}
