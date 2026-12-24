@@ -42,7 +42,16 @@ except ImportError:  # pragma: no cover - direct script execution fallback
         validate_endpoint_url,
     )
 
-BRIDGE_VERSION = "0.1.0-dev-unsigned"
+def _resolve_bridge_version() -> str:
+    version_file = Path(__file__).resolve().parent / "VERSION"
+    if version_file.is_file():
+        value = version_file.read_text(encoding="utf-8").strip()
+        if value:
+            return value
+    return "0.2.0-dev-unsigned-arm64"
+
+
+BRIDGE_VERSION = _resolve_bridge_version()
 BUILD_CHANNEL = "dev-unsigned"
 DEV_BUILD_NOTICE = "UNSIGNED DEVELOPMENT BUILD — NOT FOR PRODUCTION"
 

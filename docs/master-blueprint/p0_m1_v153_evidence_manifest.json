@@ -1,0 +1,42 @@
+{
+  "milestone": "P0-M1-V153",
+  "version": "v1.53",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "601899ac2f795f2d80a503068b20ced035ed6eaa",
+  "mac2": {
+    "hostname": "Madhuris-MacBook-Air.local",
+    "arch": "arm64",
+    "macos": "27.0.1 (26A434)",
+    "official_source": "https://antigravity.google/cli/install.sh",
+    "agy_path": "/Users/madhu/.local/bin/agy",
+    "agy_version": "1.6.4",
+    "agy_sha256": "13582618a5470511c1fdecfb77f725757076785defb807e6803a06413e43f926",
+    "agy_team_id": "EQHXZ8M8AV",
+    "agy_authority": "Developer ID Application: Google LLC (EQHXZ8M8AV)",
+    "codesign_strict": "OK",
+    "matches_mac1_sha256": true,
+    "disposable_workspace": "/tmp/poket_v153_mac2_ws",
+    "hooks_installed": false,
+    "global_configs_untouched": true,
+    "gatekeeper": "assessments enabled"
+  },
+  "mac1_fix": {
+    "file": "bridge/poket_bridge.py",
+    "change": "Resolve BRIDGE_VERSION from adjacent VERSION file with default 0.2.0-dev-unsigned-arm64",
+    "bridge_pytest": { "passed": 18, "failed": 0 }
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000": "FREE"
+  },
+  "gates": {
+    "MAC2_OFFICIAL_AGENT_PROVENANCE": "PASS_VERIFIED",
+    "MAC2_AGENT_INSTALL": "PASS_VERIFIED",
+    "MAC2_AGENT_DETECTION": "PASS_VERIFIED",
+    "MAC2_DISPOSABLE_WORKSPACE": "PASS_VERIFIED",
+    "MAC2_GENUINE_AGENT_APPROVAL_AND_RESUME": "NOT_RUN",
+    "MAC2_REVOCATION_AND_RESTORE": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "PARTIAL_VERIFIED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  }
+}
