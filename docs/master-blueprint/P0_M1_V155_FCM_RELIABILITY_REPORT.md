@@ -51,6 +51,12 @@
   - Result: **`EXIT_CODE=1`** (`BUILD FAILED in 16s`, `ELAPSED_S=20`, no retry performed).
   - Exact error: `Failed to create Jar file /Users/madhuram/.gradle/caches/8.10.2/generated-gradle-jars/gradle-api-8.10.2.jar` (atomic rename from `~/.gradle/.tmp/` failed while `~/.gradle/caches` was recreated empty mid-session at `01:57 IST`).
   - Disk guard: Before `7,927,788 KiB` (`7.56 GiB`) → min `7,893,460 KiB` (`7.53 GiB`) → after `7,924,684 KiB` (`7.56 GiB`, postflight `7,923,796 KiB`). No APK installed; existing prior `app-debug.apk` untouched.
+- **Isolated `GRADLE_USER_HOME` APK build attempt (`V155_DEBUG_APK_BUILD=BLOCKED` — `2026-12-24T20:30:48Z–20:31:08Z`):**
+  - Isolated dir: `/tmp/poket_v155_gradle_home_20261224T2030Z` (`0700`, left intact, final size `0B`; shares `/dev/disk3s5` with `/System/Volumes/Data`).
+  - Result: **`EXIT_CODE=1`** (`ELAPSED_S=20`, **0 retries**).
+  - Exact error: `Downloading https://services.gradle.org/distributions/gradle-8.10.2-bin.zip failed: timeout (10000ms)` (`SocketTimeoutException: Connect timed out`).
+  - Disk guard: Before `7,925,344 KiB` (`7.56 GiB`) → min `7,925,076 KiB` → after `7,926,404 KiB` (postflight `7,925,820 KiB`).
+  - Note: `~/.gradle/wrapper/dists/gradle-8.10.2-bin` (`145M`) is already cached locally; invoking that cached `gradle` binary directly with `GRADLE_USER_HOME=/tmp/poket_v155_gradle_home_20261224T2030Z` avoids the wrapper download.
 
 ## Phase C — Backend Regression, Staging Health & Rollback Integrity
 - **Isolated backend suite:** `AIXION_DB_PATH=/tmp/v155_final_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`61 passed, 4 skipped in 1.55s`**.

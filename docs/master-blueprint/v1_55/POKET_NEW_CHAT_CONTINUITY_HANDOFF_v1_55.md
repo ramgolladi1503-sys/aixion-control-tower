@@ -9,11 +9,11 @@
 
 ## v1.55 Validation Summary
 - **Backend (`UNIT_TESTS_PASS`):** Fixed obsolete assertion in `backend/tests/test_notifications.py:415-420` (missing `"notification_kind": "STATUS_UPDATE"`). Full isolated suite: **`61 passed, 4 skipped in 1.21s`**, **`LEAKED_V155_ROWS_IN_RUNTIME_DB=0`**.
-- **Android (`PASS_VERIFIED` unit tests / `BLOCKED` APK build):** `PushDeviceRegistrationRefreshTest` passed **`5/5`** (`EXIT_CODE=0`, `4m 47s`). Subsequent `:app:assembleDebug` attempt failed (`EXIT_CODE=1`, `16s`) on `gradle-api-8.10.2.jar` rename from `~/.gradle/.tmp/` into `~/.gradle/caches/8.10.2/generated-gradle-jars/` (cache dir appeared freshly recreated/empty at `01:57 IST`). No retry performed.
+- **Android (`PASS_VERIFIED` unit tests / `BLOCKED` APK build):** `PushDeviceRegistrationRefreshTest` passed **`5/5`**. Isolated `GRADLE_USER_HOME=/tmp/poket_v155_gradle_home_20261224T2030Z` (`0700`, `0B` final, left intact) failed (`EXIT_CODE=1`, `20s`, `0` retries) with `SocketTimeoutException` downloading `gradle-8.10.2-bin.zip` from `services.gradle.org`. Disk stayed at `~7.56 GiB`.
 - **Staging (`PASS_VERIFIED`):** Live on PID `98817` (`cloudflared` PID `58689` untouched); local/public `/health` `200`, unauth `/approvals` `401`, `0600` backup `PRAGMA integrity_check: ok`.
 - **Backend regressions (`UNIT_TESTS_PASS`):** `61 passed, 4 skipped in 1.55s` in isolated `/tmp/v155_final_val.db`.
 - **Pixel (`NOT_RUN`):** Blocked behind APK build + separate operator approvals.
 - **`A3_CLEAN_MAC_PKG=PASS_VERIFIED`** preserved from v1.54.
 
 ## One Next Operator Action
-Authorize using an isolated temporary `GRADLE_USER_HOME` (or investigate what is clearing `~/.gradle/caches` on Mac 1) to retry `:app:assembleDebug` cleanly for the v1.55 staging debug APK.
+Authorize running `:app:assembleDebug` **once** by invoking the already-cached `~/.gradle/wrapper/dists/gradle-8.10.2-bin/*/gradle-8.10.2/bin/gradle` directly with `GRADLE_USER_HOME=/tmp/poket_v155_gradle_home_20261224T2030Z` (skips the wrapper download completely, guarded by the `5.0 GiB` disk floor).

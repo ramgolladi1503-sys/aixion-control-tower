@@ -18,7 +18,7 @@
 | `STAGING_AUTH_NEGATIVE` | **`PASS_VERIFIED`** | Local & public unauth `/approvals` → `401` |
 | `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`212,992` bytes, `3` devices) + `git checkout 0cc058a -- backend/app/notifications.py` |
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`, zero deletions) |
-| `V155_DEBUG_APK_BUILD` | **`BLOCKED`** | `EXIT_CODE=1` in `16s` (`gradle-api-8.10.2.jar` rename failure while `~/.gradle/caches` was emptied mid-session) |
+| `V155_DEBUG_APK_BUILD` | **`BLOCKED`** | Prior run: `gradle-api-8.10.2.jar` rename failure. Isolated `GRADLE_USER_HOME` run: `services.gradle.org` `10000ms` connect timeout downloading `gradle-8.10.2-bin.zip` (`EXIT_CODE=1`, `20s`, `0` retries) |
 | `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK build blocked; Pixel install + live test require separate operator approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Preserved from v1.54 |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |

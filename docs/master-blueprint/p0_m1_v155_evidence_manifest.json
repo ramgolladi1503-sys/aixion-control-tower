@@ -78,6 +78,22 @@
     "retries_performed": 0,
     "apk_installed": false
   },
+  "v155_isolated_gradle_apk_build": {
+    "status": "BLOCKED",
+    "isolated_gradle_user_home": "/tmp/poket_v155_gradle_home_20261224T2030Z",
+    "isolated_final_size": "0B",
+    "start_utc": "2026-12-24T20:30:48Z",
+    "end_utc": "2026-12-24T20:31:08Z",
+    "elapsed_seconds": 20,
+    "exit_code": 1,
+    "error": "Downloading https://services.gradle.org/distributions/gradle-8.10.2-bin.zip failed: timeout (10000ms) (SocketTimeoutException)",
+    "disk_before_kb": 7925344,
+    "disk_min_kb": 7925076,
+    "disk_after_kb": 7926404,
+    "disk_postflight_kb": 7925820,
+    "retries_performed": 0,
+    "deletions_performed": 0
+  },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
