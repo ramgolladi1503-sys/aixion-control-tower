@@ -80,15 +80,13 @@
   - `PRAGMA integrity_check`: **`ok`** (`DEVICE_REGISTRATIONS_IN_BACKUP: 3`).
   - **Rollback gaps noted:** Schema is unchanged (no DB migration in v1.55), so rollback is `git checkout 0cc058a -- backend/app/notifications.py` + `launchctl kickstart -k gui/$(id -u)/com.aixion.poket-staging-backend` + restore backup only if needed. Rollback itself was **not** executed.
 
-## Phase D — Bounded Reversible Pixel Acceptance Plan (NOT EXECUTED — Requires Explicit Operator Authorization)
-1. **Prerequisites (operator approval required):**
-   - Free disk space on Mac 1, restore Gradle cache, run `PushDeviceRegistrationRefreshTest` and build staging debug APK (record SHA-256).
-   - Separate operator authorization required for: **(a)** installing new APK on Pixel, **(b)** one cellular test approval/notification (do **not** delete device rows manually).
-2. **Test cases:**
-   - **Authenticated foreground refresh (no logout):** Open updated APK while already signed in on LTE; verify new/updated `device_registration` timestamp/version (hash prefix only, zero raw tokens).
-   - **Structured `UNREGISTERED` cleanup:** On the one authorized push, confirm stale pre-update tokens returning FCM v1 `errorCode == UNREGISTERED` trigger `notification.device_token_invalidated` and healthy `device_4039c92a884a` stays active; bare HTTP `404` must NOT purge.
-   - **Transient / mismatch handling:** Verified via unit tests (`UNAVAILABLE` / `QUOTA_EXCEEDED` retryable without purge; `SENDER_ID_MISMATCH` surfaced without purge; expired approvals skipped).
-   - **Rollback criteria:** Any `/health != 200`, unexpected `5xx`, or purge of healthy `device_4039c92a884a`.
+## Phase D — Pixel Foreground Refresh Verification (`PASS_VERIFIED` — `2026-12-24T20:45:30Z`)
+- **APK installed in-place (`adb install -r`):** `/Users/madhuram/AixionLab/poket-p0-m1-wt/mobile/android/app/build/outputs/apk/debug/app-debug.apk` (SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`).
+- **Device & network:** Physical Pixel 10 Pro Fold (`com.aixion.controltower.debug` `0.1.0`, `lastUpdateTime=2026-12-25 02:15:30`, `POST_NOTIFICATIONS: granted=true`, **`Wi-Fi is disabled`**, active default net `MOBILE[LTE]` `816`).
+- **Zero-logout authenticated foreground refresh observed:**
+  - Pre-install: `device_4039c92a884a` `updated=2026-12-24T19:06:26.979991Z` `sha12=feb4bb58160e`
+  - Post-launch (+2s, **no logout / no login**): **`device_4039c92a884a` `updated=2026-12-24T20:45:32.222835Z` `sha12=feb4bb58160e`** (idempotent single row — `POST_DEVICE_COUNT=3`, no duplicate created).
+- **Not executed (requires separate authorization):** No live approval/push triggered, so the two stale pre-update rows (`device_2e62f7d9acbb`, `device_f8f5907ece46`) remain untouched until the next real authorized push exercises v1.55 structured `UNREGISTERED` auto-purge.
 
 ## Gate States
 
@@ -103,7 +101,8 @@
 | `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
 | `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` (`EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, staging URL + debug cert verified) |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK built locally; Pixel install + cellular LTE test require separate operator approval |
+| `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | In-place `adb install -r` on Pixel 10 Pro Fold (pure LTE, no logout) auto-refreshed `device_4039c92a884a` at `2026-12-24T20:45:32.222835Z` |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`NOT_RUN`** | No live push/approval triggered; stale rows will auto-purge on next authorized push |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

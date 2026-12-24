@@ -129,7 +129,24 @@
     "disk_floor_kb": 5242880,
     "guard_triggered": false,
     "deletions_performed": 0,
-    "apk_installed": false
+    "apk_installed": true
+  },
+  "pixel_foreground_refresh": {
+    "status": "PASS_VERIFIED",
+    "install_method": "adb install -r",
+    "apk_sha256": "9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740",
+    "last_update_time_local": "2026-12-25 02:15:30",
+    "post_notifications_granted": true,
+    "wifi_state": "disabled",
+    "default_network": "MOBILE[LTE]",
+    "logout_performed": false,
+    "refreshed_device_id": "device_4039c92a884a",
+    "token_sha12": "feb4bb58160e",
+    "pre_updated_at": "2026-12-24T19:06:26.979991Z",
+    "post_updated_at": "2026-12-24T20:45:32.222835Z",
+    "device_count_before": 3,
+    "device_count_after": 3,
+    "live_approval_triggered": false
   },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
@@ -141,7 +158,8 @@
     "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
     "ANDROID_FCM_REFRESH_UNIT_TESTS": "PASS_VERIFIED",
     "V155_DEBUG_APK_BUILD": "PASS_VERIFIED",
-    "PIXEL_VERIFICATION": "NOT_RUN",
+    "PIXEL_FOREGROUND_REFRESH": "PASS_VERIFIED",
+    "PIXEL_FCM_UNREGISTERED_CLEANUP": "NOT_RUN",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
     "PUBLIC_DISTRIBUTION": "BLOCKED"

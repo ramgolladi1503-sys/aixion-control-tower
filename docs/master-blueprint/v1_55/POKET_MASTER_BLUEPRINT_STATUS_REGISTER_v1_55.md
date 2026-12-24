@@ -19,7 +19,8 @@
 | `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`212,992` bytes, `3` devices) + `git checkout 0cc058a -- backend/app/notifications.py` |
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`, zero deletions) |
 | `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` in isolated `GRADLE_USER_HOME` (`1.0G`, `0` deletions); `EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, `com.aixion.controltower.debug`, staging URL verified |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | APK built locally on Mac 1; Pixel install + cellular LTE test require separate operator approval |
+| `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | In-place `adb install -r` (SHA-256 `9e0a0fe3...`) on Pixel 10 Pro Fold over pure LTE auto-refreshed `device_4039c92a884a` (`19:06:26Z` → `20:45:32Z`) with no logout |
+| `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`NOT_RUN`** | No live push/approval triggered; stale rows untouched until next authorized push |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Preserved from v1.54 |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |
