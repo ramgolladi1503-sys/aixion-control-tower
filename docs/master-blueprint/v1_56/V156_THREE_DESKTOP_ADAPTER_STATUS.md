@@ -13,7 +13,10 @@
 - **Fix completed in this checkpoint:** `integrations/aixion_deadline_http.py` now sends `User-Agent: PoketBridge/0.2` by default, eliminating the Cloudflare WAF `403 error code: 1010` block encountered in Phase 1.
 - **Persistent opt-in workspace design:** Reversible workspace-local `.agents/hooks.json` installer (`bridge/poket_bridge.py` + `integrations/antigravity/setup_workspace.py`) with pinned `0600` `ScopeContract` and zero edits to `~/.gemini/config/hooks.json`.
 
-## 2. Codex / ChatGPT Desktop (`ChatGPT.app 26.1218.51550`) — **`RESEARCH_ONLY`**
+## 2. Codex / ChatGPT Desktop (`ChatGPT.app 26.1218.51550`) — **`GUI_HOOK_NOT_OBSERVED`**
+
+- **Option B Read-Only Probe Result (2026-12-25):** Installed local no-network probe (`.codex/hooks.json`, `PermissionRequest` + `PreToolUse` `*`) in `/Users/madhuram/poket_test`. Executed `echo poket_codex_gui_probe_test` inside `ChatGPT.app` in **both** `Full access` (`2s`, `Exit code 0.`) and `Ask for approval` (`3s`, `Exit code 0.`). **`codex_probe.jsonl` remained empty/absent on both runs.** Temp `.codex/` removed cleanly; `~/.codex/hooks.json` SHA-256 unchanged (`3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263`).
+- **Caveats:** `echo` ran inside the sandbox without triggering a native permission dialog, and the thread existed prior to creating `.codex/hooks.json`. Next check (if separately authorized): test a command that actually triggers a native `Ask for approval` dialog in a **fresh** thread, or integrate via the official `codex app-server` JSON-RPC protocol (`item/commandExecution/requestApproval`) for Poket-managed sessions.
 
 - **App / Process Evidence (Read-Only):** `/Applications/Codex.app` absent; `/Applications/ChatGPT.app` (`com.openai.codex`) runs managed daemon `codex app-server --listen unix:// --analytics-default-enabled --managed-daemon` (PID `8708`).
 - **Official Mechanism:** `codex-rs/app-server` uses bidirectional JSON-RPC (`item/commandExecution/requestApproval`) over WebSocket/Unix socket; `codex` CLI separately supports `.codex/hooks.json` (`PermissionRequest`).
