@@ -37,6 +37,10 @@ internal interface PushRegistrationStateStore {
     fun activeDeviceId(): String?
     fun activeUserId(): String?
     fun saveActiveRegistration(deviceId: String, userId: String)
+    fun lastRegisteredAtMillis(): Long = 0L
+    fun lastRegisteredAppVersion(): String? = null
+    fun hasPendingFcmToken(): Boolean = false
+    fun saveRegistrationMetadata(registeredAtMillis: Long, appVersion: String) {}
     fun readPendingUnregistrations(): MutableSet<Pair<String, String>>
     fun writePendingUnregistrations(pending: Set<Pair<String, String>>)
     fun clearActiveRegistration()
@@ -48,7 +52,8 @@ internal class PushDeviceRegistrationRepository internal constructor(
     private val hasNotificationPermission: () -> Boolean,
     private val currentFcmToken: suspend () -> String?,
     private val state: PushRegistrationStateStore,
-    private val appVersion: String
+    private val appVersion: String,
+    private val nowMillis: () -> Long = { System.currentTimeMillis() }
 ) {
     constructor(context: Context) : this(
         api = ApiPushRegistrationAdapter(ApiClient.create(context.applicationContext)),
@@ -65,6 +70,25 @@ internal class PushDeviceRegistrationRepository internal constructor(
         state = SharedPreferencesPushRegistrationStateStore(context.applicationContext),
         appVersion = BuildConfig.VERSION_NAME
     )
+
+    suspend fun refreshRegistrationIfNeeded(
+        maxAgeMillis: Long = DEFAULT_REFRESH_MAX_AGE_MILLIS,
+        force: Boolean = false
+    ): PushRegistrationResult {
+        if (!hasNotificationPermission()) {
+            return registerCurrentDevice()
+        }
+        val currentNow = nowMillis()
+        val lastAt = state.lastRegisteredAtMillis()
+        val ageMillis = if (lastAt > 0L && currentNow >= lastAt) currentNow - lastAt else Long.MAX_VALUE
+        val hasActive = !state.activeDeviceId().isNullOrBlank() && !state.activeUserId().isNullOrBlank()
+        val versionMatches = state.lastRegisteredAppVersion() == appVersion
+        val hasPendingToken = state.hasPendingFcmToken()
+        if (!force && hasActive && versionMatches && !hasPendingToken && ageMillis < maxAgeMillis) {
+            return PushRegistrationResult.REGISTERED
+        }
+        return registerCurrentDevice()
+    }
 
     suspend fun registerCurrentDevice(): PushRegistrationResult {
         if (!hasNotificationPermission()) {
@@ -118,6 +142,7 @@ internal class PushDeviceRegistrationRepository internal constructor(
                 registration.id,
                 registration.user_id?.takeIf(String::isNotBlank) ?: userId
             )
+            state.saveRegistrationMetadata(nowMillis(), appVersion)
             state.clearPendingFcmToken()
 
             val pending = state.readPendingUnregistrations()
@@ -244,10 +269,31 @@ internal class PushDeviceRegistrationRepository internal constructor(
 
         override fun activeUserId(): String? = preferences.getString(REGISTERED_USER_ID, null)
 
+        override fun lastRegisteredAtMillis(): Long =
+            preferences.getLong(LAST_REGISTERED_AT_MILLIS, 0L)
+
+        override fun lastRegisteredAppVersion(): String? =
+            preferences.getString(LAST_REGISTERED_APP_VERSION, null)
+
+        override fun hasPendingFcmToken(): Boolean =
+            !SecureStringPreferences.get(
+                appContext,
+                PREFERENCES,
+                PENDING_FCM_TOKEN,
+                PUSH_TOKEN_KEY_ALIAS
+            ).isNullOrBlank()
+
         override fun saveActiveRegistration(deviceId: String, userId: String) {
             preferences.edit()
                 .putString(REGISTERED_DEVICE_ID, deviceId)
                 .putString(REGISTERED_USER_ID, userId)
+                .apply()
+        }
+
+        override fun saveRegistrationMetadata(registeredAtMillis: Long, appVersion: String) {
+            preferences.edit()
+                .putLong(LAST_REGISTERED_AT_MILLIS, registeredAtMillis)
+                .putString(LAST_REGISTERED_APP_VERSION, appVersion)
                 .apply()
         }
 
@@ -275,6 +321,8 @@ internal class PushDeviceRegistrationRepository internal constructor(
             preferences.edit()
                 .remove(REGISTERED_DEVICE_ID)
                 .remove(REGISTERED_USER_ID)
+                .remove(LAST_REGISTERED_AT_MILLIS)
+                .remove(LAST_REGISTERED_APP_VERSION)
                 .commit()
             clearPendingFcmToken()
         }
@@ -292,13 +340,16 @@ internal class PushDeviceRegistrationRepository internal constructor(
             const val PREFERENCES = "aixion_push"
             const val REGISTERED_DEVICE_ID = "registered_device_id"
             const val REGISTERED_USER_ID = "registered_user_id"
+            const val LAST_REGISTERED_AT_MILLIS = "last_registered_at_millis"
+            const val LAST_REGISTERED_APP_VERSION = "last_registered_app_version"
             const val PENDING_FCM_TOKEN = "pending_fcm_token"
             const val PUSH_TOKEN_KEY_ALIAS = "com.aixion.controltower.push.token.v1"
             const val PENDING_UNREGISTER_DEVICE_IDS = "pending_unregister_device_ids"
         }
     }
 
-    private companion object {
+    internal companion object {
         const val UNREGISTER_TIMEOUT_MILLIS = 4_000L
+        const val DEFAULT_REFRESH_MAX_AGE_MILLIS = 12L * 60L * 60L * 1_000L
     }
 }

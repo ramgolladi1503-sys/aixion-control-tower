@@ -1,0 +1,52 @@
+{
+  "milestone": "P0-M1 v1.55",
+  "date_utc": "2026-12-24",
+  "repository": "ramgolladi1503-sys/aixion-control-tower",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "0cc058a3971ebf8b4b3d70129ceebc4d1c7c7675",
+  "code_changes": [
+    "backend/app/notifications.py",
+    "backend/tests/test_v155_fcm_reliability.py",
+    "mobile/android/app/src/main/java/com/aixion/controltower/notifications/PushDeviceRegistrationRepository.kt",
+    "mobile/android/app/src/main/java/com/aixion/controltower/ControlTowerApp.kt",
+    "mobile/android/app/src/test/java/com/aixion/controltower/notifications/PushDeviceRegistrationRefreshTest.kt"
+  ],
+  "root_cause": {
+    "backend_unregistered_detection": "FCM HTTP v1 returns UNREGISTERED inside error.details[].errorCode while error.status is NOT_FOUND; prior code checked only error.status.",
+    "android_refresh_lifecycle": "registerCurrentDevice() ran only on login and NotificationPermissionPanel, not on authenticated foreground reopen after APK update or onNewToken.",
+    "expired_approval_retry_guard": "dispatch_one_due_push() did not skip expired/non-pending APPROVAL_REQUIRED notifications."
+  },
+  "tests": {
+    "backend_v155_and_regressions": {
+      "command": "AIXION_DB_PATH=/tmp/v155_unit_test.db pytest tests/test_v155_fcm_reliability.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q",
+      "result": "14 passed, 4 skipped in 0.72s",
+      "status": "CODE_TESTED"
+    },
+    "backend_test_notifications_preexisting": {
+      "note": "1 pre-existing failure: test_agent_task_approval_push_targets_the_linked_approval expects older FCM data dict without notification_kind."
+    },
+    "android_compile_debug_kotlin": {
+      "status": "CODE_TESTED",
+      "jdk": "temurin-17.jdk"
+    },
+    "android_unit_tests": {
+      "status": "NOT_RUN",
+      "blocker": "Local Gradle cache missing kotlinx-coroutines-bom:1.8.1.pom and kotlin-gradle-plugin-1.9.25-gradle82.jar"
+    }
+  },
+  "gates": {
+    "BACKEND_FCM_RELIABILITY": "CODE_TESTED",
+    "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
+    "ANDROID_FCM_REFRESH_UNIT_TESTS": "NOT_RUN",
+    "STAGING_ROLLOUT": "NOT_RUN",
+    "PIXEL_VERIFICATION": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED"
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000_free": true
+  },
+  "secrets_exposed": false
+}

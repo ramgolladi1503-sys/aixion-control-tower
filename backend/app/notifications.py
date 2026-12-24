@@ -333,6 +333,46 @@ def _notification_kind(title: str | None) -> str:
     return "STATUS_UPDATE"
 
 
+FCM_ERROR_TYPE_NAME = "type.googleapis.com/google.firebase.fcm.v1.FcmError"
+
+
+def _classify_fcm_error_response(response: httpx.Response) -> str:
+    """Classify an FCM HTTP v1 error response without retaining raw provider text."""
+    error_obj: dict[str, Any] = {}
+    try:
+        parsed = response.json()
+        if isinstance(parsed, dict) and isinstance(parsed.get("error"), dict):
+            error_obj = parsed["error"]
+    except (ValueError, AttributeError):
+        error_obj = {}
+
+    fcm_error_code: str | None = None
+    details = error_obj.get("details")
+    if isinstance(details, list):
+        for entry in details:
+            if not isinstance(entry, dict):
+                continue
+            if entry.get("@type") == FCM_ERROR_TYPE_NAME and isinstance(entry.get("errorCode"), str):
+                fcm_error_code = entry["errorCode"]
+                break
+
+    provider_status = error_obj.get("status")
+    effective_code = fcm_error_code or (provider_status if isinstance(provider_status, str) else None)
+    if effective_code == "UNREGISTERED":
+        return "FCM_TOKEN_UNREGISTERED"
+    if effective_code == "SENDER_ID_MISMATCH":
+        return "FCM_SENDER_ID_MISMATCH"
+    if effective_code == "THIRD_PARTY_AUTH_ERROR":
+        return "FCM_AUTH_ERROR"
+    if effective_code == "QUOTA_EXCEEDED":
+        return "FCM_QUOTA_EXCEEDED"
+    if effective_code == "UNAVAILABLE":
+        return "FCM_UNAVAILABLE"
+    if effective_code == "INTERNAL":
+        return "FCM_INTERNAL"
+    return f"FCM_ERROR_{response.status_code}"
+
+
 def _send_fcm_to_token(
     token: str,
     title: str,
@@ -389,16 +429,9 @@ def _send_fcm_to_token(
 
     if response.status_code >= 400:
         # Provider response bodies may contain identifiers or implementation details.
-        # Preserve the status for diagnostics without copying provider content into API state.
-        # FCM's documented UNREGISTERED response is authoritative evidence that this
-        # installation token is no longer valid; do not retain or retry it.
-        try:
-            provider_status = response.json().get("error", {}).get("status")
-        except (ValueError, AttributeError):
-            provider_status = None
-        if provider_status == "UNREGISTERED":
-            return "FCM_TOKEN_UNREGISTERED"
-        return f"FCM_ERROR_{response.status_code}"
+        # Classify only structured FCM v1 error codes; a bare HTTP 404 is NOT enough
+        # to purge a device registration.
+        return _classify_fcm_error_response(response)
     return None
 
 
@@ -566,12 +599,37 @@ def _push_retry_delay_seconds(*, attempts: int, base_seconds: int, maximum_secon
 
 
 def _is_retryable_push_failure(error: str | None) -> bool:
-    if error in {"FCM_NETWORK_ERROR", "FCM_CREDENTIALS_UNAVAILABLE", "FCM_DISPATCH_FAILED"}:
+    if error in {
+        "FCM_NETWORK_ERROR",
+        "FCM_CREDENTIALS_UNAVAILABLE",
+        "FCM_DISPATCH_FAILED",
+        "FCM_QUOTA_EXCEEDED",
+        "FCM_UNAVAILABLE",
+        "FCM_INTERNAL",
+    }:
         return True
     if not error:
         return False
     statuses = [int(value) for value in re.findall(r"FCM_ERROR_(\d{3})", error)]
     return any(status in {408, 425, 429} or status >= 500 for status in statuses)
+
+
+def _is_expired_actionable_approval(notification: Notification, current_time: datetime) -> bool:
+    """Return True when an APPROVAL_REQUIRED push points to a non-pending or expired approval."""
+    if notification.entity_type != "approval_request":
+        return False
+    if _notification_kind(notification.title) != "APPROVAL_REQUIRED":
+        return False
+    approval = store.approval_requests.get(notification.entity_id)
+    if approval is None:
+        return False
+    status_value = getattr(approval.status, "value", str(approval.status))
+    if status_value != "PENDING_REVIEW":
+        return True
+    expires_at = getattr(approval, "expires_at", None)
+    if expires_at is not None and expires_at <= current_time:
+        return True
+    return False
 
 
 def dispatch_one_due_push(*, now: datetime | None = None) -> str | None:
@@ -596,6 +654,13 @@ def dispatch_one_due_push(*, now: datetime | None = None) -> str | None:
             return None
 
         notification = min(eligible, key=lambda item: (item.created_at, item.id))
+        if _is_expired_actionable_approval(notification, current_time):
+            notification.push_status = "SKIPPED"
+            notification.push_error = "APPROVAL_NO_LONGER_ACTIONABLE"
+            notification.push_next_attempt_at = None
+            notification.push_lease_expires_at = None
+            store.persist()
+            return notification.id
         if notification.push_attempts >= settings.push_max_attempts:
             notification.push_status = "FAILED"
             notification.push_error = "FCM_RETRIES_EXHAUSTED"

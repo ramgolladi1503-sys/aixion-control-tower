@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +50,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
+import com.aixion.controltower.core.ui.ForegroundRefreshEffect
 import com.aixion.controltower.core.ui.theme.ControlTowerTheme
 import com.aixion.controltower.core.ui.theme.LocalTowerPalette
 import com.aixion.controltower.feature.agentruns.AgentRunsScreen
@@ -81,6 +83,8 @@ import com.aixion.controltower.navigation.primaryRoutes
 import com.aixion.controltower.navigation.routeTitleFor
 import com.aixion.controltower.navigation.shouldPopBackToInbox
 import com.aixion.controltower.notifications.NotificationDeepLink
+import com.aixion.controltower.notifications.PushDeviceRegistrationRepository
+import com.aixion.controltower.notifications.PushRegistrationResult
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -153,10 +157,29 @@ fun ControlTowerApp(
             }
         }
 
+        val context = LocalContext.current
         LaunchedEffect(authState.authenticated, authState.sessionChecked) {
             if (authState.sessionChecked && authState.authenticated) {
                 approvalsViewModel.refresh()
             }
+        }
+        if (authState.sessionChecked && authState.authenticated) {
+            val pushRepository = remember(context.applicationContext) {
+                PushDeviceRegistrationRepository(context.applicationContext)
+            }
+            ForegroundRefreshEffect(
+                intervalMillis = 15L * 60L * 1_000L,
+                onRefresh = {
+                    when (pushRepository.refreshRegistrationIfNeeded()) {
+                        PushRegistrationResult.REGISTERED,
+                        PushRegistrationResult.REGISTERED_CLEANUP_PENDING,
+                        PushRegistrationResult.PERMISSION_REQUIRED,
+                        PushRegistrationResult.PERMISSION_REQUIRED_CLEANUP_PENDING,
+                        PushRegistrationResult.FIREBASE_NOT_CONFIGURED -> true
+                        PushRegistrationResult.BACKEND_UNAVAILABLE -> false
+                    }
+                }
+            )
         }
 
         LaunchedEffect(notificationDeepLink, notificationEventId, authState.authenticated, authState.sessionChecked) {
