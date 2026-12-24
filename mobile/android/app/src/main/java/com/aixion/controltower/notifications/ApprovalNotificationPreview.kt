@@ -9,10 +9,18 @@ internal data class ApprovalNotificationPreview(
         /** Remote push title/body are deliberately ignored until an explicit privacy opt-in exists. */
         fun fromUntrustedPush(
             @Suppress("UNUSED_PARAMETER") remoteTitle: String?,
-            @Suppress("UNUSED_PARAMETER") remoteBody: String?
-        ) = ApprovalNotificationPreview(
-            title = "Aixion Control Tower",
-            body = "Approval needed. Open the app to review."
-        )
+            @Suppress("UNUSED_PARAMETER") remoteBody: String?,
+            notificationKind: String? = null
+        ): ApprovalNotificationPreview {
+            val body = when (notificationKind?.trim()?.uppercase()) {
+                "DECISION_CONFIRMED" -> "Decision recorded. Open the app to view status."
+                "APPROVAL_REQUIRED", null, "" -> "Approval needed. Open the app to review."
+                else -> "Update available. Open the app to view status."
+            }
+            return ApprovalNotificationPreview(
+                title = "Aixion Control Tower",
+                body = body
+            )
+        }
     }
 }

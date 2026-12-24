@@ -50,11 +50,13 @@ class ControlTowerMessagingService : FirebaseMessagingService() {
             return
         }
         val approvedLink = approvalLink as NotificationDeepLink.ApprovalRequest
+        val notificationKind = message.data["notification_kind"]
         // Push copy can include private project/task text. The preview policy is
         // intentionally generic while the detail remains available after unlock.
         val preview = ApprovalNotificationPreview.fromUntrustedPush(
             remoteTitle = message.notification?.title ?: message.data["title"],
-            remoteBody = message.notification?.body ?: message.data["body"]
+            remoteBody = message.notification?.body ?: message.data["body"],
+            notificationKind = notificationKind
         )
 
         showNotification(

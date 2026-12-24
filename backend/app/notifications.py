@@ -315,6 +315,24 @@ def _fcm_access_token() -> str:
     return credentials.token
 
 
+def _notification_kind(title: str | None) -> str:
+    """Classify a notification into an explicit, privacy-safe FCM kind."""
+    normalized = (title or "").strip().lower()
+    if normalized.startswith(
+        (
+            "approval approved:",
+            "approval denied:",
+            "approval rejected:",
+            "approval expired:",
+            "approval revision",
+        )
+    ):
+        return "DECISION_CONFIRMED"
+    if normalized.startswith(("approval needed:", "approval from ")):
+        return "APPROVAL_REQUIRED"
+    return "STATUS_UPDATE"
+
+
 def _send_fcm_to_token(
     token: str,
     title: str,
@@ -338,6 +356,13 @@ def _send_fcm_to_token(
         if ttl_seconds is None
         else max(1, min(int(ttl_seconds), FCM_MAX_TTL_SECONDS))
     )
+    kind = data.get("notification_kind")
+    if kind == "DECISION_CONFIRMED":
+        push_body = "Decision recorded. Open the app to view status."
+    elif kind == "APPROVAL_REQUIRED" or kind is None:
+        push_body = PUSH_BODY
+    else:
+        push_body = "Update available. Open the app to view status."
     payload: dict[str, Any] = {
         "message": {
             "token": token,
@@ -347,7 +372,7 @@ def _send_fcm_to_token(
             # FCM notification messages can be displayed directly by Android without
             # invoking onMessageReceived. Keep lock-screen copy generic; authenticated
             # app fetches expose approval details after the user opens the app.
-            "data": {**data, "title": PUSH_TITLE, "body": PUSH_BODY},
+            "data": {**data, "title": PUSH_TITLE, "body": push_body},
         },
     }
     try:
@@ -434,6 +459,7 @@ def _dispatch_push_from_local_state(
                 "notification_id": notification.id,
                 "entity_type": notification.push_entity_type,
                 "entity_id": notification.push_entity_id,
+                "notification_kind": _notification_kind(notification.title),
             },
         )
         if error == "SKIPPED_FCM_PROJECT_ID_NOT_CONFIGURED":

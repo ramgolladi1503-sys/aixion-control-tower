@@ -1,0 +1,36 @@
+{
+  "milestone": "P0-M1-V144",
+  "version": "v1.44",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "c70bdc1aa9ecdd2763d8cc2bde944189ccd613f6",
+  "notification_semantics_fix": {
+    "kinds": ["APPROVAL_REQUIRED", "DECISION_CONFIRMED", "STATUS_UPDATE"],
+    "backend_file": "backend/app/notifications.py",
+    "android_files": [
+      "mobile/android/app/src/main/java/com/aixion/controltower/notifications/ApprovalNotificationPreview.kt",
+      "mobile/android/app/src/main/java/com/aixion/controltower/notifications/ControlTowerMessagingService.kt"
+    ]
+  },
+  "unfolded_device": {
+    "model": "Pixel_10_Pro_Fold",
+    "display": "Inner Display",
+    "dimensions": "2076x2152",
+    "screenshots": [
+      "docs/evidence/p0-m1-v144/pixel_v144_unfolded_branded_login.png",
+      "docs/evidence/p0-m1-v144/pixel_v144_unfolded_home.png"
+    ]
+  },
+  "tests": {
+    "android_unit_tests": { "suites": 54, "tests": 225, "failures": 0, "errors": 0, "skipped": 0 },
+    "bridge_pytest": { "passed": 17, "failed": 0 },
+    "backend_pytest": { "passed": 5, "failed": 0 }
+  },
+  "gates": {
+    "NOTIFICATION_KIND_SEMANTICS": "PASS_TESTED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "PASS_VERIFIED",
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  }
+}
