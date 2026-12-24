@@ -1,0 +1,48 @@
+{
+  "milestone": "P0-M1-V143",
+  "version": "v1.43",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "base_sha": "2641516cf396b0fb32e7498c570dad10e022667a",
+  "staging_endpoint": "https://staging-poket.aixionlab.com/",
+  "apk_sha256": "6119b306a22542f28d6997b41ce57fa5e187924f7dbbf808e0c031c06cfa5225",
+  "agy_version": "1.6.3",
+  "real_hook_proof": {
+    "bridge_hook_install": "installed",
+    "global_configs_modified": false,
+    "scope_contract_run1_denied": true,
+    "agent_id": "agent_c4134b9d2e4e",
+    "approval_id": "approval_563d05b47246",
+    "session_id": "1f316a36-c418-4744-baba-60dc4d1f22b3",
+    "invocation_id": "antigravity:v1:85595d17d9fbd10d35bd7c4049bdbe702885673cfe16be04080c003c5991935c",
+    "notification_id": "notification_69f03e2d207f",
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "audit_chain": [
+      ["approval.created_by_agent", "2026-12-24T07:47:56.846513Z"],
+      ["approval.decision", "2026-12-24T07:48:35.113844Z"],
+      ["approval.delivery_claimed", "2026-12-24T07:48:36.591522Z"]
+    ],
+    "delivery_claim_rows": 1,
+    "marker_content": "V143_REAL_AGY_HOOK_RESUME_OK",
+    "agy_exit_code": 0
+  },
+  "negatives": {
+    "replay_409": 409,
+    "conflict_409": 409,
+    "double_consume_409": 409,
+    "revoke_status": 200,
+    "post_revoke_status": 401
+  },
+  "wifi_restored": 1,
+  "gates": {
+    "PERSISTENT_PUBLIC_ENDPOINT": "PASS_LIVE",
+    "HUMAN_APPROVE_AND_RESUME": "PASS_VERIFIED",
+    "SCOPE_CONTRACT_FAIL_CLOSED": "PASS_VERIFIED",
+    "A3_UNFOLDED_BRANDED_LOGIN": "NOT_RUN",
+    "A3_CLEAN_MAC_PKG": "CLEAN_MAC_NOT_RUN",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED"
+  },
+  "screenshots": [
+    "docs/evidence/p0-m1-v143/pixel_v143_real_agy_approved_lte.png"
+  ]
+}
