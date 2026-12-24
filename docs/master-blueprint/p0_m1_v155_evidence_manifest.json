@@ -1,71 +1,53 @@
 {
-  "milestone": "P0-M1 v1.55 (validation continuation)",
+  "milestone": "P0-M1 v1.55 (final acceptance continuation)",
   "date_utc": "2026-12-24",
   "repository": "ramgolladi1503-sys/aixion-control-tower",
   "branch": "feat/poket-p0-m1-remote-control-tower",
-  "prior_commit": "8d5e890e395d7498ad8ff69843c98974544b0c48",
-  "baseline_v154_commit": "0cc058a3971ebf8b4b3d70129ceebc4d1c7c7675",
-  "validation_changes": [
-    "backend/tests/test_notifications.py"
-  ],
-  "tests": {
-    "backend_isolated_suite": {
-      "command": "AIXION_DB_PATH=/tmp/v155_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q",
-      "result": "61 passed, 4 skipped in 1.21s",
-      "leaked_v155_rows_in_runtime_db": 0,
-      "status": "UNIT_TESTS_PASS"
-    },
-    "android_compile_debug_kotlin": {
-      "status": "CODE_TESTED",
-      "jdk": "temurin-17.jdk"
-    },
-    "android_unit_tests": {
-      "status": "NOT_RUN",
-      "disk_free": "8.6Gi (96% used)",
-      "missing_cache_entries": [
-        "~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/",
-        "~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-gradle-plugin/1.9.25/"
-      ]
-    }
-  },
-  "staging_inspection_readonly": {
-    "launchagent": "com.aixion.poket-staging-backend",
-    "pid": 59187,
-    "elapsed": "11:32:13",
-    "running_code": "pre-v1.55 (no --reload)",
-    "device_registrations_count": 3,
-    "device_registrations": [
-      {"id": "device_2e62f7d9acbb", "updated_at": "2026-12-24T08:26:08.842677Z", "token_sha12": "8931daeed965"},
-      {"id": "device_4039c92a884a", "updated_at": "2026-12-24T19:06:26.979991Z", "token_sha12": "feb4bb58160e"},
-      {"id": "device_f8f5907ece46", "updated_at": "2026-12-24T08:00:06.336548Z", "token_sha12": "0ce4776619c0"}
+  "baseline_commit": "aaa5c938c9a613b67b5cc46755fa1916179b7f76",
+  "disk_diagnosis": {
+    "avail_before": "8.6Gi (96% used on /System/Volumes/Data)",
+    "avail_after": "8.6Gi (no deletions performed)",
+    "gradle_caches_size": "0B",
+    "gradle_wrapper_size": "145M",
+    "library_caches_size": "1.1G",
+    "android_app_build_size": "116M",
+    "v152_bridge_dist_size": "21M",
+    "missing_artifacts": [
+      "org.jetbrains.kotlinx:kotlinx-coroutines-bom:1.8.1",
+      "org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.25",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1"
     ]
   },
-  "staging_rollout": {
-    "status": "PASS_VERIFIED",
-    "launchagent": "com.aixion.poket-staging-backend",
-    "restart_utc": "2026-12-24T20:00:27Z",
-    "pre_pid": 59187,
-    "post_pid": 98817,
-    "ready_after_seconds": 3,
-    "cloudflared_pid_unchanged": 58689,
+  "backend_regression": {
+    "command": "AIXION_DB_PATH=/tmp/v155_final_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q",
+    "result": "61 passed, 4 skipped in 1.55s",
+    "status": "UNIT_TESTS_PASS"
+  },
+  "staging_readonly": {
+    "pid": 98817,
+    "cloudflared_pid": 58689,
     "local_health_http": 200,
     "public_health_http": 200,
     "local_unauth_approvals_http": 401,
-    "public_unauth_approvals_http": 401,
-    "rollback_backup": "~/.poket-staging/backups/poket_staging.pre_v155_20261224T200019Z.db",
-    "rollback_backup_bytes": 212992,
-    "device_registrations_unchanged_count": 3,
-    "approvals_or_pushes_triggered": 0
+    "public_unauth_approvals_http": 401
+  },
+  "rollback_integrity": {
+    "backup_path": "~/.poket-staging/backups/poket_staging.pre_v155_20261224T200019Z.db",
+    "mode": "0o600",
+    "bytes": 212992,
+    "integrity_check": "ok",
+    "device_registrations_in_backup": 3,
+    "schema_changed": false
   },
   "gates": {
     "BACKEND_FCM_RELIABILITY": "UNIT_TESTS_PASS",
-    "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
-    "ANDROID_FCM_REFRESH_UNIT_TESTS": "NOT_RUN",
     "STAGING_ROLLOUT": "PASS_VERIFIED",
     "STAGING_HEALTH": "PASS_VERIFIED",
     "STAGING_AUTH_NEGATIVE": "PASS_VERIFIED",
     "PRODUCTION_ISOLATION": "PASS_VERIFIED",
     "ROLLBACK_READY": "PASS_VERIFIED",
+    "ANDROID_FCM_REFRESH_COMPILE": "CODE_TESTED",
+    "ANDROID_FCM_REFRESH_UNIT_TESTS": "NOT_RUN",
     "PIXEL_VERIFICATION": "NOT_RUN",
     "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
     "PK08_HOSTED_CI": "PARTIAL_BLOCKED",

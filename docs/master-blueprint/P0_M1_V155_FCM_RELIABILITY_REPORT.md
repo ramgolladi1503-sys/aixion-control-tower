@@ -3,73 +3,72 @@
 - **Date (UTC):** `2026-12-24` (local IST `2026-12-25`)
 - **Repository:** `ramgolladi1503-sys/aixion-control-tower` (private)
 - **Branch:** `feat/poket-p0-m1-remote-control-tower`
-- **Baseline commit:** `0cc058a3971ebf8b4b3d70129ceebc4d1c7c7675` (v1.54, `A3_CLEAN_MAC_PKG=PASS_VERIFIED`)
-- **Implementation commit:** `8d5e890e395d7498ad8ff69843c98974544b0c48`
+- **Baseline (v1.54):** `0cc058a3971ebf8b4b3d70129ceebc4d1c7c7675` (`A3_CLEAN_MAC_PKG=PASS_VERIFIED`)
+- **v1.55 Implementation:** `8d5e890e395d7498ad8ff69843c98974544b0c48`
+- **v1.55 Validation:** `e4f14f6aeb50db56ef2fbfb1d9a399ca8e29cdb7`
+- **v1.55 Staging Restart:** `aaa5c938c9a613b67b5cc46755fa1916179b7f76` (`PRE_PID=59187` → `POST_PID=98817`)
 - **Production isolation:** `~/.cloudflared/config.yml` SHA-256 unchanged (`da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`), `PORT_8000_FREE`.
 
 ## Workstream A — Root Cause Table
 
 | Defect | Location | Exact Root Cause | v1.54 Evidence |
 |---|---|---|---|
-| Stale `UNREGISTERED` tokens never auto-purged | `backend/app/notifications.py:395-401` | Checked only `error.status == "UNREGISTERED"`. In FCM HTTP v1, `error.status` is `"NOT_FOUND"` while `"UNREGISTERED"` is inside `error.details[].errorCode` (`type.googleapis.com/google.firebase.fcm.v1.FcmError`). | `notification_00d6592e573f` and `notification_122779672d8a` recorded `"FCM_ERROR_404 \| FCM_ERROR_404"` and left stale tokens active. |
-| Bare 404 ambiguity & missing structured error classes | `backend/app/notifications.py:390-402, 568-575` | `SENDER_ID_MISMATCH`, `THIRD_PARTY_AUTH_ERROR`, `QUOTA_EXCEEDED`, `UNAVAILABLE`, and `INTERNAL` were collapsed to `FCM_ERROR_<code>`. | `PARTIAL_DELIVERY` on `approval_0baa0f2a0c92` (`notification_3fd057d69035`). |
+| Stale `UNREGISTERED` tokens never auto-purged | `backend/app/notifications.py:395-401` | Checked only `error.status == "UNREGISTERED"`. In FCM HTTP v1, `error.status` is `"NOT_FOUND"` while `"UNREGISTERED"` is inside `error.details[].errorCode` (`type.googleapis.com/google.firebase.fcm.v1.FcmError`). | `notification_00d6592e573f`, `notification_122779672d8a` recorded `"FCM_ERROR_404 \| FCM_ERROR_404"`. |
+| Bare 404 ambiguity & missing structured error classes | `backend/app/notifications.py:390-402, 568-575` | `SENDER_ID_MISMATCH`, `THIRD_PARTY_AUTH_ERROR`, `QUOTA_EXCEEDED`, `UNAVAILABLE`, and `INTERNAL` collapsed to `FCM_ERROR_<code>`. | `PARTIAL_DELIVERY` on `approval_0baa0f2a0c92`. |
 | Expired `APPROVAL_REQUIRED` pushes eligible for retry | `backend/app/notifications.py:598-606` | `dispatch_one_due_push()` did not skip expired or non-`PENDING_REVIEW` approvals before claiming/retrying. | Hardening gap identified in Workstream A. |
-| Android FCM token only refreshed on login / permission panel | `AuthRepository.kt:126`, `NotificationPermissionPanel.kt:111` | Reopening an already-authenticated app after an APK update or `onNewToken` never called `registerCurrentDevice()`. | Pixel updated `com.aixion.controltower.debug` at `16:23 IST` with no new `device_registration` until manual logout/login. |
+| Android FCM token only refreshed on login / permission panel | `AuthRepository.kt:126`, `NotificationPermissionPanel.kt:111` | Reopening an already-authenticated app after an APK update or `onNewToken` never called `registerCurrentDevice()`. | Pixel updated at `16:23 IST` with no new registration until logout/login. |
 
-## Validation Continuation Findings
+## Phase A — Read-Only Disk & Gradle Cache Diagnosis
+- **Disk free:** `8.6Gi` available / `228Gi` total (`96%` used on `/System/Volumes/Data`).
+- **Root cause of Gradle unit-test failures:** **`~/.gradle/caches` is `0B` (empty)** — every missing artifact (`kotlinx-coroutines-bom:1.8.1`, `kotlin-gradle-plugin:1.9.25`, `kotlinx-coroutines-test:1.8.1`) is absent from disk, NOT a repository/DNS failure. `settings.gradle.kts` configures `google()`, `mavenCentral()`, `gradlePluginPortal()`.
+- **Ranked reclaim candidates (NO files deleted):**
 
-### Backend Compatibility Fix (`backend/tests/test_notifications.py:415-420`)
-- Reproduced `test_agent_task_approval_push_targets_the_linked_approval` in isolated `/tmp/v155_val.db`.
-- **Conclusion:** Obsolete test assertion (pre-v1.44), **not** an implementation regression. `notification_kind` is required by Android `ControlTowerMessagingService.kt` and `ApprovalNotificationPreview.kt`.
-- Updated the assertion to include `"notification_kind": "STATUS_UPDATE"` (matching `_notification_kind("Approval needed")`).
-- **Full isolated suite result (`UNIT_TESTS_PASS`):**
-  `AIXION_DB_PATH=/tmp/v155_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`61 passed, 4 skipped in 1.21s`**, **`LEAKED_V155_ROWS_IN_RUNTIME_DB=0`**.
+| Candidate | Size | Reproducible? | Risk |
+|---|---|---|---|
+| `~/Library/Caches` (selective app caches) | `1.1G` | Yes | Low (avoid active apps) |
+| Legacy AixionLab worktrees (`poket-v4-wt`, `poket-ui-v2-wt`, `poket-cm-ui-wt`, `poket-b04-integ-wt`, etc.) | `~900M` total | Yes (git-tracked) | Medium — verify clean/pushed before removing |
+| `mobile/android/app/build` | `116M` | Yes (rebuilt) | Low |
+| `~/.gradle/wrapper` | `145M` | Yes (re-downloaded) | Low |
+| `/tmp/poket_v152_bridge_dist` | `21M` | Yes (rebuild script) | Low (verify SHA if kept) |
 
-### Android Gradle Diagnostics
-- Disk free on `/System/Volumes/Data`: **`8.6Gi` (`96%` used)**.
-- Missing local cache artifacts (confirmed absent, not a network failure):
-  - `~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlinx/kotlinx-coroutines-bom/1.8.1/`
-  - `~/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-gradle-plugin/1.9.25/`
-- `:app:compileDebugKotlin` **succeeded** on `temurin-17.jdk` + `ANDROID_HOME=$HOME/Library/Android/sdk`.
-- `:app:compileDebugUnitTestKotlin` **`NOT_RUN` / blocked** by those missing cache entries. No broad cache wipe or retry loop performed.
+## Phase B — Android Tests (`NOT_RUN`)
+- `:app:compileDebugKotlin` previously passed on `temurin-17.jdk` + `ANDROID_HOME=$HOME/Library/Android/sdk`.
+- `PushDeviceRegistrationRefreshTest` and debug APK build remain **`NOT_RUN`** because `~/.gradle/caches` is `0B` and disk is `96%` full (`8.6Gi` free). No broad downloads or cache wipes performed.
 
-### Staging Read-Only Inspection (`STAGING_NOT_DEPLOYED`)
-- LaunchAgent: `com.aixion.poket-staging-backend`, PID `59187`, elapsed `11:32:13` (started **before** v1.55 commit `8d5e890`).
-- Entry point: `/Library/Frameworks/Python.framework/Versions/3.14/bin/python3 -m uvicorn app.main:app --host 127.0.0.1 --port 18088 --log-level warning` in `/Users/madhuram/AixionLab/poket-p0-m1-wt/backend` (no `--reload`).
-- Existing `device_registration` rows (`3` total, **not** manually deleted):
-  - `device_f8f5907ece46` (`updated_at: 2026-12-24T08:00:06Z`, `token_sha12: 0ce4776619c0`) — pre-update; returned `FCM_ERROR_404` on pre-v1.55 backend (will be classified by v1.55 structured parser after rollout).
-  - `device_2e62f7d9acbb` (`updated_at: 2026-12-24T08:26:08Z`, `token_sha12: 8931daeed965`) — pre-update; returned `FCM_ERROR_404` on pre-v1.55 backend.
-  - `device_4039c92a884a` (`updated_at: 2026-12-24T19:06:26Z`, `token_sha12: feb4bb58160e`) — fresh Pixel LTE token from v1.54.
+## Phase C — Backend Regression, Staging Health & Rollback Integrity
+- **Isolated backend suite:** `AIXION_DB_PATH=/tmp/v155_final_val.db pytest tests/test_v155_fcm_reliability.py tests/test_notifications.py tests/test_notification_kind_semantics.py tests/test_device_registration_repository.py -q` → **`61 passed, 4 skipped in 1.55s`**.
+- **Staging live (`POST_PID=98817`, `cloudflared` PID `58689` untouched):**
+  - `LOCAL_HEALTH=200`, `PUBLIC_HEALTH=200`
+  - `LOCAL_UNAUTH_APPROVALS=401`, `PUBLIC_UNAUTH_APPROVALS=401`
+- **Production isolation:** `~/.cloudflared/config.yml` SHA-256 `da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`, `PORT_8000_FREE`.
+- **Rollback backup integrity:**
+  - File: `/Users/madhuram/.poket-staging/backups/poket_staging.pre_v155_20261224T200019Z.db` (`MODE: 0o600`, `BYTES: 212992`)
+  - `PRAGMA integrity_check`: **`ok`** (`DEVICE_REGISTRATIONS_IN_BACKUP: 3`).
+  - **Rollback gaps noted:** Schema is unchanged (no DB migration in v1.55), so rollback is `git checkout 0cc058a -- backend/app/notifications.py` + `launchctl kickstart -k gui/$(id -u)/com.aixion.poket-staging-backend` + restore backup only if needed. Rollback itself was **not** executed.
 
-## Reversible Staging Rollout & Pixel Validation Checklist (Awaiting Operator Approval)
-1. **Rollback baseline:** Note current commit (`0cc058a` prior to v1.55) so `git checkout 0cc058a -- backend/app/notifications.py` + LaunchAgent restart restores pre-v1.55 behavior immediately. Back up `~/.poket-staging/data/poket_staging.db` (mode `0600`).
-2. **Restart staging only:** `launchctl kickstart -k gui/$(id -u)/com.aixion.poket-staging-backend` (do **not** touch `cloudflared` or port `8000`).
-3. **Smoke tests:** `GET https://staging-poket.aixionlab.com/health` → `200`; unauthenticated `GET /approvals` → `401`.
-4. **Pixel check (optional, separately authorized):** Verify fresh `device_registration` metadata after foreground reopen on new APK (no raw tokens).
-5. **Stale-token cleanup check (next separately authorized approval only):** Confirm `notification.device_token_invalidated` audit events only for tokens Firebase explicitly returns `UNREGISTERED` for, and healthy `device_4039c92a884a` remains active.
-6. **Rollback criteria:** Any `/health` != `200`, unexpected `5xx` in staging logs, or purge of healthy `device_4039c92a884a`.
-
-### Staging Rollout Execution (`PASS_VERIFIED` — `2026-12-24T20:00:27Z`)
-- **Rollback backup (`0600`):** `/Users/madhuram/.poket-staging/backups/poket_staging.pre_v155_20261224T200019Z.db` (`212,992` bytes).
-- **Code loaded:** Confirmed `_classify_fcm_error_response()` (line 339) and `_is_expired_actionable_approval()` (line 617) in `/Users/madhuram/AixionLab/poket-p0-m1-wt/backend/app/notifications.py` (`cwd` of LaunchAgent PID).
-- **Restart:** `launchctl kickstart -k gui/$(id -u)/com.aixion.poket-staging-backend` (`PRE_PID=59187` → `POST_PID=98817`, `READY_AFTER_SECONDS=3`, single listener on `127.0.0.1:18088`).
-- **`cloudflared` untouched:** `CLOUDFLARED_PID=58689` before and after.
-- **Smoke checks:** `LOCAL_HEALTH=200`, `PUBLIC_HEALTH=200`, `LOCAL_UNAUTH_APPROVALS=401`, `PUBLIC_UNAUTH_APPROVALS=401`, `backend.err.log` empty.
-- **Device registrations unchanged (`3/3`):** `device_2e62f7d9acbb` (`8931daeed965`), `device_4039c92a884a` (`feb4bb58160e`), `device_f8f5907ece46` (`0ce4776619c0`). Zero approvals/pushes triggered.
-- **Production isolation:** `~/.cloudflared/config.yml` SHA-256 unchanged (`da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`), `PORT_8000_FREE`.
+## Phase D — Bounded Reversible Pixel Acceptance Plan (NOT EXECUTED — Requires Explicit Operator Authorization)
+1. **Prerequisites (operator approval required):**
+   - Free disk space on Mac 1, restore Gradle cache, run `PushDeviceRegistrationRefreshTest` and build staging debug APK (record SHA-256).
+   - Separate operator authorization required for: **(a)** installing new APK on Pixel, **(b)** one cellular test approval/notification (do **not** delete device rows manually).
+2. **Test cases:**
+   - **Authenticated foreground refresh (no logout):** Open updated APK while already signed in on LTE; verify new/updated `device_registration` timestamp/version (hash prefix only, zero raw tokens).
+   - **Structured `UNREGISTERED` cleanup:** On the one authorized push, confirm stale pre-update tokens returning FCM v1 `errorCode == UNREGISTERED` trigger `notification.device_token_invalidated` and healthy `device_4039c92a884a` stays active; bare HTTP `404` must NOT purge.
+   - **Transient / mismatch handling:** Verified via unit tests (`UNAVAILABLE` / `QUOTA_EXCEEDED` retryable without purge; `SENDER_ID_MISMATCH` surfaced without purge; expired approvals skipped).
+   - **Rollback criteria:** Any `/health != 200`, unexpected `5xx`, or purge of healthy `device_4039c92a884a`.
 
 ## Gate States
 
 | Gate | Status | Notes |
 |---|---|---|
-| `BACKEND_FCM_RELIABILITY` | **`UNIT_TESTS_PASS`** | `61 passed, 4 skipped in 1.21s` (isolated DB, 0 leaked rows) |
-| `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
-| `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`NOT_RUN`** | Missing local Gradle cache entries; `8.6Gi` free disk |
-| `STAGING_ROLLOUT` | **`PASS_VERIFIED`** | Restarted `PRE_PID=59187` → `POST_PID=98817` (`2026-12-24T20:00:27Z`); ready in `3s` |
+| `BACKEND_FCM_RELIABILITY` | **`UNIT_TESTS_PASS`** | `61 passed, 4 skipped in 1.55s` (isolated DB) |
+| `STAGING_ROLLOUT` | **`PASS_VERIFIED`** | Live on PID `98817` (`2026-12-24T20:00:27Z`) |
 | `STAGING_HEALTH` | **`PASS_VERIFIED`** | Local & public `/health` → `200` |
 | `STAGING_AUTH_NEGATIVE` | **`PASS_VERIFIED`** | Local & public unauth `/approvals` → `401` |
-| `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` DB backup + `git checkout 0cc058a -- backend/app/notifications.py` |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | Deferred until Gradle repair + APK build + operator approval |
+| `PRODUCTION_ISOLATION` | **`PASS_VERIFIED`** | `config.yml` SHA-256 unchanged, `PORT_8000_FREE` |
+| `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`3` devices) |
+| `ANDROID_FCM_REFRESH_COMPILE` | **`CODE_TESTED`** | `:app:compileDebugKotlin` succeeded on JDK 17 |
+| `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`NOT_RUN`** | `~/.gradle/caches` is `0B`; `8.6Gi` free disk (`96%` used) |
+| `PIXEL_VERIFICATION` | **`NOT_RUN`** | Plan ready; awaiting Gradle repair + operator approvals |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |

@@ -16,8 +16,9 @@
 | `STAGING_ROLLOUT` | **`PASS_VERIFIED`** | Restarted `com.aixion.poket-staging-backend` (`PRE_PID=59187` → `POST_PID=98817` at `2026-12-24T20:00:27Z`); `cloudflared` PID `58689` untouched; `0600` DB backup saved |
 | `STAGING_HEALTH` | **`PASS_VERIFIED`** | Local & public `/health` → `200` |
 | `STAGING_AUTH_NEGATIVE` | **`PASS_VERIFIED`** | Local & public unauth `/approvals` → `401` |
-| `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup + `git checkout 0cc058a -- backend/app/notifications.py` |
-| `PIXEL_VERIFICATION` | **`NOT_RUN`** | Deferred until Gradle repair + APK build + operator approval |
+| `ROLLBACK_READY` | **`PASS_VERIFIED`** | `0600` backup `PRAGMA integrity_check: ok` (`212,992` bytes, `3` devices) + `git checkout 0cc058a -- backend/app/notifications.py` |
+| `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`NOT_RUN`** | `~/.gradle/caches` is `0B` (empty); `8.6Gi` free disk (`96%` used) |
+| `PIXEL_VERIFICATION` | **`NOT_RUN`** | Bounded reversible plan documented; awaiting Gradle repair + operator approvals |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Preserved from v1.54 |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |
