@@ -110,6 +110,13 @@
 - Added `DiagnosticNotificationClassifier.kt` + wired `ControlTowerMessagingService.kt` to display exact `entity_type == "diagnostic_test"` AND `notification_kind == "DIAGNOSTIC_TEST"` (with valid `diag_*` correlation ID) on separate channel `aixion_staging_diagnostic` (fixed title/body, no approval deep link or action buttons, respects `POST_NOTIFICATIONS`). Existing approval routing unchanged.
 - Targeted unit tests (`DiagnosticNotificationClassifierTest` + `ApprovalNotificationPreviewTest` via direct cached Gradle `8.10.2`, no APK build): **`8 tests, 8 passed, 0 failures, 0 errors, 0 skipped`** (`BUILD SUCCESSFUL in 1m 36s`, `EXIT_CODE=0`, disk min `5,621,496 KiB` / `5.36 GiB`).
 - Not yet built into an APK or installed on Pixel; data-only background behavior requires live device verification after separate build/install approvals.
+- **Offline staging diagnostic APK build (`V155_DIAGNOSTIC_APK_BUILD=PASS_VERIFIED` — `2026-12-24T21:51:52Z–21:53:13Z`):**
+  - Command: `"$GRADLE_BIN" :app:assembleDebug -PAIXION_API_BASE_URL=https://staging-poket.aixionlab.com/ -PAIXION_FIREBASE_CONFIG_ENABLED=true --offline --no-daemon --console=plain` (direct Gradle `8.10.2`, existing isolated `/tmp/poket_v155_gradle_home_20261224T2030Z`).
+  - Result: **`EXIT_CODE=0`**, `BUILD SUCCESSFUL in 1m 10s` (`ELAPSED_S=81`, `39 actionable tasks: 13 executed, 26 up-to-date`).
+  - Artifact: `/Users/madhuram/AixionLab/poket-p0-m1-wt/mobile/android/app/build/outputs/apk/debug/app-debug.apk` (`12,989,983` bytes, `mtime=2026-12-25T03:23:05 IST`, SHA-256 **`38caca2b93422e30fdd26a7d4014799b2735fb97244ec022e69b943e1813cd23`**; replaced prior `9e0a0fe3...` at output path).
+  - DEX inclusion proof (`5/5` True): `DiagnosticNotificationClassifier`, `aixion_staging_diagnostic`, `DIAGNOSTIC_TEST`, `diagnostic_test`, `Poket staging diagnostic`.
+  - Identity: `com.aixion.controltower.debug`, `versionCode=1`, `versionName=0.1.0`, `minSdk=26`, `targetSdk=35`, `CN=Android Debug` (`8c8897c9...`), `AIXION_API_BASE_URL=https://staging-poket.aixionlab.com/`.
+  - Disk: Before `11,015,828 KiB` (`10.50 GiB`) → min `10,699,556 KiB` (`10.20 GiB`) → after `10,724,192 KiB` (`10.23 GiB`). `PIXEL_INSTALL=NOT_RUN`, `LIVE_FCM_SENDS=0`, `STAGING_RESTART=NOT_RUN`.
 
 ## Gate States
 
@@ -128,7 +135,8 @@
 | `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent (`TEST_PATH_BLOCKED`) |
 | `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | Option B endpoint implemented, **not deployed** yet; 0 live sends, 0 deletions |
 | `V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION` | **`CODE_TESTED`** | `POST /notifications/test-push` disabled by default; `67 passed, 4 skipped` |
-| `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed (no APK build/install) |
+| `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed |
+| `V155_DIAGNOSTIC_APK_BUILD` | **`PASS_VERIFIED`** | Offline Gradle `8.10.2` (`1m 10s`, `12,989,983` B, SHA-256 `38caca2b...`, `5/5` DEX hits, not installed) |
 | `V155_DIAGNOSTIC_ENDPOINT_STAGING_DEPLOY` | **`NOT_RUN`** | Requires separate staging deploy/restart approval |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Historical v1.54 proof preserved unchanged |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
