@@ -1,0 +1,38 @@
+# Poket v1.56 — Three Desktop Adapter Status (GUI vs CLI)
+
+- **Date:** 2026-12-25
+- **Baseline:** `e7568a9c9ac1da561acd305b46b9be7dbe038d9b` (Antigravity Phase 1 `PASS_VERIFIED`)
+- **Rule:** Success in one app or in a CLI runtime **never** substitutes for native GUI proof in another app.
+
+## 1. Antigravity Desktop (`Antigravity.app 2.42.0`) — **`GUI_PASS_VERIFIED`**
+
+- **GUI Evidence (Phase 1):** Real native `language_server` (`pid 1016`, `conversationId=e1a7057b-ad44-44a2-98bc-9c34e1ce8f06`) executed workspace-local `.agents/hooks.json` (`PreToolUse`, `write_file`).
+  - **Approve workflow:** `approval_e8f681b6452d` → Pixel LTE Approve → `/consume` (`audit_381b70d449cc`) → `approve_marker.txt` = `V156_GUI_APPROVE_OK`.
+  - **Deny workflow:** `approval_427371558a33` → Pixel LTE Deny → hook `deny` → `deny_marker.txt` `ABSENT`.
+- **CLI Evidence (Separate):** v1.54 Mac 2 `agy 1.6.4` `CLI_E2E_VERIFIED`.
+- **Fix completed in this checkpoint:** `integrations/aixion_deadline_http.py` now sends `User-Agent: PoketBridge/0.2` by default, eliminating the Cloudflare WAF `403 error code: 1010` block encountered in Phase 1.
+- **Persistent opt-in workspace design:** Reversible workspace-local `.agents/hooks.json` installer (`bridge/poket_bridge.py` + `integrations/antigravity/setup_workspace.py`) with pinned `0600` `ScopeContract` and zero edits to `~/.gemini/config/hooks.json`.
+
+## 2. Codex / ChatGPT Desktop (`ChatGPT.app 26.1218.51550`) — **`RESEARCH_ONLY`**
+
+- **App / Process Evidence (Read-Only):** `/Applications/Codex.app` absent; `/Applications/ChatGPT.app` (`com.openai.codex`) runs managed daemon `codex app-server --listen unix:// --analytics-default-enabled --managed-daemon` (PID `8708`).
+- **Official Mechanism:** `codex-rs/app-server` uses bidirectional JSON-RPC (`item/commandExecution/requestApproval`) over WebSocket/Unix socket; `codex` CLI separately supports `.codex/hooks.json` (`PermissionRequest`).
+- **GUI vs CLI:** `codex-cli 0.180.0` is `CLI_E2E_VERIFIED` (fail-closed timeout/deny). **Native `ChatGPT.app` GUI is `RESEARCH_ONLY` / unverified** — do not assume CLI hooks control GUI-owned threads, and do not attach to the managed `unix://` daemon socket without documented support and explicit authorization.
+- **Target Approve / Deny Workflows (Pending Authorization):**
+  - Approve: benign file creation inside disposable workspace → Pixel Approve → same GUI session writes marker.
+  - Deny: benign file creation → Pixel Deny → same GUI session blocks write; marker absent.
+
+## 3. Claude Desktop (`Claude.app 19.28495.1`) — **`RESEARCH_ONLY`**
+
+- **App / Process Evidence (Read-Only):** `/Applications/Claude.app` (`com.anthropic.claudefordesktop`) installed, not running during probe. `~/Library/Application Support/Claude/claude_desktop_config.json` and `~/.claude/settings.json` present (untouched).
+- **Official Mechanism Distinction:**
+  - **Claude Code agentic loops (CLI / IDE / Code tab):** Documented `PreToolUse` / `PermissionRequest` hooks in `.claude/settings.json` (`type: "command"` or HTTP; MCP tools named `mcp__<server>__<action>`).
+  - **Classic Claude Desktop chat / MCP approvals:** Configured via `claude_desktop_config.json`; **not** documented to invoke `.claude/settings.json` hooks.
+- **Current Poket Gap:** No Claude approval hook adapter exists yet (only read-only `integrations/claude/review_diff.py`). Both `~/.claude` and `~/Library/Application Support/Claude` are now protected by `bridge/poket_bridge.py` and `bridge/desktop_operator.py`.
+- **Target Approve / Deny Workflows (Pending Adapter + Authorization):**
+  - Approve: disposable workspace `PreToolUse` / `PermissionRequest` write → Pixel Approve → exact session creates marker.
+  - Deny: same → Pixel Deny → marker absent.
+
+## What Is Explicitly NOT Complete
+
+**Poket v1.56 is NOT a three-app implementation completion.** Only Antigravity Desktop (`2.42.0`) has `GUI_PASS_VERIFIED`.

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Mapping, cast
 from urllib.parse import urlsplit
 
+DEFAULT_USER_AGENT = "PoketBridge/0.2"
 _MAX_HEADER_BYTES = 64 * 1024
 _MAX_HEADER_LINE_BYTES = 8 * 1024
 _READ_CHUNK_BYTES = 16 * 1024
@@ -165,6 +166,9 @@ async def _request_async(
             except UnicodeEncodeError:
                 raise ValueError("HTTP headers must use ASCII names and Latin-1 values") from None
             request_lines.append(f"{name}: {value}")
+        has_user_agent = any(name.lower() == "user-agent" for name in headers)
+        if not has_user_agent:
+            request_lines.append(f"User-Agent: {DEFAULT_USER_AGENT}")
         if body is not None:
             request_lines.append(f"Content-Length: {len(body)}")
         request_lines.append("Connection: close")

@@ -20,6 +20,8 @@
 | `NATIVE_GUI_ANTIGRAVITY_DESKTOP` | **`PASS_VERIFIED`** | Both approve and deny proven natively in `Antigravity.app 2.42.0` (temporary agent revoked `401`, temp hooks removed; repo User-Agent Cloudflare `1010` follow-up defect logged) |
 | `V156_NATIVE_GUI_CODEX_DESKTOP` | **`RESEARCH_ONLY`** | `Codex.app` absent; `ChatGPT.app 26.1218.51550` (`com.openai.codex`) runs `codex app-server --listen unix:// --managed-daemon` (PID `8708`); no socket attached |
 | `V156_NATIVE_GUI_CLAUDE_DESKTOP` | **`RESEARCH_ONLY`** | `Claude.app 19.28495.1` installed; no Poket approval hook adapter exists yet (only read-only `integrations/claude/review_diff.py`) |
+| `V156_HTTP_USER_AGENT_FIX` | **`UNIT_TESTS_PASS`** | `integrations/aixion_deadline_http.py` now emits `User-Agent: PoketBridge/0.2` by default (preserves explicit caller header); fixes Cloudflare WAF `403/1010` |
+| `V156_DESKTOP_OPERATOR_RUNNER` | **`UNIT_TESTS_PASS`** | `bridge/desktop_operator.py` explicit modes (`discover`/`prepare`/`exercise`/`verify`/`cleanup`/`report`), no auto-retry on `AMBIGUOUS_TIMEOUT`, 4 global config roots protected |
 | `V155_STALE_TOKEN_AUTH_AUDIT` | **`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`** | Manifest `p0_m1_v155_evidence_manifest.json` lacks a separate explicit authorization record for stale-token sends; historical results preserved untouched |
 | `A3_CLEAN_MAC_PKG` | **`PASS_VERIFIED`** | Preserved from v1.54 |
 | `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | Preserved from v1.55 |

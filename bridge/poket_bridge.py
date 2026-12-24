@@ -216,11 +216,13 @@ def detect_tools() -> dict[str, Any]:
 
 
 def _reject_global_config_workspace(workspace: Path) -> None:
-    """Fail closed if the workspace path targets global ~/.codex or ~/.gemini."""
+    """Fail closed if the workspace path targets global agent config directories."""
     home = Path.home().resolve()
     forbidden_roots = [
         (home / ".codex").resolve(),
         (home / ".gemini").resolve(),
+        (home / ".claude").resolve(),
+        (home / "Library" / "Application Support" / "Claude").resolve(),
     ]
     resolved = workspace.resolve()
     for root in forbidden_roots:

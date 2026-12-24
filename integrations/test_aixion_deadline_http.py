@@ -124,6 +124,77 @@ def test_redirect_is_returned_without_following() -> None:
     assert response.headers["location"] == "/elsewhere"
 
 
+def test_default_user_agent_header_is_sent() -> None:
+    captured: list[bytes] = []
+
+    def handler(conn: socket.socket) -> None:
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+
+    listener = socket.socket()
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    listener.settimeout(2)
+    url = f"http://127.0.0.1:{listener.getsockname()[1]}/ua"
+
+    def serve() -> None:
+        conn, _ = listener.accept()
+        with conn:
+            conn.settimeout(2)
+            buf = bytearray()
+            while b"\r\n\r\n" not in buf:
+                chunk = conn.recv(1024)
+                if not chunk:
+                    break
+                buf.extend(chunk)
+            captured.append(bytes(buf))
+            handler(conn)
+        listener.close()
+
+    t = threading.Thread(target=serve, daemon=True)
+    t.start()
+    try:
+        resp = request("GET", url, {}, None, 1.0, 1024)
+    finally:
+        t.join(timeout=2)
+    assert resp.status == 200
+    assert f"User-Agent: {aixion_deadline_http.DEFAULT_USER_AGENT}\r\n".encode("latin-1") in captured[0]
+
+
+def test_explicit_user_agent_header_is_preserved() -> None:
+    captured: list[bytes] = []
+    listener = socket.socket()
+    listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    listener.bind(("127.0.0.1", 0))
+    listener.listen(1)
+    listener.settimeout(2)
+    url = f"http://127.0.0.1:{listener.getsockname()[1]}/ua-custom"
+
+    def serve() -> None:
+        conn, _ = listener.accept()
+        with conn:
+            conn.settimeout(2)
+            buf = bytearray()
+            while b"\r\n\r\n" not in buf:
+                chunk = conn.recv(1024)
+                if not chunk:
+                    break
+                buf.extend(chunk)
+            captured.append(bytes(buf))
+            conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+        listener.close()
+
+    t = threading.Thread(target=serve, daemon=True)
+    t.start()
+    try:
+        resp = request("GET", url, {"User-Agent": "CustomAgent/1.0"}, None, 1.0, 1024)
+    finally:
+        t.join(timeout=2)
+    assert resp.status == 200
+    assert b"User-Agent: CustomAgent/1.0\r\n" in captured[0]
+    assert aixion_deadline_http.DEFAULT_USER_AGENT.encode("latin-1") not in captured[0]
+
+
 def test_content_length_over_limit_is_rejected() -> None:
     server = _serve(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\ndata")
     try:
