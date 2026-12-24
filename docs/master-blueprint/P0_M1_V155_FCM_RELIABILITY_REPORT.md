@@ -129,6 +129,13 @@
   - No-send validation: `LOCAL_HEALTH=200`, `PUBLIC_HEALTH=200`, `LOCAL_UNAUTH_APPROVALS=401`, `PUBLIC_UNAUTH_APPROVALS=401`, `LOCAL_UNAUTH_TEST_PUSH=401`, `PUBLIC_UNAUTH_TEST_PUSH=401`, `backend.err.log` empty.
   - DB counts unchanged (`INTEGRITY=ok`): `device_registration=3`, `notification=16`, `approval_request=11`, `audit_event=65`, `invalidated=0`.
   - `LIVE_FCM_SENDS=0`, `PIXEL_ACTIONS=0`, `PRODUCTION_CHANGES=NONE`, disk free `11,130,452 KiB` (`10.61 GiB`).
+- **Single live Pixel LTE diagnostic push (`PIXEL_FCM_DELIVERY=PASS_VERIFIED` — `2026-12-24T22:21:15.916Z` / `2026-12-25T03:51:15.916 IST`):**
+  - `POST_ATTEMPTS=1`, `LIVE_FCM_SENDS=1`, `STALE_DEVICE_SENDS=0`, `PRODUCTION_CHANGES=NONE`.
+  - Target: `device_4039c92a884a` ONLY (Pixel 10 Pro Fold `61191FDCG000KZ`, `Wi-Fi is disabled`, active default net `816` `MOBILE[LTE]`).
+  - Request: `POST https://staging-poket.aixionlab.com/notifications/test-push` `{"device_id":"device_4039c92a884a"}` (no-redirect handler, 0 retries) → **`HTTP 200`**.
+  - Sanitized response: `correlation_id="diag_7d733f6a089d"`, `provider_status="PROVIDER_ACCEPTED"`, `error_category=null`, `device_invalidated=false`, `handset_delivery_confirmed=false`.
+  - Passive OS observation (`adb shell dumpsys notification --noredact`): **`NotificationRecord` matched exact `tag=poket_diag_diag_7d733f6a089d`**, `importance=3`, `contentIntent=null` (no approval deep link, no actions), `vis=0`, `android.title="Poket staging diagnostic"`, `android.text="Test notification — no action required"`, `when=1798150878600` (`~2.7s` end-to-end latency over pure LTE).
+  - DB pre == post (`INTEGRITY=ok`): `device_registration=3`, `notification=16`, `approval_request=11`, `audit_event=65`, `invalidated=0`. Target `device_4039c92a884a` (`token_sha12=feb4bb58160e`) intact. Disk free `10,514,296 KiB` (`10.03 GiB`).
 
 ## Gate States
 
@@ -144,7 +151,7 @@
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`) |
 | `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` (`EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, staging URL + debug cert verified) |
 | `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | In-place `adb install -r` on Pixel 10 Pro Fold (pure LTE, no logout) auto-refreshed `device_4039c92a884a` at `2026-12-24T20:45:32.222835Z` |
-| `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent (`TEST_PATH_BLOCKED`) |
+| `PIXEL_FCM_DELIVERY` | **`PASS_VERIFIED`** | `diag_7d733f6a089d` (`HTTP 200`, `PROVIDER_ACCEPTED`) observed in Pixel OS `dumpsys notification` (`tag=poket_diag_diag_7d733f6a089d`, `contentIntent=null`, exact title/body, pure LTE, `~2.7s`) |
 | `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | Option B endpoint implemented, **not deployed** yet; 0 live sends, 0 deletions |
 | `V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION` | **`CODE_TESTED`** | `POST /notifications/test-push` disabled by default; `67 passed, 4 skipped` |
 | `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed |

@@ -20,7 +20,7 @@
 | `ANDROID_FCM_REFRESH_UNIT_TESTS` | **`PASS_VERIFIED`** | Option 1: `PushDeviceRegistrationRefreshTest` `5/5` passed (`EXIT_CODE=0`, `4m 47s`, disk min `6.54 GiB`, zero deletions) |
 | `V155_DEBUG_APK_BUILD` | **`PASS_VERIFIED`** | Direct Gradle `8.10.2` in isolated `GRADLE_USER_HOME` (`1.0G`, `0` deletions); `EXIT_CODE=0`, `5m 54s`, `12,986,886` B, SHA-256 `9e0a0fe35bebd814c22fe9bded2f3f9e5711b7a2def0926ac550350621d00740`, `com.aixion.controltower.debug`, staging URL verified |
 | `PIXEL_FOREGROUND_REFRESH` | **`PASS_VERIFIED`** | In-place `adb install -r` (SHA-256 `9e0a0fe3...`) on Pixel 10 Pro Fold over pure LTE auto-refreshed `device_4039c92a884a` (`19:06:26Z` → `20:45:32Z`) with no logout |
-| `PIXEL_FCM_DELIVERY` | **`NOT_VERIFIED`** | No push sent (`TEST_PATH_BLOCKED`) |
+| `PIXEL_FCM_DELIVERY` | **`PASS_VERIFIED`** | `diag_7d733f6a089d` (`HTTP 200`, `PROVIDER_ACCEPTED`) observed in Pixel OS `dumpsys notification` (`tag=poket_diag_diag_7d733f6a089d`, `contentIntent=null`, exact title/body, pure LTE, `~2.7s`) |
 | `PIXEL_FCM_UNREGISTERED_CLEANUP` | **`TEST_PATH_BLOCKED`** | Option B endpoint implemented, **not deployed** yet; 0 live sends, 0 deletions |
 | `V155_DIAGNOSTIC_ENDPOINT_IMPLEMENTATION` | **`CODE_TESTED`** | Disabled-by-default `POST /notifications/test-push`; `67 passed, 4 skipped in 1.34s` |
 | `V155_ANDROID_DIAGNOSTIC_HANDLER` | **`CODE_TESTED`** | `DiagnosticNotificationClassifierTest` `4/4` + `ApprovalNotificationPreviewTest` `4/4` passed |
