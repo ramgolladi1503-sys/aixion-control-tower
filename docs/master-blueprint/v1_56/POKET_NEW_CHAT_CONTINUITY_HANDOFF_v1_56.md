@@ -8,17 +8,13 @@
 - **Staging (untouched in v1.56):** `https://staging-poket.aixionlab.com/` (`127.0.0.1:18088`, LaunchAgent PID `11327`; `cloudflared` PID `58689`; sole active Pixel registration `device_4039c92a884a`).
 - **Protected Production (untouched in v1.56):** `aixioncontroltower.aixionlab.com`, port `8000` free, `~/.cloudflared/config.yml` SHA-256 `da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`.
 
-## v1.56 Summary (Read-Only Investigation Only)
-- **Installed Desktop Apps (Mac 1):** `Antigravity.app 2.42.0` (`com.google.antigravity`), `ChatGPT.app 26.1218.51550` (`com.openai.codex`; `Codex.app` absent), `Claude.app 19.28495.1` (`com.anthropic.claudefordesktop`).
-- **Installed CLIs (Mac 1):** `agy 1.6.4`, `codex-cli 0.180.0`, `claude 2.1.221 (Claude Code)`.
-- **Existing Poket Adapters:**
-  - `integrations/antigravity/aixion_pre_tool_hook.py` (`CLI_E2E_VERIFIED` via v1.54 `agy 1.6.4`).
-  - `integrations/codex/aixion_permission_request_hook.py` (`CLI_E2E_VERIFIED` timeout/deny via `codex-cli 0.180.0`).
-  - `integrations/claude/review_diff.py` (read-only diff reviewer only — no approval hook adapter yet).
-  - `bridge/poket_bridge.py` marks `desktop_gui_integration.supported = false` for all three.
-- **Competitors (Agent Approve, AgentPager, Agents At Work):** All rely on vendor hooks or managed CLI/`tmux` sessions; none proves hookless interception of closed native vendor desktop GUI windows.
-- **Truthful Gate Statuses:** `NATIVE_GUI_ANTIGRAVITY_DESKTOP=GUI_NOT_VERIFIED`, `NATIVE_GUI_CODEX_DESKTOP=GUI_NOT_VERIFIED`, `NATIVE_GUI_CLAUDE_DESKTOP=GUI_NOT_VERIFIED`. Prior v1.54/v1.55 `PASS_VERIFIED` gates preserved.
-- **Zero mutations:** No hooks, global configs, backend, staging, Pixel, or production resources were modified; zero FCM pushes sent; zero approvals created.
+## v1.56 Phase 1 Summary (Antigravity GUI Proven; Codex/Claude Research-Only)
+- **`V156_NATIVE_GUI_ANTIGRAVITY_APPROVE=PASS_VERIFIED`:** Native `Antigravity.app 2.42.0` (`language_server` `pid 1016`, `conversationId=e1a7057b-ad44-44a2-98bc-9c34e1ce8f06`) → `approval_e8f681b6452d` → FCM `notification_9e60f52558dd` (`SENT`) → Pixel LTE Approve (`audit_88c68d123854`) → `/consume` (`audit_381b70d449cc`) → `auto_approve` → `/tmp/poket_v156_agy_gui_ws/approve_marker.txt` = `V156_GUI_APPROVE_OK` (`SHA-256: c163e8ad60517e46a07a9a10f1c1e486fd66435ae3948f74859fea053d8b17f1`).
+- **`V156_NATIVE_GUI_ANTIGRAVITY_DENY=PASS_VERIFIED`:** Same GUI session → `approval_427371558a33` → FCM `notification_e5a6ed4be968` (`SENT`) → Pixel LTE Deny (`audit_cc45e4b9c6ab`) → hook `deny` → `deny_marker.txt` `ABSENT`.
+- **Cleanup verified:** `agent_aa38b16e6276` revoked (`200→401`), temp `.agents/hooks.json` removed from both KBA dirs, token file deleted, all 4 global configs + `~/.cloudflared/config.yml` SHA-256 matched preflight byte-for-byte, `PUBLIC_HEALTH=200`, `PUBLIC_UNAUTH_APPROVALS=401`, `PORT_8000=FREE`.
+- **Repo defect logged (not patched in Phase 1):** `integrations/aixion_deadline_http.py` sends default `Python-urllib` `User-Agent`, blocked by Cloudflare WAF (`403 error code: 1010`).
+- **Codex/Claude remain `RESEARCH_ONLY`:** `ChatGPT.app 26.1218.51550` observed running `codex app-server --listen unix:// --managed-daemon` (PID `8708`); `Claude.app 19.28495.1` lacks a Poket approval hook adapter.
+- **v1.55 audit note:** `p0_m1_v155_evidence_manifest.json` lacks a separate explicit authorization record for stale-token sends (`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`); historical results untouched.
 
 ## One Next Operator Action
-Decide whether to authorize **Phase 1 bounded native-GUI proof for Antigravity Desktop (`Antigravity.app 2.42.0`)** in a disposable workspace (`/tmp/poket_v156_agy_gui_ws`) with one harmless `write_file` **Approve** and one harmless `write_file` **Deny** on Pixel LTE, followed by immediate token revocation (`401`) and hook uninstall.
+Fix the default `User-Agent` header in `integrations/aixion_deadline_http.py` (Cloudflare `1010` WAF block), then authorize the bounded **Codex/ChatGPT Desktop (`26.1218.51550`)** read-only hook trace and/or **Claude approval hook adapter**. **v1.56 is NOT a three-app completion yet.**

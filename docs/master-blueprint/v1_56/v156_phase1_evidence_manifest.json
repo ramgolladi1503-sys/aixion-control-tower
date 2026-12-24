@@ -1,0 +1,113 @@
+{
+  "milestone": "Poket v1.56 Phase 1",
+  "date_utc": "2026-12-24",
+  "repository": "ramgolladi1503-sys/aixion-control-tower",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "a3cc259003f3d814f213da3e48c6eb2a688d2db4",
+  "desktop_app": {
+    "path": "/Applications/Antigravity.app",
+    "bundle_id": "com.google.antigravity",
+    "version": "2.42.0",
+    "build": "2.42.0",
+    "hook_ppid": 1016,
+    "hook_ppid_comm": "/Applications/Antigravity.app/Contents/Resources/bin/language_server",
+    "conversation_id": "e1a7057b-ad44-44a2-98bc-9c34e1ce8f06"
+  },
+  "temporary_agent": {
+    "agent_id": "agent_aa38b16e6276",
+    "project_id": "project_0089f2520e91",
+    "token_sha12": "5f510282dac2",
+    "revoked_http": 200,
+    "post_revoke_identity_http": 401,
+    "prior_revoked_setup_attempts": [
+      "agent_5cdf105267ed",
+      "agent_04e8019f0b8a"
+    ]
+  },
+  "test_a_approve": {
+    "gate": "V156_NATIVE_GUI_ANTIGRAVITY_APPROVE",
+    "status": "PASS_VERIFIED",
+    "approval_id": "approval_e8f681b6452d",
+    "approval_status": "APPROVED",
+    "notification_id": "notification_9e60f52558dd",
+    "push_status": "SENT",
+    "push_attempts": 1,
+    "correlation_id": "1bd38cc9a2e46ecc",
+    "hook_decision": "auto_approve",
+    "hook_exit_code": 0,
+    "audit_created": "audit_e70f54f55565",
+    "audit_decision": "audit_88c68d123854",
+    "audit_consumed": "audit_381b70d449cc",
+    "marker_path": "/tmp/poket_v156_agy_gui_ws/approve_marker.txt",
+    "marker_present": true,
+    "marker_content": "V156_GUI_APPROVE_OK",
+    "marker_sha256": "c163e8ad60517e46a07a9a10f1c1e486fd66435ae3948f74859fea053d8b17f1",
+    "completed_utc": "2026-12-24T23:19:38.069698+00:00"
+  },
+  "test_b_deny": {
+    "gate": "V156_NATIVE_GUI_ANTIGRAVITY_DENY",
+    "status": "PASS_VERIFIED",
+    "approval_id": "approval_427371558a33",
+    "approval_status": "DENIED",
+    "notification_request_id": "notification_e5a6ed4be968",
+    "notification_confirm_id": "notification_b82741388fba",
+    "push_status": "SENT",
+    "correlation_id": "d4b3f6cd62d10b83",
+    "hook_decision": "deny",
+    "hook_exit_code": 0,
+    "audit_created": "audit_546f917bf45a",
+    "audit_decision": "audit_cc45e4b9c6ab",
+    "marker_path": "/tmp/poket_v156_agy_gui_ws/deny_marker.txt",
+    "marker_present": false,
+    "completed_utc": "2026-12-24T23:21:11.568101+00:00"
+  },
+  "initial_fail_closed_scope_deny": {
+    "ts_utc": "2026-12-24T23:11:36.474281+00:00",
+    "decision": "deny",
+    "reason_code": "UNCLASSIFIED_TASK_DENIED",
+    "proven_gui_synchronous_deny": true
+  },
+  "parallel_research_findings": {
+    "codex_desktop": {
+      "gate": "V156_NATIVE_GUI_CODEX_DESKTOP",
+      "status": "RESEARCH_ONLY",
+      "app_bundle": "/Applications/ChatGPT.app",
+      "bundle_id": "com.openai.codex",
+      "version": "26.1218.51550",
+      "observed_daemon_pid": 8708,
+      "observed_daemon_mode": "codex app-server --listen unix:// --analytics-default-enabled --managed-daemon",
+      "socket_attached": false
+    },
+    "claude_desktop": {
+      "gate": "V156_NATIVE_GUI_CLAUDE_DESKTOP",
+      "status": "RESEARCH_ONLY",
+      "app_bundle": "/Applications/Claude.app",
+      "bundle_id": "com.anthropic.claudefordesktop",
+      "version": "19.28495.1",
+      "process_running": false,
+      "poket_approval_adapter_present": false
+    }
+  },
+  "v155_stale_token_authorization_audit": {
+    "manifest_has_explicit_authorization_record": false,
+    "classification": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
+    "historical_results_altered": false
+  },
+  "newly_discovered_defects": [
+    "integrations/aixion_deadline_http.py uses default Python-urllib User-Agent, which Cloudflare WAF blocks with HTTP 403 error code 1010; workaround applied only inside isolated /tmp/poket_v156_agy_gui_home/hook_wrapper.py"
+  ],
+  "cleanup_and_isolation": {
+    "kba_temp_hooks_removed": [
+      "/Users/madhuram/Documents/ChatGPT/KBA/.agents",
+      "/Users/madhuram/Documents/ChatGPT/KBA-antigravity-v2/.agents"
+    ],
+    "token_file_deleted": true,
+    "global_configs_sha256_unchanged": true,
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000_free": true,
+    "public_health_http": 200,
+    "public_unauth_approvals_http": 401
+  },
+  "three_app_completion": false,
+  "secrets_exposed": false
+}

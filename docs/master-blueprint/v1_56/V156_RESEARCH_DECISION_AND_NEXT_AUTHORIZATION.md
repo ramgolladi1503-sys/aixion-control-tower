@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-25
 - **Baseline:** `bb194c3d213c7c4f72a447b1830d87dca055a7b7` (`feat/poket-p0-m1-remote-control-tower`)
-- **Decision:** Keep all three native desktop GUI integrations honestly classified as **`GUI_NOT_VERIFIED`**. Do **not** infer GUI support from CLI proofs or competitor claims.
+- **Decision (Updated post-Phase 1):** **Antigravity Desktop (`2.42.0`)** is now **`PASS_VERIFIED`** for native GUI **Approve** (`V156_NATIVE_GUI_ANTIGRAVITY_APPROVE`) and **Deny** (`V156_NATIVE_GUI_ANTIGRAVITY_DENY`). **Codex/ChatGPT Desktop (`26.1218.51550`)** and **Claude Desktop (`19.28495.1`)** remain **`RESEARCH_ONLY`**. **v1.56 is NOT a three-app completion yet.**
 
 ## Summary of Findings
 
