@@ -25,7 +25,7 @@
   - Approve: benign file creation inside disposable workspace → Pixel Approve → same GUI session writes marker.
   - Deny: benign file creation → Pixel Deny → same GUI session blocks write; marker absent.
 
-- **Hook-Trust Discovery (2026-12-25):** See `V156_CODEX_HOOK_TRUST_AND_DISPATCH_FINDINGS.md` and `V156_CODEX_EXISTING_GUI_APP_SERVER_OWNERSHIP.md`. Bundled runtime is `codex-cli 0.180.0-alpha.5.1`; `openai/codex` confirms **per-hook trust is separate from project `trust_level`** and Desktop silently skips untrusted hooks. Recommended next test: explicitly trust one disposable workspace hook via CLI `/hooks` review and re-check `codex_probe.jsonl` before pivoting to `codex app-server`.
+- **Falsification Result (2026-12-25):** **`BLOCKED_GLOBAL_TRUST_WRITE`** + **`BLOCKED_GUI_AUTOMATION_UNAVAILABLE`**. Bundled `codex-cli 0.180.0-alpha.5.1` confirms persisted per-hook trust (`--dangerously-bypass-hook-trust` help) is stored under **`[hooks.state]` in global `~/.codex/config.toml`** (`11` historical entries incl. PK-11; `poket_test` absent). Stopped cleanly with zero mutations; see `V156_CODEX_TRUST_FALSIFICATION_REPORT.md` & `V156_CODEX_NATIVE_GUI_NEXT_DECISION.md`.
 
 ## 3. Claude Desktop (`Claude.app 20.3155.1` **`Code` tab**) — **`GUI_PASS_VERIFIED`**
 
