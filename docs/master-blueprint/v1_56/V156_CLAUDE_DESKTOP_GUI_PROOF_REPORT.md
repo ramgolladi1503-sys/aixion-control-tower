@@ -1,34 +1,44 @@
 # Poket v1.56 — Claude Desktop Code-Tab Native GUI Proof Report
 
-- **Date:** 2026-12-25 (`2026-12-25T00:03Z`)
-- **Baseline Commit:** `1e77b17cb9856b0b001b10d23e61eb698aad5238` (`feat/poket-p0-m1-remote-control-tower`)
-- **App Inspected:** `/Applications/Claude.app` (`com.anthropic.claudefordesktop`, version `20.3155.1`, build `20.3155.1`, running `PID 22425`)
-- **Result:** **`BLOCKED_GUI_AUTOMATION`** (stopped cleanly before minting tokens, creating approvals, or touching any workspace — **`LIVE_ATTEMPTS=0`**)
+- **Date:** 2026-12-25 (`2026-12-25T00:10Z..00:15Z`)
+- **Baseline Commit:** `1e77b17cb9856b0b001b10d23e61eb698aad5238` (supervised run authorized after `89df1d0` `BLOCKED_GUI_AUTOMATION`)
+- **Desktop App:** `/Applications/Claude.app` (`com.anthropic.claudefordesktop`, version `20.3155.1`, build `20.3155.1`)
+- **Runtime Origin (`ppid_comm`):** `/Users/madhuram/Library/Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude` (`pid 27099`)
+- **Session ID:** `034ea688-d56a-42d1-b79b-6f8dacd0ef63` · **`cwd`:** `/private/tmp/poket_v156_claude_gui_ws`
+- **Ephemeral Agent:** `agent_41417c5f4c68` (`CLAUDE`, `project_0089f2520e91`, `token_sha12=3b06a656582e`), revoked **`200 → 401`**
 
 ## Gate Results
 
 | Gate | Status | Evidence |
 |---|---|---|
-| `V156_NATIVE_GUI_CLAUDE_APPROVE` | **`BLOCKED_GUI_AUTOMATION`** | `Claude.app 20.3155.1` exposes no AppleScript dictionary (`NO_APPLESCRIPT_FLAG`, `NO_SDEF`), no CLI binary in `Contents/MacOS/`, only `claude://` & MSAL URL schemes, and empty `System Events` window list. Cannot safely open a fresh isolated `Code`-tab session and submit a prompt without blind UI scripting or interrupting an existing session. |
-| `V156_NATIVE_GUI_CLAUDE_DENY` | **`BLOCKED_GUI_AUTOMATION`** | Same blocker. Zero Claude CLI substitution performed; zero live approvals created. |
-| `V156_CLAUDE_HOOK_ADAPTER` | **`UNIT_TESTS_PASS`** | Preserved from `2d92255` (`integrations/claude/aixion_claude_hook.py`). |
-| `V156_NATIVE_GUI_ANTIGRAVITY_APPROVE` / `DENY` | **`PASS_VERIFIED`** | Preserved from `e7568a9` (not re-run). |
-| `V156_NATIVE_GUI_CODEX_DESKTOP` | **`GUI_HOOK_NOT_FIRED_WITH_PERMISSION_DIALOG`** | Preserved from `e8cafb2` (not re-run). |
-| `V155_STALE_TOKEN_AUTH_AUDIT` | **`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`** | Preserved untouched. |
+| `V156_NATIVE_GUI_CLAUDE_APPROVE` | **`PASS_VERIFIED`** | Claude Desktop `Code` tab `Write` → `approval_50531ddc33f5` (`APPROVED`) → FCM `notification_6e799cdb10a0` (`SENT`) → Pixel LTE Approve (`audit_4a43b4e7100a`) → `/consume` (`audit_7f2b43c3c753`) → `permissionDecision: "allow"` → `approve_marker.txt` = **`V156_CLAUDE_GUI_APPROVE_OK`** |
+| `V156_NATIVE_GUI_CLAUDE_DENY` | **`PASS_VERIFIED`** | Same `Code`-tab session `Write` → `approval_95c599fab1af` (`DENIED`) → FCM `notification_8ecb7946598a` (`SENT`) → Pixel LTE Deny (`audit_eff058a651f3`) → `permissionDecision: "deny"` → `deny_marker.txt` = **`ABSENT`** |
+| `V156_NATIVE_GUI_ANTIGRAVITY_APPROVE` / `DENY` | **`PASS_VERIFIED`** | Preserved from `e7568a9` |
+| `V156_NATIVE_GUI_CODEX_DESKTOP` | **`GUI_HOOK_NOT_FIRED_WITH_PERMISSION_DIALOG`** | Preserved from `e8cafb2` |
+| `V155_STALE_TOKEN_AUTH_AUDIT` | **`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`** | Preserved untouched |
 
-## Preflight & Isolation Verification
+## Real Bugs Caught & Fixed Live
 
-- **Disk free:** `8.4Gi` on `/System/Volumes/Data` (> `5 GiB` floor).
-- **Staging:** `LOCAL_HEALTH=200`, `PUBLIC_HEALTH=200`, `LOCAL_UNAUTH_APPROVALS=401`, `PUBLIC_UNAUTH_APPROVALS=401`.
-- **Production:** `~/.cloudflared/config.yml` SHA-256 `da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621`, `PORT_8000=FREE`.
-- **Pixel `61191FDCG000KZ`:** `Wi-Fi is disabled`, `MOBILE[LTE] CONNECTED extra: internet`.
-- **Staging DB counts (unchanged — `LIVE_ATTEMPTS=0`):** `device_registration=1`, `approval_request=13`, `notification=20`, `audit_event=82`.
-- **Global config snapshots (unchanged, metadata only):**
-  - `~/.claude/settings.json`: `aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883` (`0644`, `2026-12-10T19:26:35+0530`)
-  - `~/Library/Application Support/Claude/claude_desktop_config.json`: `a165bcff6658e625d7d29c4ac4c95c09720a30741f78a3a8e721f9060795967c` (`0600`, `2026-12-25T05:08:26+0530`)
-  - `~/.codex/hooks.json`: `3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263` (`0644`, `2026-11-10T18:06:04+0530`)
-  - `~/.gemini/config/hooks.json`: `ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356` (`0600`, `2026-11-11T02:23:49+0530`)
+On the first attempt (`00:10:42Z`), Claude Desktop `Code` tab fired `PreToolUse` and honored our fail-closed `deny` (`HTTP 422`). This caught 3 contract mismatches in `integrations/claude/aixion_claude_hook.py`, fixed immediately (`6 passed in 0.06s`):
+1. `POST /agents/approvals`: now sends `files`, `test_plan`, `rollback_plan`, `source_session_id`, `source_invocation_id`.
+2. Decision polling URL: fixed to `GET /agents/approvals/{approval_id}/decision`.
+3. Lease heartbeat & consume: added `15s` `POST /agents/approvals/{approval_id}/heartbeat` + `approved_payload_hash` on `/consume`.
 
-## Exact Manual Prerequisite (If Authorizing a Supervised Run)
+## Staging DB Delta (Pre → Post)
 
-Because `Claude.app 20.3155.1` lacks supported automation to launch a fresh `Code`-tab session in a disposable workspace safely, completing the live Claude Desktop `Code`-tab proof requires a **one-time human workspace selection** (opening the disposable `/tmp/poket_v156_claude_gui_*` folder in Claude Desktop's `Code` tab) plus tapping **Approve** / **Deny** on Pixel LTE. Do **not** substitute `claude` CLI and call it native GUI proof.
+- `device_registration`: `1 → 1` (unchanged)
+- `approval_request`: `13 → 15` (`+2`: `approval_50531ddc33f5`, `approval_95c599fab1af`)
+- `notification`: `20 → 24` (`+4`: 2 request + 2 decision confirmation, all `SENT`)
+- `audit_event`: `82 → 88` (`+6`: registered, 2×created, 2×decision, 1×delivery_claimed)
+
+## Cleanup & Isolation
+
+- `agent_41417c5f4c68` revoked (`POST /agents/.../token/revoke → 200`); subsequent `/agents/identity` → **`401`**.
+- Deleted `/tmp/poket_v156_claude_gui_home/agent.token` and `/tmp/poket_v156_claude_gui_ws/.claude/settings.json` (+ `.claude/`).
+- `~/.claude/settings.json`, `~/.codex/hooks.json`, `~/.gemini/config/hooks.json`, and `~/.cloudflared/config.yml` SHA-256 unchanged byte-for-byte.
+- `~/Library/Application Support/Claude/claude_desktop_config.json` changed hash to `6f446a7e...` while `Claude.app` was running (never read or written by Poket).
+- `PUBLIC_HEALTH=200`, `PUBLIC_UNAUTH_APPROVALS=401`, `PORT_8000=FREE`.
+
+## Scope Boundary
+
+This proves **Claude Desktop `Code` tab (local Code sessions)** only — **NOT** classic Claude Desktop chat/MCP approval dialogs (`claude_desktop_config.json`). **Poket now has `2 of 3` native desktop apps `GUI_PASS_VERIFIED`: Antigravity Desktop (`2.42.0`) and Claude Desktop `Code` tab (`20.3155.1`).** Codex/ChatGPT Desktop (`26.1218.51550`) remains the final app (`GUI_HOOK_NOT_FIRED_WITH_PERMISSION_DIALOG`; next path is `codex app-server`).

@@ -3,53 +3,84 @@
   "date_utc": "2026-12-25",
   "repository": "ramgolladi1503-sys/aixion-control-tower",
   "branch": "feat/poket-p0-m1-remote-control-tower",
-  "baseline_commit": "1e77b17cb9856b0b001b10d23e61eb698aad5238",
+  "baseline_commit": "89df1d08fc1d158b19b2cdfdb8f9c7d3b77a711e",
   "claude_app": {
     "path": "/Applications/Claude.app",
     "bundle_id": "com.anthropic.claudefordesktop",
     "version": "20.3155.1",
     "build": "20.3155.1",
-    "running": true,
-    "pid": 22425,
-    "applescript_enabled": false,
-    "scripting_definition": false,
-    "bundled_cli_in_macos_dir": false,
-    "url_schemes": [
-      "claude",
-      "msauth.com.anthropic.claudefordesktop"
-    ],
-    "system_events_windows_visible": false
+    "hook_ppid": 27099,
+    "hook_ppid_comm": "/Users/madhuram/Library/Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude",
+    "session_id": "034ea688-d56a-42d1-b79b-6f8dacd0ef63",
+    "cwd": "/private/tmp/poket_v156_claude_gui_ws"
   },
-  "gates": {
-    "V156_NATIVE_GUI_CLAUDE_APPROVE": "BLOCKED_GUI_AUTOMATION",
-    "V156_NATIVE_GUI_CLAUDE_DENY": "BLOCKED_GUI_AUTOMATION",
-    "V156_CLAUDE_HOOK_ADAPTER": "UNIT_TESTS_PASS"
+  "ephemeral_agent": {
+    "agent_id": "agent_41417c5f4c68",
+    "provider": "CLAUDE",
+    "project_id": "project_0089f2520e91",
+    "token_sha12": "3b06a656582e",
+    "revoked_http": 200,
+    "post_revoke_identity_http": 401
   },
-  "live_attempts": 0,
-  "ephemeral_tokens_minted": 0,
-  "fcm_pushes_sent": 0,
-  "pixel_state": {
-    "serial": "61191FDCG000KZ",
-    "wifi": "disabled",
-    "lte_connected": true
+  "initial_schema_mismatch_deny": {
+    "ts_utc": "2026-12-25T00:10:42.586375+00:00",
+    "http_status": 422,
+    "permissionDecision": "deny",
+    "fixed_in_same_session": true
   },
-  "staging_db_pre_equals_post": {
-    "device_registration": 1,
-    "approval_request": 13,
-    "notification": 20,
-    "audit_event": 82
+  "test_a_approve": {
+    "gate": "V156_NATIVE_GUI_CLAUDE_APPROVE",
+    "status": "PASS_VERIFIED",
+    "approval_id": "approval_50531ddc33f5",
+    "approval_status": "APPROVED",
+    "notification_request_id": "notification_6e799cdb10a0",
+    "notification_confirm_id": "notification_a4a4e8c5c351",
+    "push_status": "SENT",
+    "audit_created": "audit_757f7932e497",
+    "audit_decision": "audit_4a43b4e7100a",
+    "audit_consumed": "audit_7f2b43c3c753",
+    "source_invocation_id": "claude:v1:6c1334a463776ccb80352ead0906cfec5648f3dbd653e324a3d5cb323d7c48f9",
+    "permissionDecision": "allow",
+    "marker_path": "/tmp/poket_v156_claude_gui_ws/approve_marker.txt",
+    "marker_present": true,
+    "marker_content": "V156_CLAUDE_GUI_APPROVE_OK",
+    "marker_sha256": "b9b917906ac48f70599a81dcac63e5840e1daa2ec3d71d3832910258289cb2cd",
+    "completed_utc": "2026-12-25T00:14:14.107755+00:00"
   },
-  "global_config_hashes": {
-    "/Users/madhuram/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
-    "/Users/madhuram/Library/Application Support/Claude/claude_desktop_config.json": "a165bcff6658e625d7d29c4ac4c95c09720a30741f78a3a8e721f9060795967c",
-    "/Users/madhuram/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
-    "/Users/madhuram/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  "test_b_deny": {
+    "gate": "V156_NATIVE_GUI_CLAUDE_DENY",
+    "status": "PASS_VERIFIED",
+    "approval_id": "approval_95c599fab1af",
+    "approval_status": "DENIED",
+    "notification_request_id": "notification_8ecb7946598a",
+    "notification_confirm_id": "notification_ecb7b2980552",
+    "push_status": "SENT",
+    "audit_created": "audit_a3611f2f079c",
+    "audit_decision": "audit_eff058a651f3",
+    "permissionDecision": "deny",
+    "marker_path": "/tmp/poket_v156_claude_gui_ws/deny_marker.txt",
+    "marker_present": false,
+    "completed_utc": "2026-12-25T00:14:47.544840+00:00"
   },
-  "production_isolation": {
+  "staging_db_delta": {
+    "device_registration": "1 -> 1",
+    "approval_request": "13 -> 15",
+    "notification": "20 -> 24",
+    "audit_event": "82 -> 88"
+  },
+  "cleanup_and_isolation": {
+    "temp_hook_removed": true,
+    "token_file_deleted": true,
+    "global_claude_settings_unchanged": true,
+    "global_codex_hooks_unchanged": true,
+    "global_gemini_hooks_unchanged": true,
     "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
-    "port_8000_free": true
+    "port_8000_free": true,
+    "public_health_http": 200,
+    "public_unauth_approvals_http": 401
   },
-  "disk_free": "8.4Gi",
+  "scope_boundary": "Claude Desktop Code tab (local Code sessions) ONLY — does NOT cover classic chat/MCP dialogs",
+  "native_gui_apps_passed": "2 of 3 (Antigravity Desktop 2.42.0, Claude Desktop Code tab 20.3155.1)",
   "v155_stale_token_auth_audit": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
   "secrets_exposed": false
 }

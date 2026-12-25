@@ -63,7 +63,9 @@ def test_pre_tool_use_approve_and_consume(tmp_path: Path) -> None:
         calls.append((method, url))
         if method == "POST" and url.endswith("/agents/approvals"):
             return _json_resp(201, {"id": "approval_123456789abc"})
-        if method == "GET" and url.endswith("/agents/approvals/approval_123456789abc"):
+        if method == "POST" and url.endswith("/agents/approvals/approval_123456789abc/heartbeat"):
+            return _json_resp(200, {"status": "ok"})
+        if method == "GET" and url.endswith("/agents/approvals/approval_123456789abc/decision"):
             return _json_resp(200, {"id": "approval_123456789abc", "status": "APPROVED"})
         if method == "POST" and url.endswith("/agents/approvals/approval_123456789abc/consume"):
             return _json_resp(200, {"consumed": True})
@@ -83,7 +85,7 @@ def test_pre_tool_use_approve_and_consume(tmp_path: Path) -> None:
     )
     assert out["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
     assert out["hookSpecificOutput"]["permissionDecision"] == "allow"
-    assert len(calls) == 3
+    assert len(calls) == 4
 
 
 def test_permission_request_deny_schema(tmp_path: Path) -> None:
@@ -92,7 +94,9 @@ def test_permission_request_deny_schema(tmp_path: Path) -> None:
     def fake_http(method, url, headers, body, timeout, max_bytes):
         if method == "POST" and url.endswith("/agents/approvals"):
             return _json_resp(201, {"id": "approval_deadbeef0001"})
-        if method == "GET":
+        if method == "POST" and url.endswith("/heartbeat"):
+            return _json_resp(200, {"status": "ok"})
+        if method == "GET" and url.endswith("/decision"):
             return _json_resp(200, {"id": "approval_deadbeef0001", "status": "DENIED"})
         raise AssertionError("Must not call consume on DENIED")
 

@@ -27,9 +27,13 @@
 
 - **Feasibility Doc:** See `V156_CODEX_APP_SERVER_NATIVE_GUI_FEASIBILITY.md`. `ChatGPT.app 26.1218.51550` runs both managed `unix://` daemon (`PID 8708`) and `stdio://` child (`PID 19970`). Poket-launched App Server is `SUPPORTED_DOCUMENTED`; attaching to existing `ChatGPT.app` session is `UNPROVEN_REQUIRES_AUTHORIZED_EXPERIMENT`.
 
-## 3. Claude Desktop (`Claude.app 20.3155.1` running) — **`BLOCKED_GUI_AUTOMATION`** (`Code` tab)
+## 3. Claude Desktop (`Claude.app 20.3155.1` **`Code` tab**) — **`GUI_PASS_VERIFIED`**
 
-- **Autonomous GUI Proof Attempt (2026-12-25):** Preflight passed (`8.4Gi` free, staging `200`/`401`, Pixel LTE ready, `LIVE_ATTEMPTS=0`). Stopped cleanly at **`BLOCKED_GUI_AUTOMATION`** because `Claude.app 20.3155.1` (`PID 22425`) provides no AppleScript dictionary (`NO_APPLESCRIPT_FLAG`, `NO_SDEF`), no CLI binary in `Contents/MacOS/`, only `claude://` / MSAL URL schemes, and no visible `System Events` window titles. Zero CLI substitution performed; see `V156_CLAUDE_DESKTOP_GUI_PROOF_REPORT.md` & `v156_claude_gui_evidence_manifest.json`.
+- **Supervised Live GUI Proof (2026-12-25):** **`2 of 3` native desktop apps now `GUI_PASS_VERIFIED`.** Real `Code`-tab runtime (`/Users/madhuram/Library/Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude`, `pid 27099`, `session_id=034ea688-d56a-42d1-b79b-6f8dacd0ef63`) fired `.claude/settings.json` `PreToolUse` `Write`:
+  - **Approve:** `approval_50531ddc33f5` → Pixel LTE Approve → `/consume` (`audit_7f2b43c3c753`) → `approve_marker.txt` = `V156_CLAUDE_GUI_APPROVE_OK`.
+  - **Deny:** `approval_95c599fab1af` → Pixel LTE Deny (`audit_eff058a651f3`) → `deny_marker.txt` `ABSENT`.
+  - **Cleanup:** `agent_41417c5f4c68` revoked (`200→401`), temp `.claude/` removed, `~/.claude/settings.json` unchanged.
+  - **Scope:** `Code` tab (local Code sessions) ONLY — classic chat/MCP dialogs remain unverified.
 
 - **App / Process Evidence (Read-Only):** `/Applications/Claude.app` (`com.anthropic.claudefordesktop`) installed, not running during probe. `~/Library/Application Support/Claude/claude_desktop_config.json` and `~/.claude/settings.json` present (untouched).
 - **Official Mechanism Distinction:**

@@ -17,6 +17,7 @@
 - **v1.55 audit note:** `p0_m1_v155_evidence_manifest.json` lacks a separate explicit authorization record for stale-token sends (`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`); historical results untouched.
 
 ## One Next Operator Action
-- **Claude Desktop (`20.3155.1`):** Stopped cleanly at **`BLOCKED_GUI_AUTOMATION`** (`LIVE_ATTEMPTS=0`). To execute the live `Code`-tab proof, authorize a **supervised run** where you open the disposable `/tmp/poket_v156_claude_gui_*` folder once in Claude Desktop's `Code` tab and tap **Approve** / **Deny** on Pixel LTE.
+**`2 of 3` native desktop apps are now `GUI_PASS_VERIFIED`:**
 - **Antigravity Desktop (`2.42.0`):** **`GUI_PASS_VERIFIED`** (`e7568a9`).
-- **Codex / ChatGPT Desktop (`26.1218.51550`):** **`GUI_HOOK_NOT_FIRED_WITH_PERMISSION_DIALOG`** (`e8cafb2`); Poket-launched `codex app-server` loopback adapter is **`SUPPORTED_DOCUMENTED`**.
+- **Claude Desktop `Code` tab (`20.3155.1`):** **`GUI_PASS_VERIFIED`** (`V156_CLAUDE_DESKTOP_GUI_PROOF_REPORT.md`).
+- **Codex / ChatGPT Desktop (`26.1218.51550`):** **`GUI_HOOK_NOT_FIRED_WITH_PERMISSION_DIALOG`** (`e8cafb2`). Next step: build and test a **Poket-launched `codex app-server` loopback JSON-RPC adapter** (`item/commandExecution/requestApproval` → Poket Pixel Approve/Deny → `serverRequest/resolved`).

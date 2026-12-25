@@ -262,15 +262,15 @@ def handle_event(
                 "summary": f"Review {event_name} for {tool_name} before continuing.",
                 "agent_name": "Claude Code",
                 "target_branch": "current-workspace",
+                "files": [{
+                    "path": f"claude://tool/{tool_name[:120]}",
+                    "change_type": "tool_call",
+                    "diff": arg_bytes.decode("utf-8"),
+                }],
+                "test_plan": ["Confirm the tool and arguments match the intended task"],
+                "rollback_plan": "Deny this request if uncertain. Approval authorizes only this displayed invocation.",
+                "source_session_id": session_id,
                 "source_invocation_id": invocation_id,
-                "idempotency_key": invocation_id,
-                "payload_json": {
-                    "provider": "CLAUDE",
-                    "hook_event_name": event_name,
-                    "session_id": session_id,
-                    "tool_name": tool_name,
-                    "tool_input": tool_input,
-                },
             },
             min(REQUEST_TIMEOUT_SECONDS, max(0.5, timeout_seconds)),
         )
@@ -285,13 +285,33 @@ def handle_event(
         return format_decision(event_name, "deny", "Approval response missing ID; failing closed")
 
     deadline = time.monotonic() + min(MAX_POLL_SECONDS, max(0.1, timeout_seconds))
+    next_heartbeat_at = 0.0  # send initial heartbeat immediately
     while time.monotonic() < deadline:
+        now = time.monotonic()
+        remaining = max(0.1, deadline - now)
+        if now >= next_heartbeat_at:
+            try:
+                hb_status, _ = _http_json(
+                    http_fn,
+                    "POST",
+                    f"{api_base}/agents/approvals/{approval_id}/heartbeat",
+                    agent_id,
+                    token,
+                    {"source_invocation_id": invocation_id},
+                    min(REQUEST_TIMEOUT_SECONDS, remaining),
+                )
+            except Exception:
+                return format_decision(event_name, "deny", "Heartbeat failed; failing closed")
+            if hb_status != 200:
+                return format_decision(event_name, "deny", f"Heartbeat rejected (HTTP {hb_status}); failing closed")
+            next_heartbeat_at = time.monotonic() + 15.0
+
         remaining = max(0.1, deadline - time.monotonic())
         try:
             poll_status, decision_data = _http_json(
                 http_fn,
                 "GET",
-                f"{api_base}/agents/approvals/{approval_id}",
+                f"{api_base}/agents/approvals/{approval_id}/decision",
                 agent_id,
                 token,
                 None,
@@ -304,6 +324,10 @@ def handle_event(
         ap_status = str(decision_data.get("status") or "").upper()
         if ap_status == "APPROVED":
             # One-time server-verified consume before allowing execution.
+            consume_body: dict[str, Any] = {"source_invocation_id": invocation_id}
+            approved_hash = decision_data.get("approved_payload_hash")
+            if isinstance(approved_hash, str) and approved_hash:
+                consume_body["approved_payload_hash"] = approved_hash
             try:
                 c_status, _ = _http_json(
                     http_fn,
@@ -311,7 +335,7 @@ def handle_event(
                     f"{api_base}/agents/approvals/{approval_id}/consume",
                     agent_id,
                     token,
-                    {"source_invocation_id": invocation_id},
+                    consume_body,
                     min(REQUEST_TIMEOUT_SECONDS, max(0.5, deadline - time.monotonic())),
                 )
             except Exception:
@@ -319,7 +343,7 @@ def handle_event(
             if c_status != 200:
                 return format_decision(event_name, "deny", f"Consume rejected (HTTP {c_status}); failing closed")
             return format_decision(event_name, "allow", "Approved from Poket Control Tower")
-        if ap_status in {"DENIED", "EXPIRED", "CANCELLED", "REVOKED"}:
+        if ap_status in {"DENIED", "REJECTED", "REVISION_REQUESTED", "EXPIRED", "CANCELLED", "REVOKED", "BLOCKED", "FAILED"}:
             return format_decision(event_name, "deny", f"Control Tower decision: {ap_status}")
         sleep_fn(min(poll_interval_seconds, max(0.0, deadline - time.monotonic())))
 
