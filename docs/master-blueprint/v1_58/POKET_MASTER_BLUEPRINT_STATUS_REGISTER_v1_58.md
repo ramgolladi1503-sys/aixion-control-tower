@@ -5,7 +5,8 @@
 
 | Gate | Status | Notes |
 |---|---|---|
-| `V1581_PACKAGED_HOOK_CORRECTION` | **`PASS`** | Removed `/usr/bin/python3` demo fallback; added `poket-bridge hook <antigravity|claude|codex>` launcher + fail-closed `build_hook_command()`; rebuilt `.pkg` (`18,284,807` B, SHA-256 `317d9b36eec28e9b99c6ca131296d866acbc87c98764e9b937fa54115d2f1850`); hostile `env -i` hook tests, browser E2E, `43 passed in 6.63s`, `6/6` parity |
+| `V1582_CLAUDE_PACKAGED_HOOK_CONTRACT` | **`PASS`** | Made `--config` optional (`resolve_config_path()` → `--config` or `AIXION_CLAUDE_CONFIG`), failing closed with `exit 0` JSON `deny`; 3/3 as-generated commands passed from extracted `.pkg` (`18,285,048` B, SHA-256 `3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d`); `46 passed in 8.53s`; `6/6` parity |
+| `V1581_PACKAGED_HOOK_CORRECTION` | **`PASS`** | Removed `/usr/bin/python3` demo fallback; added `poket-bridge hook <antigravity|claude|codex>` launcher + fail-closed `build_hook_command()` |
 | `V158_SELF_CONTAINED_BUILD` | **`PASS`** | `PoketBridge-0.3.0-dev-unsigned-arm64.pkg` (`18,284,807` B, SHA-256 `317d9b36eec28e9b99c6ca131296d866acbc87c98764e9b937fa54115d2f1850`), pinned CPython `3.12.16` (`arm64`) |
 | `V158_PAYLOAD_RUNTIME_ISOLATION` | **`PASS`** | `env -i PATH=/usr/bin:/bin`, `-I -s -c` wrapper, `EXTERNAL_IMPORTS=0`, zero non-system dylibs |
 | `V158_PACKAGED_BROWSER_E2E` | **`PASS`** | 9/9 real-browser steps on `http://127.0.0.1:56891` (Codex `26.1218.51550`), zero console/page errors |

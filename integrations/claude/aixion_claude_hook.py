@@ -350,10 +350,30 @@ def handle_event(
     return format_decision(event_name, "deny", "Approval deadline expired; failing closed")
 
 
+def resolve_config_path(explicit: Path | None, environ: Mapping[str, str]) -> Path:
+    """Resolve 0600 config path from explicit --config or AIXION_CLAUDE_CONFIG env var.
+
+    Never searches untrusted cwd paths or falls back to developer/global paths.
+    """
+    if explicit is not None:
+        return explicit
+    env_cfg = (environ.get("AIXION_CLAUDE_CONFIG") or environ.get("AIXION_HOOK_CONFIG") or "").strip()
+    if env_cfg:
+        return Path(env_cfg)
+    raise ClaudeHookError("Missing hook config (pass --config or set AIXION_CLAUDE_CONFIG)")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", required=True, type=Path, help="Path to 0600 non-secret config JSON")
+    parser.add_argument(
+        "--config",
+        required=False,
+        default=None,
+        type=Path,
+        help="Path to 0600 non-secret config JSON (or set AIXION_CLAUDE_CONFIG)",
+    )
     args = parser.parse_args(argv)
+    event_name = "PreToolUse"
     try:
         raw = sys.stdin.buffer.read(MAX_INPUT_BYTES + 1)
         if len(raw) > MAX_INPUT_BYTES:
@@ -361,11 +381,15 @@ def main(argv: list[str] | None = None) -> int:
         payload = json.loads(raw.decode("utf-8"))
         if not isinstance(payload, dict):
             raise ClaudeHookError("stdin payload must be a JSON object")
-        cfg = load_config(args.config)
+        candidate_event = str(payload.get("hook_event_name") or payload.get("hookEventName") or "").strip()
+        if candidate_event in SUPPORTED_EVENTS:
+            event_name = candidate_event
+        cfg_path = resolve_config_path(args.config, os.environ)
+        cfg = load_config(cfg_path)
         tok = load_agent_token(os.environ)
         result = handle_event(payload, config=cfg, token=tok, environ=os.environ)
     except Exception as exc:
-        result = format_decision("PreToolUse", "deny", f"Poket Claude hook failed closed: {type(exc).__name__}")
+        result = format_decision(event_name, "deny", f"Poket Claude hook failed closed: {type(exc).__name__}")
     sys.stdout.write(json.dumps(result) + "\n")
     return 0
 

@@ -134,3 +134,71 @@ def test_unrelated_hook_preserved_with_packaged_subcommand(tmp_path: Path) -> No
     remaining = hooks_file.read_text(encoding="utf-8")
     assert "echo keep-me" in remaining
     assert "poket-bridge" not in remaining
+
+
+def test_claude_hook_without_config_fails_closed_exit_0(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
+    import io
+    from integrations.claude import aixion_claude_hook as ch
+
+    monkeypatch.delenv("AIXION_CLAUDE_CONFIG", raising=False)
+    monkeypatch.delenv("AIXION_HOOK_CONFIG", raising=False)
+    monkeypatch.setattr(
+        "sys.stdin",
+        type("FakeStdin", (), {"buffer": io.BytesIO(b'{"hook_event_name":"PreToolUse","tool_name":"Write","session_id":"s1"}')})(),
+    )
+    rc = ch.main([])
+    assert rc == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+    assert "ClaudeHookError" in out["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+def test_claude_hook_malformed_stdin_and_permission_request_event(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import io
+    from integrations.claude import aixion_claude_hook as ch
+
+    monkeypatch.delenv("AIXION_CLAUDE_CONFIG", raising=False)
+    monkeypatch.delenv("AIXION_HOOK_CONFIG", raising=False)
+
+    # Malformed stdin -> PreToolUse deny, exit 0
+    monkeypatch.setattr("sys.stdin", type("FakeStdin", (), {"buffer": io.BytesIO(b"{not-json")})())
+    assert ch.main([]) == 0
+    out1 = json.loads(capsys.readouterr().out)
+    assert out1["hookSpecificOutput"]["hookEventName"] == "PreToolUse"
+    assert out1["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+    # PermissionRequest event with missing config -> PermissionRequest deny, exit 0
+    monkeypatch.setattr(
+        "sys.stdin",
+        type("FakeStdin", (), {"buffer": io.BytesIO(b'{"hook_event_name":"PermissionRequest","tool_name":"Bash","session_id":"s2"}')})(),
+    )
+    assert ch.main([]) == 0
+    out2 = json.loads(capsys.readouterr().out)
+    assert out2["hookSpecificOutput"]["hookEventName"] == "PermissionRequest"
+    assert out2["hookSpecificOutput"]["decision"]["behavior"] == "deny"
+
+
+def test_claude_hook_resolve_config_env_var_and_corrupted_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    import io
+    from integrations.claude import aixion_claude_hook as ch
+
+    bad_cfg = tmp_path / "claude_ws.json"
+    bad_cfg.write_text("{corrupt", encoding="utf-8")
+    os.chmod(bad_cfg, 0o600)
+    monkeypatch.setenv("AIXION_CLAUDE_CONFIG", str(bad_cfg))
+    assert ch.resolve_config_path(None, os.environ) == bad_cfg
+    monkeypatch.setattr(
+        "sys.stdin",
+        type("FakeStdin", (), {"buffer": io.BytesIO(b'{"hook_event_name":"PreToolUse","tool_name":"Write","session_id":"s3"}')})(),
+    )
+    assert ch.main([]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["hookSpecificOutput"]["permissionDecision"] == "deny"

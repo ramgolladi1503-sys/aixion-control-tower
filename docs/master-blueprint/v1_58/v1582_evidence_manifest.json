@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "milestone": "v1.58.2",
+  "date": "2026-12-25",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "9ef26a30b3a6a9447987d5eff4dfb9e0a1a1411f",
+  "root_cause": "integrations/claude/aixion_claude_hook.py required --config in argparse, causing exit 2 with empty stdout when invoked via the generated command '<root>/bin/poket-bridge hook claude'",
+  "resolution": "Made --config optional; resolve_config_path() checks --config then AIXION_CLAUDE_CONFIG/AIXION_HOOK_CONFIG inside the fail-closed try/except block, returning vendor-accurate JSON deny (exit 0) when missing/invalid/corrupt",
+  "artifact": {
+    "path": "/tmp/poket_v158_bridge_dist/PoketBridge-0.3.0-dev-unsigned-arm64.pkg",
+    "size_bytes": 18285048,
+    "sha256": "3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d",
+    "bundled_python_version": "3.12.16",
+    "architecture": "arm64",
+    "signed": false,
+    "notarized": false,
+    "production_ready": false,
+    "secret_scan": "PAYLOAD_SECRET_SCAN_CLEAN=TRUE"
+  },
+  "as_generated_payload_results": {
+    "external_imports": 0,
+    "antigravity": {"valid_event_rc": 0, "malformed_event_rc": 0, "decision": "deny", "state": "INSTALLED_UNVERIFIED"},
+    "claude": {"valid_event_rc": 0, "malformed_event_rc": 0, "permissionDecision": "deny", "state": "INSTALLED_UNVERIFIED"},
+    "codex": {"valid_event_rc": 0, "malformed_event_rc": 0, "behavior": "deny", "state": "NEEDS_VENDOR_TRUST"}
+  },
+  "classifications": {
+    "UNIT_TEST_PASS": "46 passed in 8.53s",
+    "EXTRACTED_PAYLOAD_PASS": "3/3 as-generated commands passed under hostile env -i",
+    "BROWSER_E2E_PASS": "preserved from v1.58.1 (command strings unchanged)",
+    "INSTALLED_PKG_NOT_TESTED": true,
+    "LIVE_APPROVAL_NOT_TESTED": true
+  },
+  "gates": {
+    "V1582_CLAUDE_PACKAGED_HOOK_CONTRACT": "PASS",
+    "V158_INSTALLED_PKG": "NOT_TESTED",
+    "V158_SIGNED_NOTARIZED": "BLOCKED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION"
+  }
+}
