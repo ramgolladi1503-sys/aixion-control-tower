@@ -29,6 +29,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from bridge import desktop_onboarding as onboarding
+
 try:
     from .connectivity import (
         BridgeConnectivitySupervisor,
@@ -861,10 +863,114 @@ def _make_handler(
                     },
                 )
                 return
+            if parsed.path == "/api/onboarding/discover":
+                self._send_json(HTTPStatus.OK, onboarding.discover())
+                return
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
         def do_POST(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
+            if parsed.path in {
+                "/api/onboarding/plan",
+                "/api/onboarding/status",
+                "/api/onboarding/install",
+                "/api/onboarding/uninstall",
+            }:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+                if length <= 0 or length > 16_384:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_request_size"})
+                    return
+                try:
+                    body = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                    return
+                if not isinstance(body, dict):
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_json"})
+                    return
+                app_name = str(body.get("app", "")).strip().lower()
+                raw_ws = str(body.get("workspace_path", "")).strip()
+                surface = body.get("surface")
+                if not app_name or not raw_ws:
+                    self._send_json(HTTPStatus.BAD_REQUEST, {"error": "app_and_workspace_path_required"})
+                    return
+                ws_path = Path(raw_ws)
+                try:
+                    if parsed.path == "/api/onboarding/plan":
+                        p = onboarding.plan(app_name, ws_path, surface=surface)
+                        self._send_json(HTTPStatus.OK, onboarding.plan_to_dict(p))
+                        return
+                    if parsed.path == "/api/onboarding/status":
+                        st = onboarding.status(
+                            app_name,
+                            ws_path,
+                            surface=surface,
+                            vendor_trust_confirmed=bool(body.get("vendor_trust_confirmed", False)),
+                            live_verified=bool(body.get("live_verified", False)),
+                        )
+                        self._send_json(HTTPStatus.OK, {"app": app_name, "state": st})
+                        return
+                    if parsed.path == "/api/onboarding/install":
+                        hook_cmd = str(body.get("hook_command", "")).strip()
+                        if not hook_cmd:
+                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "hook_command_required"})
+                            return
+                        res = onboarding.install(
+                            app_name,
+                            ws_path,
+                            consent_granted=(body.get("consent") is True),
+                            hook_command=hook_cmd,
+                            expected_sha256=body.get("expected_sha256"),
+                            surface=surface,
+                        )
+                        self._send_json(
+                            HTTPStatus.OK,
+                            {
+                                "app": res.app,
+                                "action": res.action,
+                                "state": res.state,
+                                "target_path": res.target_path,
+                                "changed": res.changed,
+                                "backup_path": res.backup_path,
+                                "pre_sha256": res.pre_sha256,
+                                "post_sha256": res.post_sha256,
+                                "message": res.message,
+                                "timestamp_utc": res.timestamp_utc,
+                            },
+                        )
+                        return
+                    res = onboarding.uninstall(
+                        app_name,
+                        ws_path,
+                        expected_sha256=body.get("expected_sha256"),
+                    )
+                    self._send_json(
+                        HTTPStatus.OK,
+                        {
+                            "app": res.app,
+                            "action": res.action,
+                            "state": res.state,
+                            "target_path": res.target_path,
+                            "changed": res.changed,
+                            "backup_path": res.backup_path,
+                            "pre_sha256": res.pre_sha256,
+                            "post_sha256": res.post_sha256,
+                            "message": res.message,
+                            "timestamp_utc": res.timestamp_utc,
+                        },
+                    )
+                    return
+                except onboarding.OnboardingError as exc:
+                    code = (
+                        HTTPStatus.PRECONDITION_REQUIRED
+                        if exc.state == "NEEDS_CONSENT"
+                        else HTTPStatus.CONFLICT
+                        if exc.state == "CONFLICT"
+                        else HTTPStatus.BAD_REQUEST
+                    )
+                    self._send_json(code, {"error": exc.state, "detail": str(exc)})
+                    return
+
             if parsed.path != "/api/pairing-codes/request":
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
                 return
