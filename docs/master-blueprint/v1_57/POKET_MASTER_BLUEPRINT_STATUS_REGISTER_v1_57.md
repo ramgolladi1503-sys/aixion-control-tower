@@ -1,0 +1,14 @@
+# Poket Master Blueprint Status Register — v1.57 (Append-Only)
+
+- **Baseline:** `01a7995c7de33600a930c08417d6f79df9230959` (v1.56 `3/3` GUI proof)
+- **Branch:** `feat/poket-p0-m1-remote-control-tower`
+
+| Gate | Status | Notes |
+|---|---|---|
+| `V157_SELF_SERVICE_ONBOARDING_ENGINE` | **`UNIT_TESTS_PASS`** | `bridge/desktop_onboarding.py` — plan-first, consent-gated, transactional (`0600` backup + atomic replace), idempotent, ownership-aware, Codex `NEEDS_VENDOR_TRUST` enforced, Claude `classic_chat_mcp` marked `UNSUPPORTED` |
+| `V156_NATIVE_GUI_ANTIGRAVITY_DESKTOP` | **`PASS_VERIFIED`** | Preserved from `e7568a9` |
+| `V156_NATIVE_GUI_CLAUDE_DESKTOP` | **`PASS_VERIFIED`** | Preserved from `ce86208` (`Code` tab only) |
+| `V156_NATIVE_GUI_CODEX_DESKTOP` | **`PASS_VERIFIED`** | Preserved from `01a7995` |
+| `V155_STALE_TOKEN_AUTH_AUDIT` | **`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`** | Preserved untouched |
+| `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** | Unchanged |
+| `PUBLIC_DISTRIBUTION` | **`BLOCKED`** | Requires Developer ID signing, notarization, 24/7 hosting, CI |
