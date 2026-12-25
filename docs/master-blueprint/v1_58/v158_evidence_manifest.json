@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "milestone": "v1.58",
+  "date": "2026-12-25",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "7b45fee27d686a0b2bd214eb21359faf53541f4e",
+  "artifact": {
+    "path": "/tmp/poket_v158_bridge_dist/PoketBridge-0.3.0-dev-unsigned-arm64.pkg",
+    "manifest_path": "/tmp/poket_v158_bridge_dist/release-manifest.json",
+    "identifier": "com.aixion.poketbridge.dev",
+    "version": "0.3.0-dev-unsigned-arm64",
+    "size_bytes": 18281764,
+    "sha256": "147d0886f6c4ceb8c2c9f3ea8de90e5da6eb042603d4ab01107d1fb609517052",
+    "architecture": "arm64",
+    "unsupported_architectures": ["x86_64", "universal2"],
+    "signed": false,
+    "notarized": false,
+    "python_runtime_bundled": true,
+    "bundled_python_version": "3.12.16",
+    "bundled_python_build_tag": "20261124",
+    "bundled_python_binary_sha256": "5876b6b67134e32522aea8d9a17cd505dd2cbbdce657a508b09344c24c068be9",
+    "bundled_python_source": "local uv cache (astral-sh/python-build-standalone cpython-3.12.16-macos-aarch64-none)",
+    "third_party_dependencies": [],
+    "production_ready": false,
+    "secret_scan": "PAYLOAD_SECRET_SCAN_CLEAN=TRUE"
+  },
+  "gates": {
+    "V158_SELF_CONTAINED_BUILD": "PASS",
+    "V158_PAYLOAD_RUNTIME_ISOLATION": "PASS",
+    "V158_PACKAGED_BROWSER_E2E": "PASS",
+    "V158_SECURITY_REGRESSION": "PASS",
+    "V158_INSTALLED_PKG": "NOT_TESTED",
+    "V158_SIGNED_NOTARIZED": "BLOCKED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED"
+  },
+  "isolation_evidence": {
+    "python_version": "3.12.16",
+    "arch": "arm64",
+    "executable": "/tmp/poket_v158_pkg_extract/usr/local/poket-bridge/runtime/bin/python3",
+    "prefix": "/private/tmp/poket_v158_pkg_extract/usr/local/poket-bridge/runtime",
+    "external_imports": 0,
+    "non_system_dylibs": 0
+  },
+  "security_checks": {
+    "port": 56891,
+    "get_root": 200,
+    "missing_csrf": 403,
+    "invalid_csrf": 403,
+    "forged_host": 403,
+    "cross_origin": 403,
+    "malformed_json": 400,
+    "missing_consent": 428,
+    "forbidden_root_rejected": true,
+    "symlink_forbidden_rejected": true,
+    "claude_classic_chat_mcp": "UNSUPPORTED",
+    "stale_sha": 409,
+    "concurrent_change": 409,
+    "codex_lifecycle": ["NEEDS_CONSENT", "NEEDS_VENDOR_TRUST", "DISCONNECTED"],
+    "public_staging_onboarding_status": 404
+  },
+  "browser_e2e": {
+    "subagent_id": "0b879bb8-41d9-47d0-b5ef-dfba67d3eafb",
+    "visited_origins": ["http://127.0.0.1:56891"],
+    "blocked_origins": [],
+    "steps_passed": 9,
+    "steps_total": 9,
+    "console_errors": 0,
+    "page_errors": 0,
+    "screenshot": "final_step_12.png"
+  },
+  "offline_regression": {
+    "command": "PYTHONPATH=. /Users/madhuram/AixionLab/.venvs/poket-b01/bin/pytest bridge/tests/ -q",
+    "result": "34 passed in 8.39s",
+    "exit_code": 0
+  },
+  "global_config_sha256_baseline": {
+    "~/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+    "~/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+    "~/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+    "~/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+    "~/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "~/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+  },
+  "preserved_gates": {
+    "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION"
+  }
+}
