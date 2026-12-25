@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0",
+  "mission": "poket-v1.58.3-isolated-installed-pkg-verification",
+  "date": "2026-12-25",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "starting_head": "cca0992bfd7cada876a0c3056a1aa805945a261f",
+  "overall_status": "BLOCKED",
+  "blocker_code": "PREFLIGHT_STOP_3_EXISTING_POKET_INSTALL_ON_TEST_MAC",
+  "artifact": {
+    "path_on_primary": "/tmp/poket_v158_bridge_dist/PoketBridge-0.3.0-dev-unsigned-arm64.pkg",
+    "size_bytes": 18285048,
+    "expected_sha256": "3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d",
+    "actual_sha256_on_primary": "3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d",
+    "hash_match_on_primary": true,
+    "copied_to_test_mac": false,
+    "signed": false,
+    "notarized": false,
+    "architecture": "arm64",
+    "bundled_python_version": "3.12.16"
+  },
+  "primary_host": {
+    "hostname": "RAMs-MacBook-Pro.local",
+    "macos_version": "27.0",
+    "macos_build": "26A428",
+    "architecture": "arm64",
+    "user": "madhuram",
+    "existing_poket_receipt": false,
+    "existing_poket_paths": false
+  },
+  "test_host": {
+    "verified_distinct": true,
+    "hostname": "Madhuris-MacBook-Air.local",
+    "macos_version": "27.0.1",
+    "macos_build": "26A434",
+    "architecture": "arm64",
+    "user": "madhu",
+    "available_disk_root": "382Gi",
+    "access_channel": "ssh_key_batchmode_strict_host_key",
+    "existing_poket_found": true,
+    "existing_poket_version": "0.2.0-dev-unsigned-arm64",
+    "existing_pkg_receipt": "com.aixion.poketbridge.dev",
+    "existing_pkg_receipt_version": "0.2.0",
+    "existing_pkg_install_time": 1798134180,
+    "existing_pkg_file_count": 2784,
+    "existing_symlink": "/usr/local/bin/poket-bridge -> /usr/local/poket-bridge/bin/poket-bridge",
+    "existing_launchd_plists": false,
+    "persistent_poket_daemon_running": false,
+    "protected_global_configs": "6/6_ABSENT"
+  },
+  "execution": {
+    "installer_executed": false,
+    "installer_exit_code": null,
+    "installed_runtime_check": "NOT_EXECUTED",
+    "hook_invocations": {
+      "antigravity": "NOT_EXECUTED",
+      "claude": "NOT_EXECUTED",
+      "codex": "NOT_EXECUTED"
+    },
+    "claude_onboarding_static_check": "CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED",
+    "browser_e2e": "NOT_EXECUTED",
+    "security_checks": "NOT_EXECUTED",
+    "live_pixel_approval": "NOT_EXECUTED"
+  },
+  "primary_regression_tests": {
+    "command": "PYTHONPATH=. /Users/madhuram/AixionLab/.venvs/poket-b01/bin/pytest bridge/tests/ -q",
+    "result": "46 passed in 13.97s"
+  },
+  "primary_protected_global_config_parity": {
+    "matched": 6,
+    "total": 6,
+    "hashes": {
+      "~/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+      "~/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+      "~/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+      "~/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+      "~/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "~/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+    }
+  },
+  "gates": {
+    "V158_INSTALLED_PKG": "BLOCKED",
+    "V158_SIGNED_NOTARIZED": "BLOCKED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "CLAUDE_PAIRED_APPROVAL": "CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED"
+  }
+}

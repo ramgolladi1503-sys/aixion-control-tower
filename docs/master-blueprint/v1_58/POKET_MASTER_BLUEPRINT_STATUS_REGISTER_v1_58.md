@@ -11,7 +11,8 @@
 | `V158_PAYLOAD_RUNTIME_ISOLATION` | **`PASS`** | `env -i PATH=/usr/bin:/bin`, `-I -s -c` wrapper, `EXTERNAL_IMPORTS=0`, zero non-system dylibs |
 | `V158_PACKAGED_BROWSER_E2E` | **`PASS`** | 9/9 real-browser steps on `http://127.0.0.1:56891` (Codex `26.1218.51550`), zero console/page errors |
 | `V158_SECURITY_REGRESSION` | **`PASS`** | 12/12 HTTP security checks, `PAYLOAD_SECRET_SCAN_CLEAN=TRUE`, `34 passed in 8.39s`, `6/6` global config parity |
-| `V158_INSTALLED_PKG` | **`NOT_TESTED`** | Unauthorized by scope (`sudo installer` not run) |
+| `V158_INSTALLED_PKG` | **`BLOCKED`** | v1.58.3 preflight hard stop #3 on isolated Mac 2 (`Madhuris-MacBook-Air.local`): pre-existing `0.2.0-dev-unsigned-arm64` install & `com.aixion.poketbridge.dev` receipt (`2784` files) found; stopped without overwriting/removing |
+| `CLAUDE_PAIRED_APPROVAL` | **`CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED`** | Static check of `bridge/desktop_onboarding.py` (`build_hook_command()`) confirmed it does not supply `--config`, `AIXION_CLAUDE_CONFIG`, or `AIXION_HOOK_CONFIG` |
 | `V158_SIGNED_NOTARIZED` | **`BLOCKED`** | `0 valid identities found` |
 | `V157_DEV_PKG_BUILD_AND_PROOF` | **`PACKAGE_PAYLOAD_RUNTIME_PASS` / `BROWSER_E2E_PASS`** | Preserved from `7b45fee` |
 | `V156_NATIVE_GUI_3_OF_3` | **`PASS_VERIFIED`** | Preserved from `01a7995` |
