@@ -1,40 +1,48 @@
-# Poket v1.58.5 — Mac 2 Claude Desktop Installation & Live Approval Checkpoint
+# Poket v1.58.5 — Mac 2 `0.3.1` Installed + Official Claude Desktop Verified
 
 - **Date:** 2026-12-25
 - **Branch:** `feat/poket-p0-m1-remote-control-tower`
-- **Baseline HEAD:** `18a265a262a949d76a4bf54eede364cb0223de88`
-- **Mac 2 Target:** `Madhuris-MacBook-Air.local` (`madhu`, `arm64`, `macOS 27.0.1` `26A434`, `381Gi` free)
+- **Baseline HEAD:** `77987a5e08071679a7ef55bf86c5beb536e0d313`
+- **Mac 2 Target:** `Madhuris-MacBook-Air.local` (`madhu`, `arm64`, `macOS 27.0.1` `26A434`)
 
-## Completed in v1.58.5
+## Verified Results
 
-1. **Bumped & rebuilt self-contained package (`0.3.1-dev-unsigned-arm64`):**
-   - Path: `/tmp/poket_v1585_bridge_dist/PoketBridge-0.3.1-dev-unsigned-arm64.pkg`
-   - Size: `18,285,634` bytes (`17.4 MiB`)
-   - SHA-256: `2db89ceba076c13af235a324eb5619ba00868f46dfe656b3badd098e6dc4c585`
-   - Build Commit: `18a265a262a949d76a4bf54eede364cb0223de88` (includes v1.58.4 deterministic Claude `--config` delivery!)
-   - Extracted payload verified: `PAYLOAD_SECRET_SCAN_CLEAN=TRUE`, generated command `/private/tmp/poket_v1585_extract/usr/local/poket-bridge/bin/poket-bridge hook claude --config /private/tmp/poket_v1585_ws/.claude/poket_claude_config.json`, `RC=0`, fail-closed `PreToolUse` JSON `deny`.
-2. **Regression:** `PYTHONPATH=. /Users/madhuram/AixionLab/.venvs/poket-b01/bin/pytest bridge/tests/ -q` → `48 passed in 7.86s`.
-3. **Backed up Mac 2 installed `0.3.0`:** `/Users/madhu/poket_v1585_backup_20261225T175910Z/old_poket_bridge_0.3.0.tar.gz` (SHA-256 `d976925ca789aebfd1f6f534dc8d1090dd556ff6d17320f02b1423aab903541c`; prior v0.2.0 backup intact).
-4. **Staged `0.3.1` on Mac 2:** `/tmp/poket_v1585_transfer/PoketBridge-0.3.1-dev-unsigned-arm64.pkg` (`PKG_031_SHA_MATCH_ON_MAC2=PASS`).
-
-## Narrow Blockers (No Unverified PASS Claimed)
-
-1. **Claude Desktop absent on Mac 2:** `curl` to `https://claude.ai/api/desktop/darwin/universal/dmg/latest/redirect` returned HTTP `403` (Cloudflare bot challenge — not bypassed). Needs direct download/install from `https://claude.ai/download` on Mac 2 + local sign-in.
-2. **Interactive `sudo` needed on Mac 2:** `SUDO_NOPASS=FALSE` prevents unattended replacement of installed `0.3.0` → staged `0.3.1`.
+1. **Poket Bridge `0.3.1-dev-unsigned-arm64` Installed on Mac 2:**
+   - Package SHA-256: `2db89ceba076c13af235a324eb5619ba00868f46dfe656b3badd098e6dc4c585` (`OK`)
+   - Installer output: `installer: The install was successful.`
+   - Receipt: `com.aixion.poketbridge.dev`, `version: 0.3.1`, `volume: /`, `install-time: 1798221692`
+   - Prior backups preserved: `0.2.0` (`/Users/madhu/poket_v1583_backup_20261225T132529Z`) and `0.3.0` (`/Users/madhu/poket_v1585_backup_20261225T175910Z`).
+2. **Official Signed Claude Desktop Installed on Mac 2:**
+   - Version: **`20.3155.1`** (`com.anthropic.claudefordesktop`)
+   - Code signature: `Developer ID Application: Anthropic PBC (Q6L2SF6YDW)` (`TeamIdentifier=Q6L2SF6YDW`)
+   - User signed in locally.
+3. **Installed `0.3.1` Claude Hook Negative Matrix (Hostile `env -i`):**
+   - Exact generated command: `/usr/local/poket-bridge/bin/poket-bridge hook claude --config /private/tmp/poket_v1585_mac2_ws/.claude/poket_claude_config.json`
+   - `missing_config` → `RC=0`, `deny` (`ClaudeHookError`)
+   - `corrupted_config` → `RC=0`, `deny` (`JSONDecodeError`)
+   - `insecure_mode_0644` → `RC=0`, `deny` (`ClaudeHookError`)
+   - `symlink_config` → `RC=0`, `deny` (`OSError`)
+   - `unreachable_backend` → `RC=0`, `deny` (`Approval request outcome ambiguous; failing closed`)
+   - Result: **`INSTALLED_031_NEGATIVE_CASES=PASS`**
+4. **Installed `0.3.1` HTTP Security Matrix:** **`INSTALLED_031_SECURITY_MATRIX=PASS`** (zero `/usr/bin/python3`, `X-Frame-Options: DENY`, `428`, `403`, `403`, `403`, `400`, `409`, server-derived `--config` command, `INSTALLED_UNVERIFIED` → `DISCONNECTED`).
+5. **Cleanup & Parity:** Removed `/tmp/poket_v1585_mac2_ws` and `/tmp/poket_v1585_transfer`. Mac 1 `6/6` unchanged. Mac 2 `5/6` `MISSING`; `claude_desktop_config.json` created by Anthropic Claude Desktop login (`94976ae5a043eb980a6393db6293b0c4c32fcc5f00b0a8c9b886b07955168029`).
 
 ## Gate Status
 
 | Gate | Status |
 |---|---|
-| `PKG_031_BUILD_AND_PAYLOAD_VERIFY` | **`PASS_VERIFIED`** |
-| `MAC2_BACKUP_030_AND_STAGE_031` | **`PASS_VERIFIED`** |
-| `MAC2_INSTALL_031` | **`BLOCKED_NEEDS_INTERACTIVE_SUDO`** |
-| `MAC2_CLAUDE_DESKTOP_INSTALL` | **`BLOCKED`** (HTTP `403` bot gate; install directly via browser) |
-| `CLAUDE_PAIRED_APPROVAL` | **`CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED`** |
+| `MAC2_INSTALL_031` | **`PASS_VERIFIED`** |
+| `MAC2_CLAUDE_DESKTOP_INSTALL` | **`PASS_VERIFIED`** (`20.3155.1`, Anthropic PBC `Q6L2SF6YDW`) |
+| `INSTALLED_031_CLAUDE_HOOK_MATRIX` | **`PASS_VERIFIED`** (5/5 fail-closed cases) |
+| `INSTALLED_031_SECURITY_MATRIX` | **`PASS_VERIFIED`** |
+| `CLAUDE_PAIRED_APPROVAL` | **`CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED`** (awaiting live GUI + Pixel Approve/Deny) |
 | `INSTALLED_GUI_E2E` | **`INSTALLED_GUI_E2E_NOT_TESTED`** |
-| `GLOBAL_CONFIG_PARITY` | **`PASS_VERIFIED`** (Mac 1 `6/6` unchanged, Mac 2 `6/6` `MISSING`) |
 | `V158_SIGNED_NOTARIZED` | **`BLOCKED`** |
 | `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** |
 | `PUBLIC_DISTRIBUTION` | **`BLOCKED`** |
 | `V156_NATIVE_GUI_3_OF_3` | **`PASS_VERIFIED`** (historical) |
 | `V155_STALE_TOKEN_AUTH_AUDIT` | **`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`** |
+
+## One Next Action
+
+Authorize pairing a fresh revocable staging agent identity on Mac 2 for a disposable workspace `/tmp/poket_v1585_live_claude_ws`, then open that workspace in Claude Desktop's **Code** tab on Mac 2 to run the genuine Pixel **Approve** and **Deny** tests.
