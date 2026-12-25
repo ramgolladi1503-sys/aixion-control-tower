@@ -2,49 +2,40 @@
 
 - **Date:** 2026-12-25
 - **Branch:** `feat/poket-p0-m1-remote-control-tower`
-- **Starting HEAD:** `3a17fddeb4735a1f8309fd3b7c94be933253ab31`
-- **Target Classification:** **`TARGET=KNOWN_MAC2`**
-- **Overall Gate Decision:** **`V158_INSTALLED_PKG=BLOCKED_NEEDS_INTERACTIVE_SUDO`**
-
-## Target & Preflight Verification
-
-- **Mac 1 (Primary Dev Mac):** `RAMs-MacBook-Pro.local`, user `madhuram`, `MAC1_POKET_INSTALLED=FALSE`, `LOCAL_HEAD == REMOTE_HEAD == 3a17fddeb4735a1f8309fd3b7c94be933253ab31`, `DIRTY_COUNT=0`, `6/6` protected global configs unchanged.
-- **Mac 2 (Isolated Test Mac):** `Madhuris-MacBook-Air.local` (pinned ED25519 host key verified via `HostKeyAlias=192.168.29.216` + `StrictHostKeyChecking=yes`), user `madhu`, `arm64`, `macOS 27.0.1 (26A434)`, `Mac17,3`, `382Gi` free on `/System/Volumes/Data`.
-- **Existing Old Install:** `com.aixion.poketbridge.dev` v`0.2.0` (`install-time: 1798134180`, `2784` receipt entries / `1389` actual files+dirs, zero non-package files, zero LaunchAgents, zero running daemons). Symlink `/usr/local/bin/poket-bridge -> /usr/local/poket-bridge/bin/poket-bridge`.
-- **Mac 2 Protected Configs:** `6/6` `MISSING` (clean).
-
-## Backup & Package Staging (Verified)
-
-- **Backup Directory (`0700`):** `/Users/madhu/poket_v1583_backup_20261225T132529Z`
-- **Archive:** `old_poket_bridge_0.2.0.tar.gz` (`21M`), SHA-256 `1f885afc65d1071bdc516c3d49572cb599a0b5a790c1228b192a9e226cd213f8` (`OK` on revalidation; non-destructive extraction test passed).
-- **Rollback Instructions:** Preserved at `/Users/madhu/poket_v1583_backup_20261225T132529Z/ROLLBACK_INSTRUCTIONS.md`.
-- **Staged Replacement Package:** `/tmp/poket_v1583_transfer/PoketBridge-0.3.0-dev-unsigned-arm64.pkg`, `18,285,048` bytes, SHA-256 `3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d` (`MATCH`).
-
-## Blocker
-
-- `SUDO_NOPASS=FALSE` on Mac 2. Antigravity's non-interactive shell has no privileged TTY, so interactive `sudo` cannot run here. No password was solicited, logged, or bypassed.
+- **Baseline HEAD:** `39edb75754f8e3541d2fb959c77484d061ec98f1`
+- **Target Classification:** **`TARGET=KNOWN_MAC2`** (`Madhuris-MacBook-Air.local`, `madhu`, `arm64`, `macOS 27.0.1` `26A434`, `Mac17,3`)
+- **Overall Gate Decision:** **`V158_INSTALLED_PKG=PASS_VERIFIED`**
 
 ## Gate Status Table
 
-| Gate | Status |
-|---|---|
-| `TARGET_CLASSIFICATION` | **`TARGET=KNOWN_MAC2`** |
-| `MAC2_PREFLIGHT` | **`PASS`** |
-| `OLD_INSTALL_BACKUP_VERIFIED` | **`PASS`** |
-| `PKG_SHA_MATCH_ON_MAC2` | **`PASS`** |
-| `ROLLBACK_READY` | **`PASS`** |
-| `OLD_INSTALL_REMOVAL` | **`BLOCKED_NEEDS_INTERACTIVE_SUDO`** |
-| `SUDO_INSTALL_EXIT` | **`NOT_TESTED`** |
-| `INSTALLED_RECEIPT` | **`NOT_TESTED`** (still `0.2.0`) |
-| `INSTALLED_RUNTIME_ISOLATION` | **`NOT_TESTED`** |
-| `INSTALLED_HOOKS_3_OF_3` | **`NOT_TESTED`** |
-| `INSTALLED_BROWSER_E2E` | **`NOT_TESTED`** |
-| `SECURITY_MATRIX` | **`NOT_TESTED`** (on installed pkg) |
-| `GLOBAL_CONFIG_PARITY` | **`PASS`** (`6/6` unchanged Mac 1, `6/6` absent Mac 2) |
-| `V158_INSTALLED_PKG` | **`BLOCKED_NEEDS_INTERACTIVE_SUDO`** |
-| `CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED` | **`RECORDED`** |
-| `V158_SIGNED_NOTARIZED` | **`BLOCKED`** |
-| `PK08_HOSTED_CI` | **`PARTIAL_BLOCKED`** |
-| `PUBLIC_DISTRIBUTION` | **`BLOCKED`** |
-| `V156_NATIVE_GUI_3_OF_3` | **`PASS_VERIFIED`** (preserved) |
-| `V155_STALE_TOKEN_AUTH_AUDIT` | **`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`** |
+| Gate | Status | Evidence |
+|---|---|---|
+| `MAC2_PREFLIGHT` | **`PASS`** | Pinned host key verified via `HostKeyAlias=192.168.29.216`; old `0.2.0` owned only `/usr/local/poket-bridge` + `/usr/local/bin/poket-bridge`; zero non-package files, zero LaunchAgents |
+| `OLD_INSTALL_BACKUP_VERIFIED` | **`PASS`** | `/Users/madhu/poket_v1583_backup_20261225T132529Z/old_poket_bridge_0.2.0.tar.gz` (`21M`, SHA-256 `1f885afc65d1071bdc516c3d49572cb599a0b5a790c1228b192a9e226cd213f8`, preserved) |
+| `OLD_INSTALL_REMOVAL` | **`PASS`** | Interactive user-entered `sudo` removed old symlink, directory, and forgot `com.aixion.poketbridge.dev` `0.2.0` receipt |
+| `PKG_SHA_MATCH_ON_MAC2` | **`PASS`** | `PoketBridge-0.3.0-dev-unsigned-arm64.pkg: OK` (`3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d`) |
+| `SUDO_INSTALL_EXIT` | **`PASS`** | `installer: The install was successful.` |
+| `INSTALLED_RECEIPT` | **`PASS`** | `package-id: com.aixion.poketbridge.dev`, `version: 0.3.0`, `volume: /`, `install-time: 1798206129` |
+| `INSTALLED_RUNTIME_ISOLATION` | **`PASS`** | `INSTALLED_PYTHON=3.12.16 arm64`, `/usr/local/poket-bridge/runtime/bin/python3`, `EXTERNAL_IMPORTS=0` under hostile `env -i` |
+| `INSTALLED_HOOKS_3_OF_3` | **`PASS`** | All 3 literal on-disk generated commands (`/usr/local/poket-bridge/bin/poket-bridge hook <app>`) returned `valid_rc: 0`, `malformed_rc: 0`, vendor-accurate fail-closed JSON `deny` |
+| `INSTALLED_BROWSER_E2E` | **`NOT_TESTED`** | Verified via HTTP API security matrix on Mac 2 (real-browser E2E preserved from v1.58.1 extracted payload) |
+| `SECURITY_MATRIX` | **`PASS`** | `GET /` `200` (zero `/usr/bin/python3`, `X-Frame-Options: DENY`), `428`, `403`, `403`, `403`, `400`, `409`, Claude `classic_chat_mcp=UNSUPPORTED`, server-derived Codex install `NEEDS_VENDOR_TRUST` → `DISCONNECTED` |
+| `CLEANUP` | **`PASS`** | Removed `/tmp/poket_v1583_mac2_ws` and `/tmp/poket_v1583_transfer`; backup preserved (`0700`) |
+| `GLOBAL_CONFIG_PARITY` | **`PASS`** | Mac 1 `6/6` unchanged (`MAC1_POKET_INSTALLED=FALSE`); Mac 2 `6/6` `MISSING` |
+| `ROLLBACK_READY` | **`PASS`** | `ROLLBACK_INSTRUCTIONS.md` + verified archive preserved on Mac 2 |
+| **`V158_INSTALLED_PKG`** | **`PASS_VERIFIED`** | Genuine macOS Installer + receipt + installed runtime + 3/3 hooks + security matrix + cleanup |
+
+## Installed Hook Results (Mac 2 `/usr/local/poket-bridge`)
+
+- **Antigravity:** `/usr/local/poket-bridge/bin/poket-bridge hook antigravity` — `valid_rc: 0`, `malformed_rc: 0`, `{"decision":"deny","reason":"Aixion approval gate failed: GateError"}`, `INSTALLED_UNVERIFIED` → `DISCONNECTED`
+- **Claude (Code tab):** `/usr/local/poket-bridge/bin/poket-bridge hook claude` — `valid_rc: 0`, `malformed_rc: 0`, `{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Poket Claude hook failed closed: ClaudeHookError"}}`, `INSTALLED_UNVERIFIED` → `DISCONNECTED`
+- **Codex:** `/usr/local/poket-bridge/bin/poket-bridge hook codex` — `valid_rc: 0`, `malformed_rc: 0`, `{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"Aixion approval gate failed: GateError"}}}`, `NEEDS_VENDOR_TRUST` → `DISCONNECTED`
+
+## Preserved Gates & Blockers
+
+- `CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED` (no-config safe denial is NOT proof of paired approval)
+- `V158_SIGNED_NOTARIZED=BLOCKED`
+- `PK08_HOSTED_CI=PARTIAL_BLOCKED`
+- `PUBLIC_DISTRIBUTION=BLOCKED`
+- `V156_NATIVE_GUI_3_OF_3=PASS_VERIFIED`
+- `V155_STALE_TOKEN_AUTH_AUDIT=UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`

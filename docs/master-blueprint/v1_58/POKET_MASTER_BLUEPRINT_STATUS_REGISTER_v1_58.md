@@ -11,7 +11,7 @@
 | `V158_PAYLOAD_RUNTIME_ISOLATION` | **`PASS`** | `env -i PATH=/usr/bin:/bin`, `-I -s -c` wrapper, `EXTERNAL_IMPORTS=0`, zero non-system dylibs |
 | `V158_PACKAGED_BROWSER_E2E` | **`PASS`** | 9/9 real-browser steps on `http://127.0.0.1:56891` (Codex `26.1218.51550`), zero console/page errors |
 | `V158_SECURITY_REGRESSION` | **`PASS`** | 12/12 HTTP security checks, `PAYLOAD_SECRET_SCAN_CLEAN=TRUE`, `34 passed in 8.39s`, `6/6` global config parity |
-| `V158_INSTALLED_PKG` | **`BLOCKED_NEEDS_INTERACTIVE_SUDO`** | `TARGET=KNOWN_MAC2` (`Madhuris-MacBook-Air.local`) preflight, backup (`/Users/madhu/poket_v1583_backup_20261225T132529Z`, SHA-256 `1f885afc...`), and `0.3.0` `.pkg` transfer (`3c2e68eb...`) verified; `SUDO_NOPASS=FALSE` requires user-entered interactive `sudo` |
+| `V158_INSTALLED_PKG` | **`PASS_VERIFIED`** | Genuine macOS Installer on `TARGET=KNOWN_MAC2` (`Madhuris-MacBook-Air.local`): `com.aixion.poketbridge.dev` `0.3.0` (`install-time: 1798206129`), `EXTERNAL_IMPORTS=0`, `INSTALLED_HOOKS_3_OF_3=PASS`, `SECURITY_MATRIX=PASS`, `CLEANUP=PASS`, `GLOBAL_CONFIG_PARITY=PASS` |
 | `CLAUDE_PAIRED_APPROVAL` | **`CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED`** | Static check of `bridge/desktop_onboarding.py` (`build_hook_command()`) confirmed it does not supply `--config`, `AIXION_CLAUDE_CONFIG`, or `AIXION_HOOK_CONFIG` |
 | `V158_SIGNED_NOTARIZED` | **`BLOCKED`** | `0 valid identities found` |
 | `V157_DEV_PKG_BUILD_AND_PROOF` | **`PACKAGE_PAYLOAD_RUNTIME_PASS` / `BROWSER_E2E_PASS`** | Preserved from `7b45fee` |
