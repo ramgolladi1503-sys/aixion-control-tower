@@ -5,6 +5,7 @@
 
 | Gate | Status | Notes |
 |---|---|---|
+| `V157_SELF_SERVICE_ONBOARDING_SMOKE` | **`PASS_VERIFIED`** | Live disposable smoke across `antigravity`, `claude`, `codex` (`plan→install→status→idempotent repeat→uninstall→clean remove`), `claude classic_chat_mcp=UNSUPPORTED`, `6/6` global config SHA-256 unchanged |
 | `V157_SELF_SERVICE_ONBOARDING_ENGINE` | **`UNIT_TESTS_PASS`** | `bridge/desktop_onboarding.py` — plan-first, consent-gated, transactional (`0600` backup + atomic replace), idempotent, ownership-aware, Codex `NEEDS_VENDOR_TRUST` enforced, Claude `classic_chat_mcp` marked `UNSUPPORTED` |
 | `V156_NATIVE_GUI_ANTIGRAVITY_DESKTOP` | **`PASS_VERIFIED`** | Preserved from `e7568a9` |
 | `V156_NATIVE_GUI_CLAUDE_DESKTOP` | **`PASS_VERIFIED`** | Preserved from `ce86208` (`Code` tab only) |

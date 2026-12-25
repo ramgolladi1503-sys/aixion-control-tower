@@ -1,0 +1,48 @@
+{
+  "milestone": "Poket v1.57 — Live Disposable Self-Service Onboarding Smoke",
+  "date_utc": "2026-12-25",
+  "repository": "ramgolladi1503-sys/aixion-control-tower",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "8d2fb137f6fbe88b7131c13fd53fd4f6ba4a11ac",
+  "status": "PASS_VERIFIED",
+  "apps": {
+    "antigravity": {
+      "plan_state": "NEEDS_CONSENT",
+      "install_state": "INSTALLED_UNVERIFIED",
+      "status_after_install": "INSTALLED_UNVERIFIED",
+      "repeat_install_changed": false,
+      "uninstall_state": "DISCONNECTED",
+      "status_after_uninstall": "NOT_INSTALLED",
+      "target_removed_cleanly": true
+    },
+    "claude": {
+      "plan_state": "NEEDS_CONSENT",
+      "install_state": "INSTALLED_UNVERIFIED",
+      "status_after_install": "INSTALLED_UNVERIFIED",
+      "repeat_install_changed": false,
+      "uninstall_state": "DISCONNECTED",
+      "status_after_uninstall": "NOT_INSTALLED",
+      "target_removed_cleanly": true
+    },
+    "codex": {
+      "plan_state": "NEEDS_CONSENT",
+      "install_state": "NEEDS_VENDOR_TRUST",
+      "status_after_install": "NEEDS_VENDOR_TRUST",
+      "repeat_install_changed": false,
+      "uninstall_state": "DISCONNECTED",
+      "status_after_uninstall": "NOT_INSTALLED",
+      "target_removed_cleanly": true
+    }
+  },
+  "claude_classic_chat_mcp_plan_state": "UNSUPPORTED",
+  "smoke_root_cleaned": true,
+  "global_config_hashes_unchanged": {
+    "/Users/madhuram/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+    "/Users/madhuram/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+    "/Users/madhuram/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+    "/Users/madhuram/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+    "/Users/madhuram/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "/Users/madhuram/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+  },
+  "secrets_exposed": false
+}
