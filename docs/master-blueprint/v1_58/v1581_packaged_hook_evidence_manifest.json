@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "milestone": "v1.58.1",
+  "date": "2026-12-25",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "c5610c9804292d1f67b0c79f12d957969af33373",
+  "artifact": {
+    "path": "/tmp/poket_v158_bridge_dist/PoketBridge-0.3.0-dev-unsigned-arm64.pkg",
+    "manifest_path": "/tmp/poket_v158_bridge_dist/release-manifest.json",
+    "version": "0.3.0-dev-unsigned-arm64",
+    "size_bytes": 18284807,
+    "sha256": "317d9b36eec28e9b99c6ca131296d866acbc87c98764e9b937fa54115d2f1850",
+    "architecture": "arm64",
+    "bundled_python_version": "3.12.16",
+    "python_runtime_bundled": true,
+    "signed": false,
+    "notarized": false,
+    "production_ready": false,
+    "secret_scan": "PAYLOAD_SECRET_SCAN_CLEAN=TRUE"
+  },
+  "adapter_matrix": {
+    "antigravity": {
+      "command": "<root>/bin/poket-bridge hook antigravity",
+      "hostile_env_rc": 0,
+      "fail_closed_output": "{\"decision\":\"deny\",\"reason\":\"Aixion approval gate failed: GateError\"}",
+      "browser_lifecycle": ["NEEDS_CONSENT", "INSTALLED_UNVERIFIED", "DISCONNECTED"],
+      "vendor_trust": "workspace_scope_consent",
+      "installed_pkg_tested": false
+    },
+    "claude": {
+      "command": "<root>/bin/poket-bridge hook claude",
+      "runtime_note": "Requires --config <path>; forwards argv cleanly",
+      "hostile_env_rc_without_config": 2,
+      "hostile_env_rc_with_config": 0,
+      "fail_closed_output": "{\"hookSpecificOutput\": {\"hookEventName\": \"PreToolUse\", \"permissionDecision\": \"deny\", \"permissionDecisionReason\": \"Poket Claude hook failed closed: ClaudeHookError\"}}",
+      "api_lifecycle": ["NEEDS_CONSENT", "INSTALLED_UNVERIFIED", "DISCONNECTED"],
+      "surface_disclosure": "Code tab local sessions only (classic_chat_mcp=UNSUPPORTED)",
+      "installed_pkg_tested": false
+    },
+    "codex": {
+      "command": "<root>/bin/poket-bridge hook codex",
+      "hostile_env_rc": 0,
+      "fail_closed_output": "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"deny\",\"message\":\"Aixion approval gate failed: GateError\"}}}",
+      "browser_lifecycle": ["NEEDS_CONSENT", "NEEDS_VENDOR_TRUST", "DISCONNECTED", "NOT_INSTALLED"],
+      "vendor_trust": "codex_per_hook_trust_review_in_hooks_state",
+      "installed_pkg_tested": false
+    }
+  },
+  "browser_e2e": {
+    "subagent_id": "bb4a90e0-8f78-41a1-8f94-fc4aee824f43",
+    "visited_origins": ["http://127.0.0.1:57955"],
+    "blocked_origins": [],
+    "contains_usr_bin_python3": false,
+    "console_errors": 0,
+    "page_errors": 0,
+    "screenshot": "final_step_20.png"
+  },
+  "offline_regression": {
+    "command": "PYTHONPATH=. /Users/madhuram/AixionLab/.venvs/poket-b01/bin/pytest bridge/tests/ -q",
+    "result": "43 passed in 6.63s",
+    "exit_code": 0
+  },
+  "global_config_sha256_baseline": {
+    "~/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+    "~/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+    "~/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+    "~/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+    "~/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "~/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+  },
+  "gates": {
+    "V1581_PACKAGED_HOOK_CORRECTION": "PASS",
+    "V158_SELF_CONTAINED_BUILD": "PASS",
+    "V158_PAYLOAD_RUNTIME_ISOLATION": "PASS",
+    "V158_PACKAGED_BROWSER_E2E": "PASS",
+    "V158_SECURITY_REGRESSION": "PASS",
+    "V158_INSTALLED_PKG": "NOT_TESTED",
+    "V158_SIGNED_NOTARIZED": "BLOCKED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION"
+  }
+}

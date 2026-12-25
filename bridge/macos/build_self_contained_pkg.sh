@@ -144,6 +144,9 @@ chmod 755 \
 
 # 3. Create deterministic self-contained CLI wrapper (zero host Python/Homebrew dependency).
 # Resolves BRIDGE_ROOT from the wrapper's own location (works both installed and extracted).
+# Supports:
+#   poket-bridge <bridge subcommand...>
+#   poket-bridge hook <antigravity|claude|codex> [adapter args...]
 cat > "${PAYLOAD_DIR}/bin/poket-bridge" <<'WRAPPER'
 #!/bin/sh
 set -eu
@@ -168,6 +171,33 @@ if [ -f "/etc/ssl/cert.pem" ]; then
   export SSL_CERT_FILE="/etc/ssl/cert.pem"
 fi
 export POKET_BRIDGE_ROOT="${BRIDGE_ROOT}"
+if [ "${1:-}" = "hook" ]; then
+  ADAPTER="${2:-}"
+  case "${ADAPTER}" in
+    antigravity) SCRIPT_REL="integrations/antigravity/aixion_pre_tool_hook.py" ;;
+    claude) SCRIPT_REL="integrations/claude/aixion_claude_hook.py" ;;
+    codex) SCRIPT_REL="integrations/codex/aixion_permission_request_hook.py" ;;
+    *)
+      echo "ERROR: Unsupported hook adapter '${ADAPTER}'. Expected: antigravity, claude, or codex." >&2
+      exit 2
+      ;;
+  esac
+  shift 2
+  TARGET_SCRIPT="${BRIDGE_ROOT}/${SCRIPT_REL}"
+  if [ ! -f "${TARGET_SCRIPT}" ]; then
+    echo "ERROR: Bundled hook script missing at ${TARGET_SCRIPT}" >&2
+    exit 127
+  fi
+  export POKET_HOOK_SCRIPT="${TARGET_SCRIPT}"
+  exec "${PY}" -I -s -c '
+import os, runpy, sys
+root = os.environ["POKET_BRIDGE_ROOT"]
+script = os.environ["POKET_HOOK_SCRIPT"]
+sys.path.insert(0, root)
+sys.argv = [script] + sys.argv[1:]
+runpy.run_path(script, run_name="__main__")
+' "$@"
+fi
 exec "${PY}" -I -s -c '
 import os, runpy, sys
 root = os.environ["POKET_BRIDGE_ROOT"]

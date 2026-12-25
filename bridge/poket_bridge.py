@@ -880,11 +880,6 @@ def _render_pairing_page(api_base: str | None, csrf_token: str = "") -> str:
       if (!lastPlan || !obConsentCheck.checked) return;
       obInstallBtn.disabled = true;
       obOutput.textContent = 'Installing workspace-local hook...';
-      const markerMap = {{
-        antigravity: 'integrations/antigravity/aixion_pre_tool_hook.py',
-        claude: 'integrations/claude/aixion_claude_hook.py',
-        codex: 'integrations/codex/aixion_permission_request_hook.py',
-      }};
       try {{
         const r = await fetch('/api/onboarding/install', {{
           method: 'POST',
@@ -894,12 +889,11 @@ def _render_pairing_page(api_base: str | None, csrf_token: str = "") -> str:
             workspace_path: lastPlan.workspace_path,
             consent: true,
             expected_sha256: lastPlan.pre_sha256,
-            hook_command: '/usr/bin/python3 ' + markerMap[lastPlan.app],
           }}),
         }});
         const data = await r.json();
         obOutput.textContent = r.ok
-          ? ('Installed — State: ' + data.state + '. ' + (data.message || ''))
+          ? ('Installed — State: ' + data.state + '. Command: ' + (data.hook_command || '(derived)') + '. ' + (data.message || ''))
           : ('Install refused (' + r.status + '): ' + (data.detail || data.error));
       }} catch (err) {{
         obOutput.textContent = 'Install failed: ' + String(err);
@@ -1159,10 +1153,17 @@ def _make_handler(
                         self._send_json(HTTPStatus.OK, {"app": app_name, "state": st})
                         return
                     if parsed.path == "/api/onboarding/install":
-                        hook_cmd = str(body.get("hook_command", "")).strip()
+                        if body.get("consent") is not True:
+                            raise onboarding.OnboardingError(
+                                "NEEDS_CONSENT",
+                                "Explicit user consent is required before installing hooks",
+                            )
+                        raw_cmd = body.get("hook_command")
+                        hook_cmd = str(raw_cmd).strip() if raw_cmd is not None else ""
                         if not hook_cmd:
-                            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "hook_command_required"})
-                            return
+                            derived_cmd, _ = onboarding.build_hook_command(app_name, require_available=True)
+                            assert derived_cmd is not None
+                            hook_cmd = derived_cmd
                         res = onboarding.install(
                             app_name,
                             ws_path,
@@ -1178,6 +1179,7 @@ def _make_handler(
                                 "action": res.action,
                                 "state": res.state,
                                 "target_path": res.target_path,
+                                "hook_command": hook_cmd,
                                 "changed": res.changed,
                                 "backup_path": res.backup_path,
                                 "pre_sha256": res.pre_sha256,

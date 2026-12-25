@@ -23,17 +23,29 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shlex
 import stat
 import tempfile
 from typing import Any
 
 from bridge import desktop_operator as op
 
+INSTALLED_BRIDGE_ROOT = Path("/usr/local/poket-bridge")
 ANTIGRAVITY_HOOK_NAMESPACE = "aixion-mobile-approval-workspace"
 POKET_HOOK_MARKERS: dict[str, str] = {
     "antigravity": "aixion_pre_tool_hook.py",
     "claude": "aixion_claude_hook.py",
     "codex": "aixion_permission_request_hook.py",
+}
+ADAPTER_HOOK_SCRIPTS: dict[str, str] = {
+    "antigravity": "integrations/antigravity/aixion_pre_tool_hook.py",
+    "claude": "integrations/claude/aixion_claude_hook.py",
+    "codex": "integrations/codex/aixion_permission_request_hook.py",
+}
+POKET_HOOK_SUBCOMMAND_MARKERS: dict[str, str] = {
+    "antigravity": "hook antigravity",
+    "claude": "hook claude",
+    "codex": "hook codex",
 }
 
 ONBOARDING_STATES = frozenset({
@@ -111,6 +123,10 @@ class OnboardingPlan:
     vendor_trust_step: str
     supported_version_hint: list[str]
     rollback_guarantee: str
+    hook_command: str | None = None
+    runtime_source: str = "unavailable"
+    runtime_available: bool = False
+    installed_pkg_verified: bool = False
     reasons: list[str] = field(default_factory=list)
 
 
@@ -213,16 +229,21 @@ def _backup_existing(path: Path) -> Path:
     return backup
 
 
-def _entry_contains_marker(entry: Any, marker: str) -> bool:
+def _entry_contains_marker(entry: Any, marker: str, subcmd_marker: str | None = None) -> bool:
     if not isinstance(entry, dict):
         return False
+
+    def _matches(cmd: Any) -> bool:
+        s = str(cmd or "")
+        return marker in s or (bool(subcmd_marker) and subcmd_marker in s and "poket-bridge" in s)
+
     hooks = entry.get("hooks")
     if isinstance(hooks, list):
         return any(
-            isinstance(h, dict) and marker in str(h.get("command", ""))
+            isinstance(h, dict) and _matches(h.get("command", ""))
             for h in hooks
         )
-    return marker in str(entry.get("command", ""))
+    return _matches(entry.get("command", ""))
 
 
 def _reject_embedded_secret(hook_command: str) -> None:
@@ -230,6 +251,87 @@ def _reject_embedded_secret(hook_command: str) -> None:
     for bad in ("bearer ", "api_key=", "token=", "secret=", "password=", "-----begin "):
         if bad in lowered:
             raise OnboardingError("CONFLICT", "Refusing to embed secret-like material inside hook command")
+
+
+def _validate_runtime_root(candidate: Path) -> bool:
+    launcher = candidate / "bin" / "poket-bridge"
+    py = candidate / "runtime" / "bin" / "python3"
+    return (
+        launcher.is_file()
+        and os.access(launcher, os.X_OK)
+        and py.is_file()
+        and os.access(py, os.X_OK)
+    )
+
+
+def resolve_packaged_runtime_root(override: Path | None = None) -> tuple[Path | None, str]:
+    """Locate a self-contained Poket Bridge runtime without falling back to system Python."""
+    if override is not None:
+        resolved = override.expanduser().resolve()
+        if _validate_runtime_root(resolved):
+            return resolved, "override"
+        return None, "unavailable"
+    env_root = os.environ.get("POKET_BRIDGE_ROOT", "").strip()
+    if env_root:
+        cand = Path(env_root).expanduser().resolve()
+        if _validate_runtime_root(cand):
+            return cand, "env_override"
+        return None, "unavailable"
+    if _validate_runtime_root(INSTALLED_BRIDGE_ROOT):
+        return INSTALLED_BRIDGE_ROOT, "installed_pkg"
+    # Relocation-safe discovery for extracted-payload runs (never hardcodes /tmp paths).
+    here = Path(__file__).resolve()
+    for parent in (here.parent, here.parent.parent):
+        if _validate_runtime_root(parent):
+            return parent, "bundled_relative"
+    return None, "unavailable"
+
+
+def build_hook_command(
+    app: str,
+    *,
+    runtime_root: Path | None = None,
+    require_available: bool = True,
+) -> tuple[str | None, dict[str, Any]]:
+    """Build a safe, vendor-specific packaged launcher command (`poket-bridge hook <app>`)."""
+    if app not in ADAPTER_CAPABILITY_MATRIX:
+        raise OnboardingError("UNSUPPORTED", f"Unsupported desktop app: {app!r}")
+    root, source = resolve_packaged_runtime_root(override=runtime_root)
+    script_rel = ADAPTER_HOOK_SCRIPTS[app]
+    if root is None:
+        if require_available:
+            raise OnboardingError(
+                "CONFLICT",
+                "Packaged Poket Bridge launcher and bundled Python runtime are unavailable; "
+                "refusing to fall back to /usr/bin/python3.",
+            )
+        return None, {
+            "runtime_source": "unavailable",
+            "runtime_available": False,
+            "installed_pkg_verified": False,
+        }
+    launcher = root / "bin" / "poket-bridge"
+    adapter_script = root / script_rel
+    launcher_str = str(launcher)
+    if any(ch in launcher_str for ch in ("\x00", "\n", "\r")):
+        raise OnboardingError("CONFLICT", "Refusing launcher path containing control characters")
+    if not adapter_script.is_file():
+        if require_available:
+            raise OnboardingError(
+                "CONFLICT",
+                f"Bundled adapter script missing for {app}: {adapter_script}",
+            )
+        return None, {
+            "runtime_source": source,
+            "runtime_available": False,
+            "installed_pkg_verified": False,
+        }
+    cmd = f"{shlex.quote(launcher_str)} hook {app}"
+    return cmd, {
+        "runtime_source": source,
+        "runtime_available": True,
+        "installed_pkg_verified": False,
+    }
 
 
 def _build_poket_entry(app: str, hook_command: str) -> dict[str, Any]:
@@ -265,6 +367,7 @@ def _build_poket_entry(app: str, hook_command: str) -> dict[str, Any]:
 
 def _has_poket_hook(app: str, data: dict[str, Any]) -> bool:
     marker = POKET_HOOK_MARKERS[app]
+    subcmd = POKET_HOOK_SUBCOMMAND_MARKERS[app]
     if app == "antigravity":
         return ANTIGRAVITY_HOOK_NAMESPACE in data
     hooks = data.get("hooks")
@@ -274,7 +377,7 @@ def _has_poket_hook(app: str, data: dict[str, Any]) -> bool:
     entries = hooks.get(event)
     if not isinstance(entries, list):
         return False
-    return any(_entry_contains_marker(e, marker) for e in entries)
+    return any(_entry_contains_marker(e, marker, subcmd) for e in entries)
 
 
 def discover(home: Path | None = None) -> dict[str, Any]:
@@ -327,6 +430,12 @@ def plan(
         )
 
     pre_sha = _sha256_file(target)
+    hook_cmd, rt_meta = build_hook_command(app, require_available=False)
+    reasons: list[str] = []
+    if not rt_meta["runtime_available"]:
+        reasons.append(
+            "Packaged Poket Bridge launcher/runtime not detected; install will fail closed rather than use /usr/bin/python3."
+        )
     return OnboardingPlan(
         app=app,
         surface=chosen_surface,
@@ -339,7 +448,11 @@ def plan(
         vendor_trust_step=spec["vendor_trust_step"],
         supported_version_hint=spec["proven_versions"],
         rollback_guarantee="Preserves unrelated hooks; creates 0600 backup; removes only Poket-owned entry on uninstall",
-        reasons=[],
+        hook_command=hook_cmd,
+        runtime_source=rt_meta["runtime_source"],
+        runtime_available=rt_meta["runtime_available"],
+        installed_pkg_verified=rt_meta["installed_pkg_verified"],
+        reasons=reasons,
     )
 
 
@@ -404,6 +517,7 @@ def install(
         raise OnboardingError("CONFLICT", "Target file changed concurrently (SHA-256 mismatch)")
 
     marker = POKET_HOOK_MARKERS[app]
+    subcmd = POKET_HOOK_SUBCOMMAND_MARKERS[app]
     entry = _build_poket_entry(app, hook_command)
 
     # Idempotence check: if exact Poket entry is already installed, do not rewrite.
@@ -435,7 +549,7 @@ def install(
         existing_list = hooks.setdefault(event, [])
         if not isinstance(existing_list, list):
             raise OnboardingError("CONFLICT", f"Existing hooks.{event} is not a list")
-        if not any(_entry_contains_marker(e, marker) for e in existing_list):
+        if not any(_entry_contains_marker(e, marker, subcmd) for e in existing_list):
             existing_list.append(entry)
 
     try:
@@ -516,13 +630,14 @@ def uninstall(
 
     backup_path = _backup_existing(target)
     marker = POKET_HOOK_MARKERS[app]
+    subcmd = POKET_HOOK_SUBCOMMAND_MARKERS[app]
     if app == "antigravity":
         data.pop(ANTIGRAVITY_HOOK_NAMESPACE, None)
     else:
         hooks = data.get("hooks")
         event = "PreToolUse" if app == "claude" else "PermissionRequest"
         if isinstance(hooks, dict) and isinstance(hooks.get(event), list):
-            remaining = [e for e in hooks[event] if not _entry_contains_marker(e, marker)]
+            remaining = [e for e in hooks[event] if not _entry_contains_marker(e, marker, subcmd)]
             if remaining:
                 hooks[event] = remaining
             else:
