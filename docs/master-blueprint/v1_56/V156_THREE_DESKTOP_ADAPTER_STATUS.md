@@ -25,7 +25,10 @@
   - Approve: benign file creation inside disposable workspace → Pixel Approve → same GUI session writes marker.
   - Deny: benign file creation → Pixel Deny → same GUI session blocks write; marker absent.
 
-- **BREAKTHROUGH — `GUI_PERMISSION_REQUEST_HOOK_VERIFIED` (2026-12-25):** After explicit per-hook trust review via Codex CLI (`[hooks.state]`), `ChatGPT.app 26.1218.51550` (`pid 19885`, `CodexCLI.app`) fired **all 4 events (`10` total)** natively including **`PermissionRequest` (`215056edfa0f`)**. `~/.codex/config.toml` restored byte-for-byte (`6/6` SHA-256 unchanged). Next step: wire `integrations/codex/aixion_permission_request_hook.py` for the final **`3/3` native GUI Pixel LTE Approve/Deny proof**.
+- **`GUI_PASS_VERIFIED` — `3 OF 3` NATIVE DESKTOP APPS COMPLETE (2026-12-25):** Real `ChatGPT.app 26.1218.51550` (`CodexCLI.app`, `pid 19885`, `session_id=01a2aabe-84db-7fb2-b264-6cd5b592bac4`) fired `PermissionRequest` (`Bash`) after explicit `[hooks.state]` trust review:
+  - **Approve:** `approval_9256328e12ea` → Pixel LTE Approve → `/consume` (`audit_8aca1f29b227`) → `approve_marker.txt` = `V156_CODEX_GUI_APPROVE_OK`.
+  - **Deny:** `approval_1ba0217628e3` → Pixel LTE Deny (`audit_ce043ba24e0d`) → `deny_marker.txt` `ABSENT`.
+  - **Cleanup:** `agent_702025f7fddd` revoked (`200→401`), `~/.codex/config.toml` restored byte-for-byte (`6/6` SHA-256 unchanged), temp `.codex/` removed. See `V156_CODEX_DESKTOP_GUI_E2E_REPORT.md` & `v156_codex_gui_e2e_evidence_manifest.json`.
 
 ## 3. Claude Desktop (`Claude.app 20.3155.1` **`Code` tab**) — **`GUI_PASS_VERIFIED`**
 

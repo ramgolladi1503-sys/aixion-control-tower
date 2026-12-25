@@ -1,0 +1,88 @@
+{
+  "milestone": "Poket v1.56 — Codex Desktop Native GUI E2E Proof (3/3 COMPLETE)",
+  "date_utc": "2026-12-25",
+  "repository": "ramgolladi1503-sys/aixion-control-tower",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "6b9f86b8dfe05e2c11465045a6fb24962c8290ea",
+  "codex_app": {
+    "path": "/Applications/ChatGPT.app",
+    "bundle_id": "com.openai.codex",
+    "version": "26.1218.51550",
+    "build": "48034",
+    "bundled_runtime": "codex-cli 0.180.0-alpha.5.1",
+    "hook_ppid": 19885,
+    "hook_ppid_comm": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+    "session_id": "01a2aabe-84db-7fb2-b264-6cd5b592bac4",
+    "cwd": "/private/tmp/poket_v156_codex_e2e_ws"
+  },
+  "ephemeral_agent": {
+    "agent_id": "agent_702025f7fddd",
+    "provider": "CODEX",
+    "project_id": "project_0089f2520e91",
+    "token_sha12": "a8c3745c08c0",
+    "revoked_http": 200,
+    "post_revoke_identity_http": 401
+  },
+  "test_a_approve": {
+    "gate": "V156_NATIVE_GUI_CODEX_APPROVE",
+    "status": "PASS_VERIFIED",
+    "approval_id": "approval_9256328e12ea",
+    "approval_status": "APPROVED",
+    "notification_request_id": "notification_7f863bee41a9",
+    "notification_confirm_id": "notification_70e798f3889c",
+    "push_status": "SENT",
+    "audit_created": "audit_6ae67d8f7ae6",
+    "audit_decision": "audit_3c27466af40d",
+    "audit_consumed": "audit_8aca1f29b227",
+    "source_invocation_id": "codex:v1:64c6f68821eed3911ff8028d3730917e5bb5c7d9fbc50fc2043a784a7ec5a72b",
+    "correlation_id": "f60a3aede7022070",
+    "hook_behavior": "allow",
+    "marker_path": "/tmp/poket_v156_codex_e2e_ws/approve_marker.txt",
+    "marker_present": true,
+    "marker_content": "V156_CODEX_GUI_APPROVE_OK",
+    "marker_sha256": "49f7a0da5ab0ad3980349c5c816af8b0d64be7d6079670796f02216806c6550f",
+    "completed_utc": "2026-12-25T01:11:57.546782+00:00"
+  },
+  "test_b_deny": {
+    "gate": "V156_NATIVE_GUI_CODEX_DENY",
+    "status": "PASS_VERIFIED",
+    "approval_id": "approval_1ba0217628e3",
+    "approval_status": "DENIED",
+    "notification_request_id": "notification_db983e8c3fdb",
+    "notification_confirm_id": "notification_dd2468ecd862",
+    "push_status": "SENT",
+    "audit_created": "audit_8f18f7e56597",
+    "audit_decision": "audit_ce043ba24e0d",
+    "correlation_id": "6494ae60edc44a12",
+    "hook_behavior": "deny",
+    "marker_path": "/tmp/poket_v156_codex_e2e_ws/deny_marker.txt",
+    "marker_present": false,
+    "completed_utc": "2026-12-25T01:12:32.691751+00:00"
+  },
+  "staging_db_delta": {
+    "device_registration": "1 -> 1",
+    "approval_request": "15 -> 17",
+    "notification": "24 -> 28",
+    "audit_event": "90 -> 96"
+  },
+  "rollback_and_parity": {
+    "config_toml_restored_byte_for_byte": true,
+    "temp_hook_and_backup_removed": true,
+    "protected_config_hashes": {
+      "/Users/madhuram/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+      "/Users/madhuram/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+      "/Users/madhuram/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+      "/Users/madhuram/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+      "/Users/madhuram/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "/Users/madhuram/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+    }
+  },
+  "all_three_native_desktop_apps_passed": true,
+  "native_desktop_apps": {
+    "antigravity_desktop_2_42_0": "GUI_PASS_VERIFIED (e7568a9)",
+    "claude_desktop_code_tab_20_3155_1": "GUI_PASS_VERIFIED (ce86208)",
+    "codex_chatgpt_desktop_26_1218_51550": "GUI_PASS_VERIFIED"
+  },
+  "v155_stale_token_auth_audit": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
+  "secrets_exposed": false
+}

@@ -17,7 +17,8 @@
 - **v1.55 audit note:** `p0_m1_v155_evidence_manifest.json` lacks a separate explicit authorization record for stale-token sends (`UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`); historical results untouched.
 
 ## One Next Operator Action
-**`2 of 3` native desktop apps are now `GUI_PASS_VERIFIED`:**
+**v1.56 COMPLETE — `3 of 3` NATIVE DESKTOP APPS ARE `GUI_PASS_VERIFIED`!**
 - **Antigravity Desktop (`2.42.0`):** **`GUI_PASS_VERIFIED`** (`e7568a9`).
-- **Claude Desktop `Code` tab (`20.3155.1`):** **`GUI_PASS_VERIFIED`** (`V156_CLAUDE_DESKTOP_GUI_PROOF_REPORT.md`).
-- **Codex / ChatGPT Desktop (`26.1218.51550`):** **`GUI_PERMISSION_REQUEST_HOOK_VERIFIED`** (`V156_CODEX_TRUST_FALSIFICATION_REPORT.md`) — `ChatGPT.app` fired all 4 events (**10 total**, incl. `PermissionRequest` `215056edfa0f`) after explicit per-hook trust in `[hooks.state]`. `~/.codex/config.toml` restored byte-for-byte. Next single step: **run the final `3/3` native GUI Approve/Deny proof on Pixel LTE** using `integrations/codex/aixion_permission_request_hook.py`.
+- **Claude Desktop `Code` tab (`20.3155.1`):** **`GUI_PASS_VERIFIED`** (`ce86208`).
+- **Codex / ChatGPT Desktop (`26.1218.51550`):** **`GUI_PASS_VERIFIED`** (`V156_CODEX_DESKTOP_GUI_E2E_REPORT.md`).
+- **Next milestone (v1.57):** Self-service Poket Bridge onboarding UX (automate Codex `[hooks.state]` trust guidance + one-click workspace setup for all 3 desktop apps) and/or close remaining release-candidate gates (`PK08_HOSTED_CI`, Developer ID signing/notarization, 24/7 hosting).
