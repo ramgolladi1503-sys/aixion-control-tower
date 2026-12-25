@@ -25,7 +25,7 @@
   - Approve: benign file creation inside disposable workspace → Pixel Approve → same GUI session writes marker.
   - Deny: benign file creation → Pixel Deny → same GUI session blocks write; marker absent.
 
-- **Feasibility Doc:** See `V156_CODEX_APP_SERVER_NATIVE_GUI_FEASIBILITY.md`. `ChatGPT.app 26.1218.51550` runs both managed `unix://` daemon (`PID 8708`) and `stdio://` child (`PID 19970`). Poket-launched App Server is `SUPPORTED_DOCUMENTED`; attaching to existing `ChatGPT.app` session is `UNPROVEN_REQUIRES_AUTHORIZED_EXPERIMENT`.
+- **Hook-Trust Discovery (2026-12-25):** See `V156_CODEX_HOOK_TRUST_AND_DISPATCH_FINDINGS.md` and `V156_CODEX_EXISTING_GUI_APP_SERVER_OWNERSHIP.md`. Bundled runtime is `codex-cli 0.180.0-alpha.5.1`; `openai/codex` confirms **per-hook trust is separate from project `trust_level`** and Desktop silently skips untrusted hooks. Recommended next test: explicitly trust one disposable workspace hook via CLI `/hooks` review and re-check `codex_probe.jsonl` before pivoting to `codex app-server`.
 
 ## 3. Claude Desktop (`Claude.app 20.3155.1` **`Code` tab**) — **`GUI_PASS_VERIFIED`**
 

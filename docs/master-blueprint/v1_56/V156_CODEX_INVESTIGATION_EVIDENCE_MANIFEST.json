@@ -1,0 +1,75 @@
+{
+  "milestone": "Poket v1.56 — Codex Native GUI Priority Investigation",
+  "date_utc": "2026-12-25",
+  "repository": "ramgolladi1503-sys/aixion-control-tower",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "ce86208b9e7ab5d1695a538970bd39828f450bc5",
+  "installed_versions": {
+    "chatgpt_app_bundle_id": "com.openai.codex",
+    "chatgpt_app_version": "26.1218.51550",
+    "chatgpt_app_build": "48034",
+    "bundled_codex_runtime": "codex-cli 0.180.0-alpha.5.1"
+  },
+  "process_tree_read_only": [
+    {
+      "pid": 8708,
+      "ppid": 1,
+      "role": "codex app-server --listen unix:// --analytics-default-enabled --managed-daemon"
+    },
+    {
+      "pid": 19847,
+      "ppid": 1,
+      "role": "/Applications/ChatGPT.app/Contents/MacOS/ChatGPT"
+    },
+    {
+      "pid": 19970,
+      "ppid": 19939,
+      "role": "codex app-server --listen stdio://"
+    }
+  ],
+  "socket_metadata_read_only": [
+    {
+      "path": "/Users/madhuram/.codex/ipc/ipc.sock",
+      "mode": "srw-------",
+      "owner": "madhuram",
+      "opened_or_connected": false
+    }
+  ],
+  "global_codex_hooks_schema_only": {
+    "top_keys": [
+      "hooks"
+    ],
+    "event_keys": [
+      "SessionStart"
+    ],
+    "permission_request_present": false,
+    "pre_tool_use_present": false
+  },
+  "findings": {
+    "per_hook_trust_separate_from_project_trust": true,
+    "desktop_silently_skips_untrusted_hooks_documented": true,
+    "top_hypothesis_for_e8cafb2_negative": "UNAPPROVED_PER_HOOK_TRUST",
+    "secondary_hypothesis": "STDIO_CHILD_BYPASSES_PROJECT_HOOKS"
+  },
+  "classifications": {
+    "poket_launched_app_server": "SUPPORTED_DOCUMENTED",
+    "attach_existing_chatgpt_managed_daemon": "UNPROVEN",
+    "workspace_hooks_after_explicit_trust": "UNPROVEN",
+    "undocumented_injection_or_stdio_intercept": "BLOCKED_BY_POLICY"
+  },
+  "mutations_performed": {
+    "config_edits": false,
+    "socket_connections": false,
+    "live_approvals": 0,
+    "fcm_pushes": 0,
+    "tests_run_this_checkpoint": 0
+  },
+  "preserved_gates": {
+    "V156_NATIVE_GUI_ANTIGRAVITY_APPROVE": "PASS_VERIFIED",
+    "V156_NATIVE_GUI_ANTIGRAVITY_DENY": "PASS_VERIFIED",
+    "V156_NATIVE_GUI_CLAUDE_APPROVE": "PASS_VERIFIED",
+    "V156_NATIVE_GUI_CLAUDE_DENY": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION"
+  },
+  "secrets_exposed": false
+}
