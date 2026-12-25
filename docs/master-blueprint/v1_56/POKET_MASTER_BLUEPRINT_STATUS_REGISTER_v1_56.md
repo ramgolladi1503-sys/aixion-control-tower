@@ -14,7 +14,8 @@
 
 | Gate | Status | Notes |
 |---|---|---|
-| `V156_DESKTOP_INTEGRATION_RESEARCH` | **`DOCUMENTED`** | All 3 desktop apps & CLIs inventoried on Mac 1; official docs + 3 competitors compared; read-only only |
+| `V156_CODEX_APP_SERVER_FEASIBILITY` | **`UNPROVEN_REQUIRES_AUTHORIZED_EXPERIMENT`** | Docs + read-only process audit complete: `ChatGPT.app 26.1218.51550` runs both `--listen unix:// --managed-daemon` (`PID 8708`) and `--listen stdio://` (`PID 19970`). Poket-launched App Server is `SUPPORTED_DOCUMENTED` (separate UX); attaching to existing `ChatGPT.app` daemon is unproven. |
+| `V156_CLAUDE_DESKTOP_FEASIBILITY` | **`LIKELY_SUPPORTED_REQUIRES_BOUNDED_LIVE_GUI_PROOF`** | Official docs confirm `.claude/settings.json` `PreToolUse`/`PermissionRequest` hooks apply to Claude Desktop **`Code` tab** (not classic chat/MCP). `Claude.app` observed running at `20.3155.1`. |
 | `V156_NATIVE_GUI_ANTIGRAVITY_APPROVE` | **`PASS_VERIFIED`** | Phase 1: `Antigravity.app 2.42.0` (`language_server` `pid 1016`, `e1a7057b-...`) → `approval_e8f681b6452d` → Pixel LTE Approve → `/consume` (`audit_381b70d449cc`) → `approve_marker.txt` = `V156_GUI_APPROVE_OK` |
 | `V156_NATIVE_GUI_ANTIGRAVITY_DENY` | **`PASS_VERIFIED`** | Phase 1: same native GUI session → `approval_427371558a33` → Pixel LTE Deny → hook `deny` → `deny_marker.txt` `ABSENT` |
 | `NATIVE_GUI_ANTIGRAVITY_DESKTOP` | **`PASS_VERIFIED`** | Both approve and deny proven natively in `Antigravity.app 2.42.0` (temporary agent revoked `401`, temp hooks removed; repo User-Agent Cloudflare `1010` follow-up defect logged) |
