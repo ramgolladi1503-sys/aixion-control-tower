@@ -1,48 +1,56 @@
 {
-  "milestone": "Poket v1.56 — Codex Desktop Hook-Trust Falsification",
+  "milestone": "Poket v1.56 — Codex Desktop Hook-Trust Falsification (EXECUTED)",
   "date_utc": "2026-12-25",
   "repository": "ramgolladi1503-sys/aixion-control-tower",
   "branch": "feat/poket-p0-m1-remote-control-tower",
-  "baseline_commit": "552f22f7197be7d6777cbb525604218d876c1ba6",
+  "baseline_commit": "5694225404a0e9afb155553d0a4ea9f7f2a76dd3",
   "versions": {
     "chatgpt_app_bundle_id": "com.openai.codex",
     "chatgpt_app_version": "26.1218.51550",
     "chatgpt_app_build": "48034",
     "bundled_codex_runtime": "codex-cli 0.180.0-alpha.5.1"
   },
-  "trust_mechanism_evidence": {
-    "persisted_hook_trust_flag_observed": "--dangerously-bypass-hook-trust",
-    "trust_store_file": "~/.codex/config.toml",
-    "trust_store_section": "[hooks.state]",
-    "key_format": "<hooks_json_path>:<event_name>:<matcher_index>:<hook_index>",
-    "historical_entries_count": 11,
-    "poket_test_entry_present": false,
-    "pk11_working_entry_present": true,
-    "non_interactive_trust_subcommand_present": false
+  "trust_entries_created_then_rolled_back": {
+    "pre_tool_use:0:0": "sha256:bfed087a94d80cd133bbcb7f94da32578de422affe036e4a1c22e61a75b1480b",
+    "permission_request:0:0": "sha256:bdec84c2768eac0d95f1e3badc47d9a270a9322e5dfa38a43b1dfa5b435293a9",
+    "session_start:0:0": "sha256:e551cd633c3101c3c52bed5bce5fb5b9302259bfbe6141266dfd2626c3786185",
+    "user_prompt_submit:0:0": "sha256:633ec0f25b1b2d9bc0a83564b1915cf2af238c35bf6529e4b0811884cdc74a67"
   },
-  "gui_automation_check": {
-    "applescript_enabled": false,
-    "scripting_definition": false,
-    "url_schemes": [
-      "codex"
-    ]
+  "gui_origin": {
+    "ppid": 19885,
+    "ppid_comm": "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+    "session_ids": [
+      "01a2aab9-814c-7181-bdc9-b0074d8ddae6",
+      "01a2aab9-adc0-73b2-87ce-528f891908a8"
+    ],
+    "cwd": "/private/tmp/poket_v156_codex_trust_ws"
+  },
+  "events_observed": {
+    "total": 10,
+    "SessionStart": 2,
+    "UserPromptSubmit": 2,
+    "PreToolUse": 5,
+    "PermissionRequest": 1,
+    "permission_request_correlation": "215056edfa0f",
+    "permission_request_ts_utc": "2026-12-25T01:03:56.170748+00:00"
   },
   "outcomes": {
-    "trust_write_gate": "BLOCKED_GLOBAL_TRUST_WRITE",
-    "gui_automation_gate": "BLOCKED_GUI_AUTOMATION_UNAVAILABLE",
-    "codex_native_gui_acceptance": "UNVERIFIED",
-    "trust_established": false,
-    "disposable_workspace_created": false
+    "hook_dispatch_gate": "GUI_HOOK_DISPATCH_VERIFIED",
+    "permission_request_hook_gate": "GUI_PERMISSION_REQUEST_HOOK_VERIFIED",
+    "codex_native_gui_poket_approval": "NOT_YET_RUN"
   },
-  "protected_config_hashes_pre_equals_post": {
-    "/Users/madhuram/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
-    "/Users/madhuram/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
-    "/Users/madhuram/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
-    "/Users/madhuram/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
-    "/Users/madhuram/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
-    "/Users/madhuram/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+  "rollback_and_parity": {
+    "config_toml_restored_byte_for_byte": true,
+    "temp_hook_and_backup_removed": true,
+    "protected_config_hashes": {
+      "/Users/madhuram/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+      "/Users/madhuram/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+      "/Users/madhuram/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+      "/Users/madhuram/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+      "/Users/madhuram/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "/Users/madhuram/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+    }
   },
-  "tests_run": 0,
   "live_approvals": 0,
   "fcm_pushes": 0,
   "socket_connections": 0,

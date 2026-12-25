@@ -25,7 +25,7 @@
   - Approve: benign file creation inside disposable workspace → Pixel Approve → same GUI session writes marker.
   - Deny: benign file creation → Pixel Deny → same GUI session blocks write; marker absent.
 
-- **Falsification Result (2026-12-25):** **`BLOCKED_GLOBAL_TRUST_WRITE`** + **`BLOCKED_GUI_AUTOMATION_UNAVAILABLE`**. Bundled `codex-cli 0.180.0-alpha.5.1` confirms persisted per-hook trust (`--dangerously-bypass-hook-trust` help) is stored under **`[hooks.state]` in global `~/.codex/config.toml`** (`11` historical entries incl. PK-11; `poket_test` absent). Stopped cleanly with zero mutations; see `V156_CODEX_TRUST_FALSIFICATION_REPORT.md` & `V156_CODEX_NATIVE_GUI_NEXT_DECISION.md`.
+- **BREAKTHROUGH — `GUI_PERMISSION_REQUEST_HOOK_VERIFIED` (2026-12-25):** After explicit per-hook trust review via Codex CLI (`[hooks.state]`), `ChatGPT.app 26.1218.51550` (`pid 19885`, `CodexCLI.app`) fired **all 4 events (`10` total)** natively including **`PermissionRequest` (`215056edfa0f`)**. `~/.codex/config.toml` restored byte-for-byte (`6/6` SHA-256 unchanged). Next step: wire `integrations/codex/aixion_permission_request_hook.py` for the final **`3/3` native GUI Pixel LTE Approve/Deny proof**.
 
 ## 3. Claude Desktop (`Claude.app 20.3155.1` **`Code` tab**) — **`GUI_PASS_VERIFIED`**
 
