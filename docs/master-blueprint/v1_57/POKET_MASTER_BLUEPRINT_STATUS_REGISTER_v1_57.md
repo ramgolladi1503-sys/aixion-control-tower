@@ -5,6 +5,7 @@
 
 | Gate | Status | Notes |
 |---|---|---|
+| `V157_CONNECT_DESKTOP_APPS_UI_AND_API_SECURITY` | **`UNIT_TESTS_PASS`** | `Connect Desktop Apps` panel wired in `bridge/poket_bridge.py` with CSPRNG `X-Poket-CSRF`, strict `Host`/`Origin`/loopback checks, `X-Frame-Options: DENY`, `CSP`, no permissive CORS; public staging returns `404` |
 | `V157_BRIDGE_ONBOARDING_HTTP_API` | **`UNIT_TESTS_PASS`** | Wired `/api/onboarding/{discover,plan,status,install,uninstall}` into `bridge/poket_bridge.py`; `34/34` `bridge/tests/` passing (consent `428`, forbidden root `409`, Codex `NEEDS_VENDOR_TRUST`) |
 | `V157_SELF_SERVICE_ONBOARDING_SMOKE` | **`PASS_VERIFIED`** | Live disposable smoke across `antigravity`, `claude`, `codex` (`plan→install→status→idempotent repeat→uninstall→clean remove`), `claude classic_chat_mcp=UNSUPPORTED`, `6/6` global config SHA-256 unchanged |
 | `V157_SELF_SERVICE_ONBOARDING_ENGINE` | **`UNIT_TESTS_PASS`** | `bridge/desktop_onboarding.py` — plan-first, consent-gated, transactional (`0600` backup + atomic replace), idempotent, ownership-aware, Codex `NEEDS_VENDOR_TRUST` enforced, Claude `classic_chat_mcp` marked `UNSUPPORTED` |

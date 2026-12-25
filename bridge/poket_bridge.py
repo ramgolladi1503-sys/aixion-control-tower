@@ -13,9 +13,11 @@ Commands:
 from __future__ import annotations
 
 import argparse
+import hmac
 import html
 import json
 import os
+import secrets
 import shutil
 import subprocess
 import sys
@@ -514,13 +516,14 @@ def uninstall_hooks(workspace: Path, provider: str | None = None) -> dict[str, A
     }
 
 
-def _render_pairing_page(api_base: str | None) -> str:
+def _render_pairing_page(api_base: str | None, csrf_token: str = "") -> str:
     safe_api_base = html.escape(api_base or "Not configured — set --api-base when launching serve")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="poket-csrf" content="{html.escape(csrf_token, quote=True)}" />
   <title>Poket Bridge — Local Pairing &amp; Status</title>
   <style>
     :root {{
@@ -732,8 +735,200 @@ def _render_pairing_page(api_base: str | None) -> str:
         <div id="matrix">Loading local detection matrix...</div>
       </section>
     </div>
+    <section class="card" style="margin-top:16px" aria-labelledby="connectDesktopHeading">
+      <h2 id="connectDesktopHeading">Connect Desktop Apps</h2>
+      <p style="font-size:12px;color:var(--muted);margin-top:0">
+        Connect workspace-local hooks safely without editing config files manually.
+        Claude supports <strong>Code tab local sessions only</strong> (not classic chat/MCP dialogs).
+        Codex requires separate per-hook trust review in <code>~/.codex/config.toml</code>.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:12px">
+        <label style="flex:1;min-width:200px;display:block;font-size:12px">
+          Desktop App
+          <select id="obApp" aria-label="Select Desktop App" style="width:100%;margin-top:4px">
+            <option value="antigravity">Google Antigravity Desktop</option>
+            <option value="claude">Claude Desktop (Code tab local sessions)</option>
+            <option value="codex">Codex / ChatGPT Desktop</option>
+          </select>
+        </label>
+        <label style="flex:2;min-width:260px;display:block;font-size:12px">
+          Target Workspace Folder (absolute path)
+          <input id="obWorkspace" type="text" placeholder="/path/to/your/project" aria-label="Target Workspace Folder" style="width:100%;margin-top:4px">
+        </label>
+        <button id="obPlanBtn" type="button">Preview Changes</button>
+        <button id="obStatusBtn" type="button">Check Status</button>
+      </div>
+      <div id="obAppsList" style="font-size:12px;margin-bottom:10px" aria-live="polite">Loading detected desktop apps...</div>
+      <pre id="obPreview" style="font-size:11px;background:rgba(0,0,0,0.2);padding:10px;border-radius:8px;overflow:auto;display:none" aria-live="polite"></pre>
+      <div id="obConsentRow" style="display:none;margin-top:10px">
+        <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;margin-bottom:8px">
+          <input id="obConsentCheck" type="checkbox">
+          <span>I reviewed the target workspace file above and consent to installing Poket's workspace-local hook (unrelated hooks are preserved; no global config is edited).</span>
+        </label>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button id="obInstallBtn" type="button" disabled>Connect &amp; Install Hook</button>
+          <button id="obUninstallBtn" type="button">Disconnect (Remove Workspace Hook)</button>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:6px">
+          Note: Disconnecting removes workspace-local hooks only; it does not revoke an already paired agent credential.
+        </p>
+      </div>
+      <div id="obOutput" style="font-size:12px;margin-top:8px" role="status" aria-live="polite"></div>
+    </section>
   </main>
   <script>
+    const poketCsrf = (document.querySelector('meta[name="poket-csrf"]') || {{}}).content || '';
+    const obApp = document.getElementById('obApp');
+    const obWorkspace = document.getElementById('obWorkspace');
+    const obPlanBtn = document.getElementById('obPlanBtn');
+    const obStatusBtn = document.getElementById('obStatusBtn');
+    const obPreview = document.getElementById('obPreview');
+    const obConsentRow = document.getElementById('obConsentRow');
+    const obConsentCheck = document.getElementById('obConsentCheck');
+    const obInstallBtn = document.getElementById('obInstallBtn');
+    const obUninstallBtn = document.getElementById('obUninstallBtn');
+    const obOutput = document.getElementById('obOutput');
+    let lastPlan = null;
+
+    function obHeaders(includeCsrf) {{
+      const h = {{ 'Content-Type': 'application/json' }};
+      if (includeCsrf) h['X-Poket-CSRF'] = poketCsrf;
+      return h;
+    }}
+
+    function syncObConsent() {{
+      obInstallBtn.disabled = !(lastPlan && lastPlan.state === 'NEEDS_CONSENT' && obConsentCheck.checked);
+    }}
+    obConsentCheck.addEventListener('change', syncObConsent);
+
+    async function loadObDiscover() {{
+      try {{
+        const r = await fetch('/api/onboarding/discover');
+        const data = await r.json();
+        const rows = Object.entries(data.apps || {{}}).map(([k, info]) => {{
+          const ob = info.onboarding || {{}};
+          const present = (info.bundles || []).find((b) => b.present);
+          const ver = present ? (present.version || 'installed') : 'not installed';
+          const trust = ob.requires_separate_vendor_trust ? 'Vendor hook trust required' : 'Workspace scope consent';
+          return '<tr><td><strong>' + (ob.display_name || k) + '</strong></td><td>' + ver + '</td><td>' +
+            (ob.hook_relpath || '-') + '</td><td>' + trust + '</td></tr>';
+        }}).join('');
+        document.getElementById('obAppsList').innerHTML =
+          '<table><thead><tr><th>App</th><th>Detected</th><th>Target File</th><th>Consent / Trust</th></tr></thead><tbody>' +
+          rows + '</tbody></table>';
+      }} catch (err) {{
+        document.getElementById('obAppsList').textContent = 'Failed to discover desktop apps: ' + String(err);
+      }}
+    }}
+    loadObDiscover();
+
+    obPlanBtn.addEventListener('click', async () => {{
+      const ws = obWorkspace.value.trim();
+      if (!ws) {{ obOutput.textContent = 'Enter an explicit workspace folder path first.'; return; }}
+      obPlanBtn.disabled = true;
+      obOutput.textContent = 'Previewing workspace changes...';
+      try {{
+        const r = await fetch('/api/onboarding/plan', {{
+          method: 'POST',
+          headers: obHeaders(false),
+          body: JSON.stringify({{ app: obApp.value, workspace_path: ws }}),
+        }});
+        const data = await r.json();
+        if (!r.ok) {{
+          lastPlan = null;
+          obConsentRow.style.display = 'none';
+          obPreview.style.display = 'none';
+          obOutput.textContent = 'Plan failed (' + r.status + '): ' + (data.detail || data.error || 'error');
+          return;
+        }}
+        lastPlan = data;
+        obConsentCheck.checked = false;
+        obPreview.style.display = 'block';
+        obPreview.textContent = JSON.stringify(data, null, 2);
+        obConsentRow.style.display = 'block';
+        syncObConsent();
+        obOutput.textContent = data.state === 'NEEDS_CONSENT'
+          ? 'Review complete. Confirm consent to install.'
+          : 'State: ' + data.state;
+      }} catch (err) {{
+        obOutput.textContent = 'Plan request failed: ' + String(err);
+      }} finally {{
+        obPlanBtn.disabled = false;
+      }}
+    }});
+
+    obStatusBtn.addEventListener('click', async () => {{
+      const ws = obWorkspace.value.trim();
+      if (!ws) {{ obOutput.textContent = 'Enter a workspace folder path first.'; return; }}
+      obStatusBtn.disabled = true;
+      try {{
+        const r = await fetch('/api/onboarding/status', {{
+          method: 'POST',
+          headers: obHeaders(false),
+          body: JSON.stringify({{ app: obApp.value, workspace_path: ws }}),
+        }});
+        const data = await r.json();
+        obOutput.textContent = r.ok ? ('Status: ' + data.state) : ('Status error (' + r.status + '): ' + (data.detail || data.error));
+      }} catch (err) {{
+        obOutput.textContent = 'Status check failed: ' + String(err);
+      }} finally {{
+        obStatusBtn.disabled = false;
+      }}
+    }});
+
+    obInstallBtn.addEventListener('click', async () => {{
+      if (!lastPlan || !obConsentCheck.checked) return;
+      obInstallBtn.disabled = true;
+      obOutput.textContent = 'Installing workspace-local hook...';
+      const markerMap = {{
+        antigravity: 'integrations/antigravity/aixion_pre_tool_hook.py',
+        claude: 'integrations/claude/aixion_claude_hook.py',
+        codex: 'integrations/codex/aixion_permission_request_hook.py',
+      }};
+      try {{
+        const r = await fetch('/api/onboarding/install', {{
+          method: 'POST',
+          headers: obHeaders(true),
+          body: JSON.stringify({{
+            app: lastPlan.app,
+            workspace_path: lastPlan.workspace_path,
+            consent: true,
+            expected_sha256: lastPlan.pre_sha256,
+            hook_command: '/usr/bin/python3 ' + markerMap[lastPlan.app],
+          }}),
+        }});
+        const data = await r.json();
+        obOutput.textContent = r.ok
+          ? ('Installed — State: ' + data.state + '. ' + (data.message || ''))
+          : ('Install refused (' + r.status + '): ' + (data.detail || data.error));
+      }} catch (err) {{
+        obOutput.textContent = 'Install failed: ' + String(err);
+      }} finally {{
+        syncObConsent();
+      }}
+    }});
+
+    obUninstallBtn.addEventListener('click', async () => {{
+      const ws = obWorkspace.value.trim();
+      if (!ws) {{ obOutput.textContent = 'Enter a workspace folder path first.'; return; }}
+      if (!window.confirm('Remove Poket workspace-local hook from ' + ws + '? Unrelated hooks will be preserved. Paired agent credentials are NOT revoked by this action.')) return;
+      obUninstallBtn.disabled = true;
+      try {{
+        const r = await fetch('/api/onboarding/uninstall', {{
+          method: 'POST',
+          headers: obHeaders(true),
+          body: JSON.stringify({{ app: obApp.value, workspace_path: ws }}),
+        }});
+        const data = await r.json();
+        obOutput.textContent = r.ok
+          ? ('Disconnected — State: ' + data.state + '. ' + (data.message || ''))
+          : ('Disconnect refused (' + r.status + '): ' + (data.detail || data.error));
+      }} catch (err) {{
+        obOutput.textContent = 'Disconnect failed: ' + String(err);
+      }} finally {{
+        obUninstallBtn.disabled = false;
+      }}
+    }});
     const consentScope = document.getElementById('consentScope');
     const consentUnsigned = document.getElementById('consentUnsigned');
     const pairBtn = document.getElementById('pairBtn');
@@ -796,11 +991,43 @@ def _render_pairing_page(api_base: str | None) -> str:
 def _make_handler(
     api_base: str | None,
     supervisor: BridgeConnectivitySupervisor | None = None,
+    csrf_token: str | None = None,
 ) -> type[BaseHTTPRequestHandler]:
+    server_csrf = csrf_token or secrets.token_urlsafe(32)
+    loopback_ips = {"127.0.0.1", "::1", "::ffff:127.0.0.1"}
+
     class BridgeHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             # Never emit request headers or potential bearer tokens.
             return
+
+        def _is_loopback_client(self) -> bool:
+            client_ip = str(self.client_address[0] if self.client_address else "")
+            return client_ip in loopback_ips
+
+        def _is_valid_host_header(self) -> bool:
+            host = (self.headers.get("Host") or "").strip().lower()
+            if not host:
+                return False
+            if host.startswith("["):
+                hostname = host.split("]")[0] + "]"
+            else:
+                hostname = host.split(":")[0]
+            return hostname in {"127.0.0.1", "localhost", "[::1]"}
+
+        def _is_valid_origin_header(self) -> bool:
+            origin = (self.headers.get("Origin") or "").strip().lower()
+            if not origin:
+                return True
+            parsed_o = urlparse(origin)
+            return (
+                parsed_o.scheme == "http"
+                and parsed_o.hostname in {"127.0.0.1", "localhost", "::1"}
+            )
+
+        def _has_valid_csrf(self) -> bool:
+            provided = (self.headers.get("X-Poket-CSRF") or "").strip()
+            return bool(provided) and hmac.compare_digest(provided, server_csrf)
 
         def _send_json(self, status_code: int, payload: dict[str, Any]) -> None:
             raw = json.dumps(payload, indent=2).encode("utf-8")
@@ -808,17 +1035,24 @@ def _make_handler(
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(raw)
 
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
             if parsed.path == "/":
-                body = _render_pairing_page(api_base).encode("utf-8")
+                body = _render_pairing_page(api_base, csrf_token=server_csrf).encode("utf-8")
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(body)))
                 self.send_header("Cache-Control", "no-store")
+                self.send_header("X-Frame-Options", "DENY")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.send_header(
+                    "Content-Security-Policy",
+                    "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'",
+                )
                 self.end_headers()
                 self.wfile.write(body)
                 return
@@ -864,6 +1098,9 @@ def _make_handler(
                 )
                 return
             if parsed.path == "/api/onboarding/discover":
+                if not self._is_loopback_client() or not self._is_valid_host_header():
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "forbidden_host_or_client"})
+                    return
                 self._send_json(HTTPStatus.OK, onboarding.discover())
                 return
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "not_found"})
@@ -876,6 +1113,17 @@ def _make_handler(
                 "/api/onboarding/install",
                 "/api/onboarding/uninstall",
             }:
+                if (
+                    not self._is_loopback_client()
+                    or not self._is_valid_host_header()
+                    or not self._is_valid_origin_header()
+                ):
+                    self._send_json(HTTPStatus.FORBIDDEN, {"error": "forbidden_origin_host_or_client"})
+                    return
+                if parsed.path in {"/api/onboarding/install", "/api/onboarding/uninstall"}:
+                    if not self._has_valid_csrf():
+                        self._send_json(HTTPStatus.FORBIDDEN, {"error": "invalid_or_missing_csrf"})
+                        return
                 length = int(self.headers.get("Content-Length", "0") or "0")
                 if length <= 0 or length > 16_384:
                     self._send_json(HTTPStatus.BAD_REQUEST, {"error": "invalid_request_size"})
