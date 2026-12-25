@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0",
+  "milestone": "v1.57",
+  "task": "dev_macos_pkg_build_and_isolated_proof",
+  "date": "2026-12-25",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_head": "eeb2a320567c71cf097b36c6f4037361ce84dc47",
+  "artifact": {
+    "path": "/tmp/poket_v157_pkg_dist/PoketBridge-0.3.0-dev-unsigned.pkg",
+    "manifest_path": "/tmp/poket_v157_pkg_dist/release-manifest.json",
+    "identifier": "com.aixion.poketbridge.dev",
+    "version": "0.3.0-dev-unsigned",
+    "size_bytes": 102307,
+    "sha256": "c630f56aeb4d20450de45151239a8cd2533a336b825e8e8401dbf70f19bfceaa",
+    "built_at": "2026-12-25T09:28:55Z",
+    "signed": false,
+    "notarized": false,
+    "python_runtime_bundled": false,
+    "channel": "dev-unsigned",
+    "production_ready": false,
+    "payload_file_count": 24,
+    "secret_scan": "PAYLOAD_SECRET_SCAN_CLEAN"
+  },
+  "checks": {
+    "package_build": "BUILD_PASS",
+    "payload_runtime_security": "PACKAGE_PAYLOAD_RUNTIME_PASS",
+    "browser_e2e_packaged_runtime": "BROWSER_E2E_PASS",
+    "isolated_system_install": "NOT_TESTED",
+    "cleanup": "PASS_VERIFIED",
+    "global_config_parity": "6_OF_6_UNCHANGED"
+  },
+  "payload_runtime_security": {
+    "port": 56339,
+    "import_origin_asserted": "/tmp/poket_v157_pkg_extract/usr/local/poket-bridge",
+    "get_root_status": 200,
+    "x_frame_options": "DENY",
+    "missing_csrf_status": 403,
+    "forged_host_status": 403,
+    "cross_origin_status": 403,
+    "consent_false_status": 428,
+    "stale_sha256_status": 409,
+    "claude_classic_chat_mcp": "UNSUPPORTED",
+    "result": "PAYLOAD_RUNTIME_SECURITY_PASS=TRUE"
+  },
+  "browser_e2e": {
+    "subagent_id": "7e7f7921-8b4e-439b-a2d9-44a92be94de3",
+    "visited_origins": [
+      "http://127.0.0.1:56339"
+    ],
+    "blocked_origins": [],
+    "target_app": "Codex / ChatGPT Desktop (26.1218.51550)",
+    "workspace": "/tmp/poket_v157_pkg_browser_ws",
+    "steps_passed": 8,
+    "steps_total": 8,
+    "lifecycle_observed": [
+      "DISCOVER_3_APPS",
+      "PLAN_NEEDS_CONSENT",
+      "INSTALL_NEEDS_VENDOR_TRUST",
+      "STATUS_NEEDS_VENDOR_TRUST",
+      "DISCONNECT_DISCONNECTED",
+      "STATUS_NOT_INSTALLED"
+    ],
+    "console_errors": 0,
+    "page_errors": 0,
+    "screenshot": "final_step_8.png"
+  },
+  "regression_tests": {
+    "command": "PYTHONPATH=. /Users/madhuram/AixionLab/.venvs/poket-b01/bin/pytest bridge/tests/test_desktop_onboarding.py bridge/tests/test_bridge_onboarding_api.py -q",
+    "result": "10 passed in 3.90s",
+    "exit_code": 0
+  },
+  "global_config_sha256_baseline": {
+    "~/.codex/config.toml": "3183a98b4d6df02d4ef0bb2fafb8addc95a14f76ae1e5603a370b1b00512d231",
+    "~/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+    "~/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+    "~/Library/Application Support/Claude/claude_desktop_config.json": "6f446a7e13d2ccb75fa1faf9a1553df6e64aa09231566366e01ee42c8c8cc74f",
+    "~/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "~/.cloudflared/config.yml": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621"
+  },
+  "preserved_gates": {
+    "A3_CLEAN_MAC_PKG": "PASS_VERIFIED",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED"
+  }
+}

@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BRIDGE_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 REPO_ROOT="$(cd "${BRIDGE_DIR}/.." && pwd)"
 
-VERSION="0.1.0-dev-unsigned"
+VERSION="0.3.0-dev-unsigned"
 IDENTIFIER="com.aixion.poketbridge.dev"
 PKG_NAME="PoketBridge-${VERSION}.pkg"
 DIST_DIR="${POKET_BRIDGE_DIST_DIR:-/tmp/poket_bridge_dist}"
@@ -21,29 +21,41 @@ cleanup() {
 trap cleanup EXIT
 
 mkdir -p "${DIST_DIR}" \
+  "${PAYLOAD_DIR}/bridge" \
   "${PAYLOAD_DIR}/web" \
   "${PAYLOAD_DIR}/integrations/antigravity" \
+  "${PAYLOAD_DIR}/integrations/claude" \
   "${PAYLOAD_DIR}/integrations/codex"
 
+cp "${BRIDGE_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/bridge/poket_bridge.py"
+cp "${BRIDGE_DIR}/connectivity.py" "${PAYLOAD_DIR}/bridge/connectivity.py"
+cp "${BRIDGE_DIR}/desktop_operator.py" "${PAYLOAD_DIR}/bridge/desktop_operator.py"
+cp "${BRIDGE_DIR}/desktop_onboarding.py" "${PAYLOAD_DIR}/bridge/desktop_onboarding.py"
+cp "${BRIDGE_DIR}/__init__.py" "${PAYLOAD_DIR}/bridge/__init__.py"
 cp "${BRIDGE_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/poket_bridge.py"
 cp "${BRIDGE_DIR}/connectivity.py" "${PAYLOAD_DIR}/connectivity.py"
+cp "${BRIDGE_DIR}/desktop_operator.py" "${PAYLOAD_DIR}/desktop_operator.py"
+cp "${BRIDGE_DIR}/desktop_onboarding.py" "${PAYLOAD_DIR}/desktop_onboarding.py"
 cp "${BRIDGE_DIR}/__init__.py" "${PAYLOAD_DIR}/__init__.py"
 cp "${BRIDGE_DIR}/install.sh" "${PAYLOAD_DIR}/install.sh"
 cp "${BRIDGE_DIR}/web/index.html" "${PAYLOAD_DIR}/web/index.html"
-chmod 755 "${PAYLOAD_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/install.sh"
+chmod 755 "${PAYLOAD_DIR}/poket_bridge.py" "${PAYLOAD_DIR}/bridge/poket_bridge.py" "${PAYLOAD_DIR}/install.sh"
 
 # Bundle stdlib-only governance hook scripts and their required local modules
 # so the installed Bridge does not require a source checkout.
 touch "${PAYLOAD_DIR}/integrations/__init__.py" \
   "${PAYLOAD_DIR}/integrations/antigravity/__init__.py" \
+  "${PAYLOAD_DIR}/integrations/claude/__init__.py" \
   "${PAYLOAD_DIR}/integrations/codex/__init__.py"
 cp "${REPO_ROOT}/integrations/aixion_deadline_http.py" "${PAYLOAD_DIR}/integrations/aixion_deadline_http.py"
 cp "${REPO_ROOT}/integrations/scope_contract_guard.py" "${PAYLOAD_DIR}/integrations/scope_contract_guard.py"
 cp "${REPO_ROOT}/integrations/antigravity/aixion_pre_tool_hook.py" "${PAYLOAD_DIR}/integrations/antigravity/aixion_pre_tool_hook.py"
+cp "${REPO_ROOT}/integrations/claude/aixion_claude_hook.py" "${PAYLOAD_DIR}/integrations/claude/aixion_claude_hook.py"
 cp "${REPO_ROOT}/integrations/codex/aixion_permission_request_hook.py" "${PAYLOAD_DIR}/integrations/codex/aixion_permission_request_hook.py"
 cp "${REPO_ROOT}/integrations/codex/host_security.py" "${PAYLOAD_DIR}/integrations/codex/host_security.py"
 chmod 755 \
   "${PAYLOAD_DIR}/integrations/antigravity/aixion_pre_tool_hook.py" \
+  "${PAYLOAD_DIR}/integrations/claude/aixion_claude_hook.py" \
   "${PAYLOAD_DIR}/integrations/codex/aixion_permission_request_hook.py"
 
 cat > "${PAYLOAD_DIR}/VERSION" <<EOF
@@ -65,7 +77,7 @@ rm -f "${OUT_PKG}"
 COPYFILE_DISABLE=1 /usr/bin/pkgbuild \
   --root "${STAGE_ROOT}" \
   --identifier "${IDENTIFIER}" \
-  --version "0.1.0" \
+  --version "0.3.0" \
   --install-location "/" \
   "${OUT_PKG}"
 
@@ -96,12 +108,20 @@ cat > "${DIST_DIR}/release-manifest.json" <<EOF
   "bundled_files": [
     "poket_bridge.py",
     "connectivity.py",
+    "desktop_operator.py",
+    "desktop_onboarding.py",
     "__init__.py",
+    "bridge/poket_bridge.py",
+    "bridge/connectivity.py",
+    "bridge/desktop_operator.py",
+    "bridge/desktop_onboarding.py",
+    "bridge/__init__.py",
     "install.sh",
     "web/index.html",
     "integrations/aixion_deadline_http.py",
     "integrations/scope_contract_guard.py",
     "integrations/antigravity/aixion_pre_tool_hook.py",
+    "integrations/claude/aixion_claude_hook.py",
     "integrations/codex/aixion_permission_request_hook.py",
     "integrations/codex/host_security.py"
   ],
