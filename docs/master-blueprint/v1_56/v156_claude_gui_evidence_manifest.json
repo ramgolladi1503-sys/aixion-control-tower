@@ -1,0 +1,55 @@
+{
+  "milestone": "Poket v1.56 — Claude Desktop Code-tab native GUI proof",
+  "date_utc": "2026-12-25",
+  "repository": "ramgolladi1503-sys/aixion-control-tower",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_commit": "1e77b17cb9856b0b001b10d23e61eb698aad5238",
+  "claude_app": {
+    "path": "/Applications/Claude.app",
+    "bundle_id": "com.anthropic.claudefordesktop",
+    "version": "20.3155.1",
+    "build": "20.3155.1",
+    "running": true,
+    "pid": 22425,
+    "applescript_enabled": false,
+    "scripting_definition": false,
+    "bundled_cli_in_macos_dir": false,
+    "url_schemes": [
+      "claude",
+      "msauth.com.anthropic.claudefordesktop"
+    ],
+    "system_events_windows_visible": false
+  },
+  "gates": {
+    "V156_NATIVE_GUI_CLAUDE_APPROVE": "BLOCKED_GUI_AUTOMATION",
+    "V156_NATIVE_GUI_CLAUDE_DENY": "BLOCKED_GUI_AUTOMATION",
+    "V156_CLAUDE_HOOK_ADAPTER": "UNIT_TESTS_PASS"
+  },
+  "live_attempts": 0,
+  "ephemeral_tokens_minted": 0,
+  "fcm_pushes_sent": 0,
+  "pixel_state": {
+    "serial": "61191FDCG000KZ",
+    "wifi": "disabled",
+    "lte_connected": true
+  },
+  "staging_db_pre_equals_post": {
+    "device_registration": 1,
+    "approval_request": 13,
+    "notification": 20,
+    "audit_event": 82
+  },
+  "global_config_hashes": {
+    "/Users/madhuram/.claude/settings.json": "aea9106a85864bd389795e546015ab3805edd6308976d06f2fbce74fc2910883",
+    "/Users/madhuram/Library/Application Support/Claude/claude_desktop_config.json": "a165bcff6658e625d7d29c4ac4c95c09720a30741f78a3a8e721f9060795967c",
+    "/Users/madhuram/.codex/hooks.json": "3ddfbda8b5dbb686de2359c9db7669e46516f575e8557a2ea7a08a408cf05263",
+    "/Users/madhuram/.gemini/config/hooks.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+  },
+  "production_isolation": {
+    "cloudflared_config_sha256": "da03e5391ef1ab4b324fff7009dafef3a073daf3ff1855af2aa54c4a10b4b621",
+    "port_8000_free": true
+  },
+  "disk_free": "8.4Gi",
+  "v155_stale_token_auth_audit": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
+  "secrets_exposed": false
+}
