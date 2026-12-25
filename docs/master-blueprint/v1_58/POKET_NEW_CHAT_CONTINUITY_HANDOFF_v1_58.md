@@ -6,12 +6,12 @@
 - **Worktree:** `/Users/madhuram/AixionLab/poket-p0-m1-wt`
 - **Baseline:** `7b45fee27d686a0b2bd214eb21359faf53541f4e` (`v1.57` dev `.pkg` proof)
 
-## v1.58.5 Summary (Mac 2 `0.3.1` + Claude `20.3155.1` Verified — Ready for Live GUI Test)
-- **`MAC2_INSTALL_031=PASS_VERIFIED`:** `com.aixion.poketbridge.dev` `0.3.1` (`install-time: 1798221692`, SHA-256 `2db89ceba076c13af235a324eb5619ba00868f46dfe656b3badd098e6dc4c585`). Backups `0.2.0` and `0.3.0` preserved.
-- **`MAC2_CLAUDE_DESKTOP_INSTALL=PASS_VERIFIED`:** Official signed `Claude.app` `20.3155.1` (`Developer ID Application: Anthropic PBC (Q6L2SF6YDW)`).
-- **`INSTALLED_031_CLAUDE_HOOK_MATRIX=PASS_VERIFIED`:** Exact generated `--config` command passed all 5 hostile-env fail-closed cases (`missing`, `corrupt`, `0644`, `symlink`, `unreachable`).
-- **`INSTALLED_031_SECURITY_MATRIX=PASS_VERIFIED`:** Passed against installed `/usr/local/poket-bridge`. Cleanup complete.
-- **Preserved:** `CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED`, `INSTALLED_GUI_E2E_NOT_TESTED`, `V158_SIGNED_NOTARIZED=BLOCKED`, `PK08_HOSTED_CI=PARTIAL_BLOCKED`, `PUBLIC_DISTRIBUTION=BLOCKED`, `V156_NATIVE_GUI_3_OF_3=PASS_VERIFIED`, `V155_STALE_TOKEN_AUTH_AUDIT=UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`.
+## v1.58.5 Summary (`BLOCKED_PLAN_REQUIRED` on Mac 2 — Disposable Agent Revoked `401` & Cleaned)
+- **`MAC2_INSTALL_031=PASS_VERIFIED`:** `com.aixion.poketbridge.dev` `0.3.1` (`2db89ceb...`), `5/5` hostile-env Claude `--config` hook tests + HTTP security matrix `PASS`.
+- **`MAC2_CLAUDE_DESKTOP_INSTALL=PASS_VERIFIED`:** Signed `Claude.app` `20.3155.1` (`Q6L2SF6YDW`).
+- **`DISPOSABLE_AGENT_REVOKE_401=PASS_VERIFIED`:** Fresh `agent_48d561b21d90` revoked (`200`), verified `401`, `/tmp/poket_v1585_claude_sec` & `/tmp/poket_v1585_live_claude_ws` removed (`MAC2_CLEANUP_OK=TRUE`).
+- **`CLAUDE_PAIRED_APPROVAL=BLOCKED_PLAN_REQUIRED`:** Mac 2 Claude Desktop is on a Free plan (Code tab requires Pro); operator declined signing Pro account into Mac 2.
+- **Preserved:** `INSTALLED_GUI_E2E_NOT_TESTED`, `V158_SIGNED_NOTARIZED=BLOCKED`, `PK08_HOSTED_CI=PARTIAL_BLOCKED`, `PUBLIC_DISTRIBUTION=BLOCKED`, `V156_NATIVE_GUI_3_OF_3=PASS_VERIFIED`, `V155_STALE_TOKEN_AUTH_AUDIT=UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION`.
 
 ## One Next Operator Action
-Authorize pairing a fresh revocable staging agent identity on Mac 2 for `/tmp/poket_v1585_live_claude_ws`, then open it in Claude Desktop's **Code** tab on Mac 2 to run the genuine Pixel **Approve** and **Deny** tests.
+Choose one: (a) run the `0.3.1` extracted-payload Claude Code-tab live Approve/Deny on **Mac 1** (already on Claude Pro, disposable workspace only), or (b) run a live **Antigravity Desktop (`2.43.1`)** Approve/Deny test on Mac 2 using installed `0.3.1`.
