@@ -1161,7 +1161,11 @@ def _make_handler(
                         raw_cmd = body.get("hook_command")
                         hook_cmd = str(raw_cmd).strip() if raw_cmd is not None else ""
                         if not hook_cmd:
-                            derived_cmd, _ = onboarding.build_hook_command(app_name, require_available=True)
+                            derived_cmd, _ = onboarding.build_hook_command(
+                                app_name,
+                                workspace=ws_path,
+                                require_available=True,
+                            )
                             assert derived_cmd is not None
                             hook_cmd = derived_cmd
                         res = onboarding.install(

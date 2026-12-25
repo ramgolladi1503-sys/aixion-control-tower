@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "milestone": "v1.58.4",
+  "date": "2026-12-25",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "baseline_head": "da953d48a6c368c148fb893e50718f9a02cefb10",
+  "mac2_apps_detected": {
+    "claude_desktop": false,
+    "chatgpt_desktop": false,
+    "antigravity_desktop": "2.43.1",
+    "claude_cli": false
+  },
+  "regression": {
+    "command": "PYTHONPATH=. /Users/madhuram/AixionLab/.venvs/poket-b01/bin/pytest bridge/tests/ -q",
+    "result": "48 passed in 7.61s",
+    "exit_code": 0
+  },
+  "gates": {
+    "CONFIG_DELIVERY": "PASS_VERIFIED",
+    "EXACT_GENERATED_CLAUDE_HOOK": "PASS_VERIFIED",
+    "MAC2_INSTALLED_RUNTIME": "PASS_VERIFIED",
+    "CLAUDE_GUI_APPROVE": "BLOCKED",
+    "CLAUDE_GUI_DENY": "BLOCKED",
+    "PIXEL_NOTIFICATION": "NOT_TESTED",
+    "TIMEOUT_REVOKE_FAIL_CLOSED": "PASS_VERIFIED",
+    "INSTALLED_BROWSER_E2E": "NOT_TESTED",
+    "GLOBAL_CONFIG_PARITY": "PASS_VERIFIED",
+    "V158_INSTALLED_PKG": "PASS_VERIFIED",
+    "V158_SIGNED_NOTARIZED": "BLOCKED",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION"
+  }
+}

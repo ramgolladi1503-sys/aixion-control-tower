@@ -202,3 +202,39 @@ def test_claude_hook_resolve_config_env_var_and_corrupted_file(
     assert ch.main([]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["hookSpecificOutput"]["permissionDecision"] == "deny"
+
+
+def test_claude_build_hook_command_includes_scoped_config_path(tmp_path: Path) -> None:
+    rt = _make_fake_runtime(tmp_path / "pkg")
+    ws = tmp_path / "My Claude Workspace"
+    ws.mkdir()
+    cmd, meta = onboarding.build_hook_command("claude", workspace=ws, runtime_root=rt, require_available=True)
+    assert cmd is not None
+    expected_cfg = str((ws / ".claude" / "poket_claude_config.json").resolve())
+    argv = shlex.split(cmd)
+    assert argv == [str((rt / "bin" / "poket-bridge").resolve()), "hook", "claude", "--config", expected_cfg]
+    assert meta["config_path"] == expected_cfg
+    assert "/usr/bin/python3" not in cmd
+    # Non-Claude adapters must NOT get --config injected
+    codex_cmd, _ = onboarding.build_hook_command("codex", workspace=ws, runtime_root=rt, require_available=True)
+    assert "--config" not in (codex_cmd or "")
+
+
+def test_claude_config_path_rejects_symlinks(tmp_path: Path) -> None:
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    real_dir = tmp_path / "outside"
+    real_dir.mkdir()
+    (ws / ".claude").symlink_to(real_dir)
+    with pytest.raises(onboarding.OnboardingError) as exc_info:
+        onboarding.claude_workspace_config_path(ws)
+    assert exc_info.value.state == "CONFLICT"
+
+    ws2 = tmp_path / "ws2"
+    (ws2 / ".claude").mkdir(parents=True)
+    real_file = tmp_path / "outside.json"
+    real_file.write_text("{}", encoding="utf-8")
+    (ws2 / ".claude" / "poket_claude_config.json").symlink_to(real_file)
+    with pytest.raises(onboarding.OnboardingError) as exc_info2:
+        onboarding.claude_workspace_config_path(ws2)
+    assert exc_info2.value.state == "CONFLICT"

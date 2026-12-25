@@ -12,7 +12,7 @@
 | `V158_PACKAGED_BROWSER_E2E` | **`PASS`** | 9/9 real-browser steps on `http://127.0.0.1:56891` (Codex `26.1218.51550`), zero console/page errors |
 | `V158_SECURITY_REGRESSION` | **`PASS`** | 12/12 HTTP security checks, `PAYLOAD_SECRET_SCAN_CLEAN=TRUE`, `34 passed in 8.39s`, `6/6` global config parity |
 | `V158_INSTALLED_PKG` | **`PASS_VERIFIED`** | Genuine macOS Installer on `TARGET=KNOWN_MAC2` (`Madhuris-MacBook-Air.local`): `com.aixion.poketbridge.dev` `0.3.0` (`install-time: 1798206129`), `EXTERNAL_IMPORTS=0`, `INSTALLED_HOOKS_3_OF_3=PASS`, `SECURITY_MATRIX=PASS`, `CLEANUP=PASS`, `GLOBAL_CONFIG_PARITY=PASS` |
-| `CLAUDE_PAIRED_APPROVAL` | **`CLAUDE_PAIRED_APPROVAL_NOT_VERIFIED`** | Static check of `bridge/desktop_onboarding.py` (`build_hook_command()`) confirmed it does not supply `--config`, `AIXION_CLAUDE_CONFIG`, or `AIXION_HOOK_CONFIG` |
+| `CLAUDE_PAIRED_APPROVAL` | **`BLOCKED`** | v1.58.4 fixed deterministic `--config <ws>/.claude/poket_claude_config.json` in `build_hook_command()` (`48 passed in 7.61s`); live GUI Approve/Deny blocked because `/Applications/Claude.app` & `claude` CLI are absent on Mac 2 |
 | `V158_SIGNED_NOTARIZED` | **`BLOCKED`** | `0 valid identities found` |
 | `V157_DEV_PKG_BUILD_AND_PROOF` | **`PACKAGE_PAYLOAD_RUNTIME_PASS` / `BROWSER_E2E_PASS`** | Preserved from `7b45fee` |
 | `V156_NATIVE_GUI_3_OF_3` | **`PASS_VERIFIED`** | Preserved from `01a7995` |

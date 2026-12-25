@@ -287,13 +287,38 @@ def resolve_packaged_runtime_root(override: Path | None = None) -> tuple[Path | 
     return None, "unavailable"
 
 
+def claude_workspace_config_path(workspace: Path) -> Path:
+    """Return the deterministic, workspace-scoped, non-secret Claude hook config path."""
+    if workspace.is_symlink():
+        raise OnboardingError("CONFLICT", f"Refusing symlink workspace: {workspace}")
+    resolved_ws = workspace.resolve()
+    cfg_dir = resolved_ws / ".claude"
+    if os.path.lexists(cfg_dir) and cfg_dir.is_symlink():
+        raise OnboardingError("CONFLICT", f"Refusing symlink Claude config directory: {cfg_dir}")
+    cfg_path = cfg_dir / "poket_claude_config.json"
+    if os.path.lexists(cfg_path) and cfg_path.is_symlink():
+        raise OnboardingError("CONFLICT", f"Refusing symlink Claude config file: {cfg_path}")
+    # Ensure strict containment inside resolved workspace (no traversal).
+    try:
+        cfg_path.relative_to(resolved_ws)
+    except ValueError as exc:
+        raise OnboardingError("CONFLICT", f"Claude config path escapes workspace: {cfg_path}") from exc
+    return cfg_path
+
+
 def build_hook_command(
     app: str,
     *,
+    workspace: Path | None = None,
     runtime_root: Path | None = None,
     require_available: bool = True,
 ) -> tuple[str | None, dict[str, Any]]:
-    """Build a safe, vendor-specific packaged launcher command (`poket-bridge hook <app>`)."""
+    """Build a safe, vendor-specific packaged launcher command (`poket-bridge hook <app>`).
+
+    For Claude Code-tab local sessions when a workspace is provided, deterministically
+    attaches `--config <workspace>/.claude/poket_claude_config.json` (non-secret,
+    owner-only 0600, validated against symlinks/traversal). Never embeds secrets.
+    """
     if app not in ADAPTER_CAPABILITY_MATRIX:
         raise OnboardingError("UNSUPPORTED", f"Unsupported desktop app: {app!r}")
     root, source = resolve_packaged_runtime_root(override=runtime_root)
@@ -327,10 +352,19 @@ def build_hook_command(
             "installed_pkg_verified": False,
         }
     cmd = f"{shlex.quote(launcher_str)} hook {app}"
+    config_ref: str | None = None
+    if app == "claude" and workspace is not None:
+        cfg_path = claude_workspace_config_path(workspace)
+        cfg_str = str(cfg_path)
+        if any(ch in cfg_str for ch in ("\x00", "\n", "\r")):
+            raise OnboardingError("CONFLICT", "Refusing Claude config path containing control characters")
+        cmd = f"{cmd} --config {shlex.quote(cfg_str)}"
+        config_ref = cfg_str
     return cmd, {
         "runtime_source": source,
         "runtime_available": True,
         "installed_pkg_verified": False,
+        "config_path": config_ref,
     }
 
 
@@ -430,7 +464,7 @@ def plan(
         )
 
     pre_sha = _sha256_file(target)
-    hook_cmd, rt_meta = build_hook_command(app, require_available=False)
+    hook_cmd, rt_meta = build_hook_command(app, workspace=safe_ws, require_available=False)
     reasons: list[str] = []
     if not rt_meta["runtime_available"]:
         reasons.append(
