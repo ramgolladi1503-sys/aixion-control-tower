@@ -58,13 +58,25 @@ def test_revoked_credential_during_wait_emits_deny_without_claim(
         assert url.endswith("/decision")
         return SimpleNamespace(status=401, headers={}, body=b"Unauthorized")
 
+    cfg_path = tmp_path / "agent-config.json"
+    cfg_path.write_text(
+        json.dumps(
+            {
+                "api_base_url": "http://127.0.0.1:8012",
+                "agent_id": "agent-test",
+                "project_id": "project-test",
+                "legacy_mode": True,
+            }
+        ),
+        encoding="utf-8",
+    )
+    cfg_path.chmod(0o600)
     monkeypatch.setenv("AIXION_API_BASE_URL", "http://127.0.0.1:8012")
     monkeypatch.setenv("AIXION_AGENT_ID", "agent-test")
     monkeypatch.setenv("AIXION_AGENT_TOKEN", "test-token")
     monkeypatch.setenv("AIXION_ALLOW_AGENT_TOKEN_ENV", "true")
-    monkeypatch.setenv("AIXION_ALLOW_AGENT_TOKEN_ENV", "true")
     monkeypatch.setenv("AIXION_PROJECT_ID", "project-test")
-    monkeypatch.setenv("AIXION_AGENT_CONFIG", str(tmp_path / "missing-config.json"))
+    monkeypatch.setenv("AIXION_AGENT_CONFIG", str(cfg_path))
     monkeypatch.setattr(
         hook,
         "_read_input",

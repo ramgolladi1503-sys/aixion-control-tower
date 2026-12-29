@@ -140,6 +140,19 @@ def test_hook_wait_deadline_expires_pending_request_and_denies(tmp_path: Path) -
         for key in tuple(hook_environment):
             if key.startswith("AIXION_POSTGRES_"):
                 hook_environment.pop(key, None)
+        cfg_path = tmp_path / "agent-timeout-config.json"
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "api_base_url": base_url,
+                    "agent_id": agent_id,
+                    "project_id": project_id,
+                    "legacy_mode": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        cfg_path.chmod(0o600)
         hook_environment.update(
             {
                 "AIXION_API_BASE_URL": base_url,
@@ -147,6 +160,7 @@ def test_hook_wait_deadline_expires_pending_request_and_denies(tmp_path: Path) -
                 "AIXION_AGENT_TOKEN": agent_token,
                 "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
                 "AIXION_PROJECT_ID": project_id,
+                "AIXION_AGENT_CONFIG": str(cfg_path),
                 "AIXION_APPROVAL_TIMEOUT_SECONDS": "1",
             }
         )

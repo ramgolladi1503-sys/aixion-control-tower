@@ -141,6 +141,19 @@ def test_antigravity_waiting_hook_fails_closed_after_credential_revocation(
             for key, value in os.environ.items()
             if not key.startswith("AIXION_POSTGRES_")
         }
+        cfg_path = tmp_path / "agent-revocation-config.json"
+        cfg_path.write_text(
+            json.dumps(
+                {
+                    "api_base_url": base_url,
+                    "agent_id": agent["id"],
+                    "project_id": project_id,
+                    "legacy_mode": True,
+                }
+            ),
+            encoding="utf-8",
+        )
+        cfg_path.chmod(0o600)
         env.update(
             {
                 "AIXION_API_BASE_URL": base_url,
@@ -148,6 +161,7 @@ def test_antigravity_waiting_hook_fails_closed_after_credential_revocation(
                 "AIXION_AGENT_TOKEN": credential,
                 "AIXION_ALLOW_AGENT_TOKEN_ENV": "true",
                 "AIXION_PROJECT_ID": project_id,
+                "AIXION_AGENT_CONFIG": str(cfg_path),
                 "AIXION_APPROVAL_TIMEOUT_SECONDS": "30",
                 "PYTHONPATH": str(REPO_ROOT),
             }

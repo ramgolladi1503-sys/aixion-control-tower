@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "milestone": "v1.59",
+  "date": "2026-12-29",
+  "branch": "feat/poket-p0-m1-remote-control-tower",
+  "starting_head": "124d3404c8f7c00dfedbc6a48cf680f018b4de72",
+  "mac2_state": "FROZEN_INACCESSIBLE",
+  "historical_evidence": {
+    "mac2_hostname": "Madhuris-MacBook-Air.local",
+    "v1583_installed_pkg_version": "0.3.0",
+    "v1583_installed_pkg_sha256": "3c2e68ebabb70f9a59a30b0a60a2648c9c139bcd5c56b015becd29c55e8d412d",
+    "v1583_backup_dir": "/Users/madhu/poket_v1583_backup_20261225T132529Z",
+    "v1583_backup_archive_sha256": "1f885afc65d1071bdc516c3d49572cb599a0b5a790c1228b192a9e226cd213f8",
+    "v1585_installed_pkg_version": "0.3.1",
+    "v1585_installed_pkg_sha256": "2db89ceba076c13af235a324eb5619ba00868f46dfe656b3badd098e6dc4c585",
+    "v1585_backup_dir": "/Users/madhu/poket_v1585_backup_20261225T175910Z",
+    "v1585_backup_archive_sha256": "d976925ca789aebfd1f6f534dc8d1090dd556ff6d17320f02b1423aab903541c"
+  },
+  "priorities": {
+    "active": ["antigravity", "codex"],
+    "deferred": {"claude": "DEFERRED_NO_ENTITLEMENT"}
+  },
+  "preserved_gates": {
+    "V158_INSTALLED_PKG": "PASS_VERIFIED",
+    "V1585_MAC2_031_AND_CLAUDE": "PASS_VERIFIED",
+    "CLAUDE_PAIRED_APPROVAL": "BLOCKED_PLAN_REQUIRED",
+    "V156_NATIVE_GUI_3_OF_3": "PASS_VERIFIED",
+    "V155_STALE_TOKEN_AUTH_AUDIT": "UNRESOLVED_GOVERNANCE_RECORDING_DEVIATION",
+    "PK08_HOSTED_CI": "PARTIAL_BLOCKED",
+    "V158_SIGNED_NOTARIZED": "BLOCKED",
+    "PUBLIC_DISTRIBUTION": "BLOCKED"
+  },
+  "mac2_live_gui_in_v159": "DEFERRED_MAC2"
+}

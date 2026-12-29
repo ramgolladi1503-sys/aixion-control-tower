@@ -12,6 +12,7 @@
 | `V158_PACKAGED_BROWSER_E2E` | **`PASS`** | 9/9 real-browser steps on `http://127.0.0.1:56891` (Codex `26.1218.51550`), zero console/page errors |
 | `V158_SECURITY_REGRESSION` | **`PASS`** | 12/12 HTTP security checks, `PAYLOAD_SECRET_SCAN_CLEAN=TRUE`, `34 passed in 8.39s`, `6/6` global config parity |
 | `V158_INSTALLED_PKG` | **`PASS_VERIFIED`** | Genuine macOS Installer on `TARGET=KNOWN_MAC2` (`Madhuris-MacBook-Air.local`): `com.aixion.poketbridge.dev` `0.3.0` (`install-time: 1798206129`), `EXTERNAL_IMPORTS=0`, `INSTALLED_HOOKS_3_OF_3=PASS`, `SECURITY_MATRIX=PASS`, `CLEANUP=PASS`, `GLOBAL_CONFIG_PARITY=PASS` |
+| `V159_OFFLINE_RELIABILITY_REGRESSION` | **`LOCAL_INTEGRATION_PASS`** | Fixed 3 stale `ScopeContract` test fixtures (0600 `legacy_mode: true` config) so timeout expiry & live 401 revocation genuinely execute; `41 passed` (reliability), `48 passed` (bridge/onboarding), `4 passed, 2 skipped` (adapter schema); Mac 2 frozen (`DEFERRED_MAC2`) |
 | `V1585_MAC2_031_AND_CLAUDE` | **`PASS_VERIFIED`** | Mac 2 upgraded to `0.3.1` (`install-time: 1798221692`, SHA-256 `2db89ceb...`); official signed Claude Desktop `20.3155.1` (`Q6L2SF6YDW`) installed; 5/5 hostile-env Claude `--config` negative tests + HTTP security matrix `PASS` |
 | `CLAUDE_PAIRED_APPROVAL` | **`BLOCKED_PLAN_REQUIRED`** | Mac 2 Claude Desktop (`20.3155.1`) is on a Free plan (Code tab requires Pro); disposable `agent_48d561b21d90` revoked (`200`) → `401` & cleaned up (`MAC2_CLEANUP_OK=TRUE`) |
 | `V158_SIGNED_NOTARIZED` | **`BLOCKED`** | `0 valid identities found` |
